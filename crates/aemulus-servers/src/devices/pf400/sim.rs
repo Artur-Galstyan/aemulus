@@ -28,6 +28,8 @@ pub(crate) struct Pf400Sim {
     pub device_name: String,
 }
 
+const MOVE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
 #[tonic::async_trait]
 impl Pf400 for Pf400Sim {
     type MoveZ_InfoStream = tonic::codegen::BoxStream<ExecutionInfo>;
@@ -60,52 +62,56 @@ impl Pf400 for Pf400Sim {
         sim.set_actuator(set_actuator_request).await?;
 
         let move_uuid = Uuid::new_v4();
-        let Ok(mut locked_hashmap) = self.moves.lock() else {
-            return Err(tonic::Status::internal("failed to lock moves"));
-        };
-        locked_hashmap.insert(move_uuid.to_string(), (CommandStatus::Running, 0.0));
+        let id = move_uuid.to_string();
+
+        {
+            let Ok(mut moves) = self.moves.lock() else {
+                return Err(tonic::Status::internal("failed to lock moves"));
+            };
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+        }
 
         let moves = Arc::clone(&self.moves);
-        let id = move_uuid.to_string();
         let device_name = self.device_name.clone();
 
         tokio::spawn(async move {
-            loop {
-                let get_joint_request = GetJointRequest {
-                    joint: format!("{}/j1_z", device_name),
-                };
-
-                let Ok(response) = sim.get_joint(get_joint_request).await else {
-                    if let Ok(mut moves) = moves.lock() {
-                        moves.insert(id.clone(), (CommandStatus::FinishedWithError, 0.0));
-                    }
-
-                    break;
-                };
-                let joint_response = response.into_inner();
-                let mut status = CommandStatus::Running;
-                if (joint_response.position - height.value).abs() < 0.001 {
-                    status = CommandStatus::FinishedSuccessfully;
-                }
-
-                let current = joint_response.position;
-                let target = height.value;
-                let total = (target - start_pos).abs();
-                let progress = if total > 0.0 {
-                    (1.0 - (target - current).abs() / total).clamp(0.0, 1.0)
-                } else {
-                    1.0
-                };
-
+            let set = |status, progress| {
                 if let Ok(mut moves) = moves.lock() {
                     moves.insert(id.clone(), (status, progress));
                 }
+            };
+            let wait = async {
+                loop {
+                    let get_joint_request = GetJointRequest {
+                        joint: format!("{}/j1_z", device_name),
+                    };
 
-                if status == CommandStatus::FinishedSuccessfully {
-                    break;
+                    let Ok(response) = sim.get_joint(get_joint_request).await else {
+                        set(CommandStatus::FinishedWithError, 0.0);
+                        return;
+                    };
+                    let joint_response = response.into_inner();
+                    let current = joint_response.position;
+                    let target = height.value;
+                    let total = (target - start_pos).abs();
+                    let progress = if total > 0.0 {
+                        (1.0 - (target - current).abs() / total).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+
+                    if (joint_response.position - height.value).abs() < 0.001 {
+                        set(CommandStatus::FinishedSuccessfully, progress);
+                        return;
+                    }
+                    set(CommandStatus::Running, progress);
+
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                 }
+            };
 
-                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            if tokio::time::timeout(MOVE_TIMEOUT, wait).await.is_err() {
+                set(CommandStatus::FinishedWithError, 0.0);
             }
         });
 
@@ -222,53 +228,65 @@ impl Pf400 for Pf400Sim {
         }
 
         let move_uuid = Uuid::new_v4();
-        let Ok(mut locked_hashmap) = self.moves.lock() else {
-            return Err(tonic::Status::internal("failed to lock moves"));
-        };
-        locked_hashmap.insert(move_uuid.to_string(), (CommandStatus::Running, 0.0));
+        let id = move_uuid.to_string();
+        {
+            let Ok(mut moves) = self.moves.lock() else {
+                return Err(tonic::Status::internal("failed to lock moves"));
+            };
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+        }
 
         let moves = Arc::clone(&self.moves);
-        let id = move_uuid.to_string();
         tokio::spawn(async move {
-            let started = tokio::time::Instant::now();
-            let mut interval = tokio::time::interval(std::time::Duration::from_millis(20));
-            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-            loop {
-                interval.tick().await;
-                let fraction = (started.elapsed().as_secs_f64() / duration).min(1.0);
-                let progress = fraction.powi(3) * (10.0 + fraction * (-15.0 + 6.0 * fraction));
-                let mut status = CommandStatus::Running;
-                for axis in 0..4 {
-                    let request = SetActuatorRequest {
-                        actuator: joints[axis].clone(),
-                        value: starts[axis] + progress * (targets[axis] - starts[axis]),
-                    };
-                    if sim.set_actuator(request).await.is_err() {
-                        status = CommandStatus::FinishedWithError;
-                        break;
-                    }
-                }
-                if fraction >= 1.0 && status != CommandStatus::FinishedWithError {
-                    status = CommandStatus::FinishedSuccessfully;
-                    for axis in 0..4 {
-                        let request = GetJointRequest {
-                            joint: joints[axis].clone(),
-                        };
-                        let Ok(response) = sim.get_joint(request).await else {
-                            status = CommandStatus::FinishedWithError;
-                            break;
-                        };
-                        if (response.into_inner().position - targets[axis]).abs() >= 0.001 {
-                            status = CommandStatus::Running;
-                        }
-                    }
-                }
+            let set = |status, progress| {
                 if let Ok(mut moves) = moves.lock() {
                     moves.insert(id.clone(), (status, progress));
                 }
-                if status != CommandStatus::Running {
-                    break;
+            };
+            let wait = async {
+                let started = tokio::time::Instant::now();
+                let mut interval = tokio::time::interval(std::time::Duration::from_millis(20));
+                interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                loop {
+                    interval.tick().await;
+                    let fraction = (started.elapsed().as_secs_f64() / duration).min(1.0);
+                    let progress = fraction.powi(3) * (10.0 + fraction * (-15.0 + 6.0 * fraction));
+                    let mut status = CommandStatus::Running;
+                    for axis in 0..4 {
+                        let request = SetActuatorRequest {
+                            actuator: joints[axis].clone(),
+                            value: starts[axis] + progress * (targets[axis] - starts[axis]),
+                        };
+                        if sim.set_actuator(request).await.is_err() {
+                            status = CommandStatus::FinishedWithError;
+                            break;
+                        }
+                    }
+                    if fraction >= 1.0 && status != CommandStatus::FinishedWithError {
+                        status = CommandStatus::FinishedSuccessfully;
+                        for axis in 0..4 {
+                            let request = GetJointRequest {
+                                joint: joints[axis].clone(),
+                            };
+                            let Ok(response) = sim.get_joint(request).await else {
+                                status = CommandStatus::FinishedWithError;
+                                break;
+                            };
+                            if (response.into_inner().position - targets[axis]).abs() >= 0.001 {
+                                status = CommandStatus::Running;
+                            }
+                        }
+                    }
+                    set(status, progress);
+                    if status != CommandStatus::Running {
+                        return;
+                    }
                 }
+            };
+            // The planned trajectory can be longer than MOVE_TIMEOUT, so the limit adds it.
+            let limit = std::time::Duration::from_secs_f64(duration) + MOVE_TIMEOUT;
+            if tokio::time::timeout(limit, wait).await.is_err() {
+                set(CommandStatus::FinishedWithError, 0.0);
             }
         });
 
@@ -369,64 +387,66 @@ impl Pf400 for Pf400Sim {
         sim.set_actuator(set_actuator_request).await?;
 
         let move_uuid = Uuid::new_v4();
-        let Ok(mut locked_hashmap) = self.moves.lock() else {
-            return Err(tonic::Status::internal("failed to lock moves"));
-        };
-        locked_hashmap.insert(move_uuid.to_string(), (CommandStatus::Running, 0.0));
+        let id = move_uuid.to_string();
+        {
+            let Ok(mut moves) = self.moves.lock() else {
+                return Err(tonic::Status::internal("failed to lock moves"));
+            };
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+        }
 
         let moves = Arc::clone(&self.moves);
-        let id = move_uuid.to_string();
         let device_name = self.device_name.clone();
 
         tokio::spawn(async move {
-            let mut previous = start_pos;
-            let mut settled = 0;
-            loop {
-                let get_joint_request = GetJointRequest {
-                    joint: format!("{}/finger_left", device_name),
-                };
-
-                let Ok(response) = sim.get_joint(get_joint_request).await else {
-                    if let Ok(mut moves) = moves.lock() {
-                        moves.insert(id.clone(), (CommandStatus::FinishedWithError, 0.0));
-                    }
-
-                    break;
-                };
-                let joint_response = response.into_inner();
-                let mut status = CommandStatus::Running;
-                // Closing fingers stop against the plate while the actuator keeps clamping.
-                if position.value < start_pos
-                    && joint_response.position > position.value
-                    && (joint_response.position - previous).abs() < 0.00001
-                {
-                    settled += 1;
-                } else {
-                    settled = 0;
-                }
-                previous = joint_response.position;
-                if (joint_response.position - position.value).abs() < 0.001 || settled >= 3 {
-                    status = CommandStatus::FinishedSuccessfully;
-                }
-
-                let current = joint_response.position;
-                let target = position.value;
-                let total = (target - start_pos).abs();
-                let progress = if total > 0.0 {
-                    (1.0 - (target - current).abs() / total).clamp(0.0, 1.0)
-                } else {
-                    1.0
-                };
-
+            let set = |status, progress| {
                 if let Ok(mut moves) = moves.lock() {
                     moves.insert(id.clone(), (status, progress));
                 }
+            };
+            let wait = async {
+                let mut previous = start_pos;
+                let mut settled = 0;
+                loop {
+                    let get_joint_request = GetJointRequest {
+                        joint: format!("{}/finger_left", device_name),
+                    };
 
-                if status == CommandStatus::FinishedSuccessfully {
-                    break;
+                    let Ok(response) = sim.get_joint(get_joint_request).await else {
+                        set(CommandStatus::FinishedWithError, 0.0);
+                        return;
+                    };
+                    let current = response.into_inner().position;
+                    // Closing fingers stop against the plate while the actuator keeps clamping.
+                    if position.value < start_pos
+                        && current > position.value
+                        && (current - previous).abs() < 0.00001
+                    {
+                        settled += 1;
+                    } else {
+                        settled = 0;
+                    }
+                    previous = current;
+
+                    let total = (position.value - start_pos).abs();
+                    let progress = if total > 0.0 {
+                        (1.0 - (position.value - current).abs() / total).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+
+                    if (current - position.value).abs() < 0.001 || settled >= 3 {
+                        set(CommandStatus::FinishedSuccessfully, progress);
+                        return;
+                    }
+                    set(CommandStatus::Running, progress);
+
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                 }
+            };
 
-                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            if tokio::time::timeout(MOVE_TIMEOUT, wait).await.is_err() {
+                set(CommandStatus::FinishedWithError, 0.0);
             }
         });
 

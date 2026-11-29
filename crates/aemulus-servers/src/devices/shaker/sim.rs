@@ -17,6 +17,8 @@ use tonic::{Response, Status, transport::Channel};
 
 use crate::models::ShakerSpec;
 
+const SPEED_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
 pub(crate) struct ShakerSim {
     pub sim: SimServiceClient<Channel>,
     pub device_name: String,
@@ -59,9 +61,10 @@ impl ShakerController for ShakerSim {
         };
 
         if !(self.spec.min_rpm..=self.spec.max_rpm).contains(&target_rpm.value) {
-            return Err(Status::invalid_argument(
-                "speed must be between 200 and 3000 rpm",
-            ));
+            return Err(Status::invalid_argument(format!(
+                "speed must be between {} and {} rpm",
+                self.spec.min_rpm, self.spec.max_rpm
+            )));
         }
 
         let mut sim = self.sim.clone();
@@ -75,18 +78,23 @@ impl ShakerController for ShakerSim {
         let get_joint_request = GetJointRequest {
             joint: format!("{}/shake", self.device_name),
         };
-        loop {
-            let target = target_rpm.value as f64 * 2.0 * std::f64::consts::PI / 60.0;
+        let wait = async {
+            loop {
+                let target = target_rpm.value as f64 * 2.0 * std::f64::consts::PI / 60.0;
 
-            let joint_response = sim.get_joint(get_joint_request.clone()).await?;
-            let current_vel = joint_response.into_inner().velocity;
+                let joint_response = sim.get_joint(get_joint_request.clone()).await?;
+                let current_vel = joint_response.into_inner().velocity;
 
-            if (current_vel - target).abs() < 0.1 {
-                break;
+                if (current_vel - target).abs() < 0.1 {
+                    return Ok::<(), Status>(());
+                }
+
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
             }
-
-            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-        }
+        };
+        tokio::time::timeout(SPEED_TIMEOUT, wait)
+            .await
+            .map_err(|_| Status::deadline_exceeded("shaker did not reach the target speed"))??;
 
         Ok(Response::new(StartShakingResponses {}))
     }
