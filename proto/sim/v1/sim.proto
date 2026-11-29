@@ -59,6 +59,10 @@ message ListDevicesResponse {
 }
 
 
+message ResetRequest {}
+
+message ResetResponse {}
+
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
   rpc SetActuator(SetActuatorRequest) returns (SetActuatorResponse);
@@ -66,4 +70,5 @@ service SimService {
   rpc GetModel(GetModelRequest) returns (GetModelResponse);
   rpc GetEquality(GetEqualityRequest) returns (GetEqualityResponse);
   rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  rpc Reset(ResetRequest) returns (ResetResponse);
 }

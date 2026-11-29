@@ -36,6 +36,16 @@ service Starlet {
   rpc MoveEject_Info (sila2.org.silastandard.CommandExecutionUUID) returns (stream sila2.org.silastandard.ExecutionInfo) {}
   /* Retrieve result of MoveEject */
   rpc MoveEject_Result(sila2.org.silastandard.CommandExecutionUUID) returns (sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Responses) {}
+  /* The current X arm position in meters. */
+  rpc Subscribe_PositionX (sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Parameters) returns (stream sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Responses) {}
+  /* The current Y position of each channel in meters. */
+  rpc Subscribe_PositionsY (sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Parameters) returns (stream sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Responses) {}
+  /* The current Z position of each channel in meters. */
+  rpc Subscribe_PositionsZ (sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Parameters) returns (stream sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Responses) {}
+  /* The current plunger position of each channel in meters. */
+  rpc Subscribe_PlungerPositions (sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Parameters) returns (stream sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Responses) {}
+  /* The current eject sleeve position of each channel in meters. */
+  rpc Subscribe_EjectPositions (sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Parameters) returns (stream sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Responses) {}
 }
 
 /* Parameters for MoveX */
@@ -85,4 +95,49 @@ message MoveEject_Parameters {
 
 /* Responses of MoveEject */
 message MoveEject_Responses {
+}
+
+/* Parameters for PositionX */
+message Subscribe_PositionX_Parameters {
+}
+
+/* Responses of PositionX */
+message Subscribe_PositionX_Responses {
+  sila2.org.silastandard.Real PositionX = 1;  /* The current X arm position in meters. */
+}
+
+/* Parameters for PositionsY */
+message Subscribe_PositionsY_Parameters {
+}
+
+/* Responses of PositionsY */
+message Subscribe_PositionsY_Responses {
+  repeated sila2.org.silastandard.Real PositionsY = 1;  /* The current Y position of each channel in meters. */
+}
+
+/* Parameters for PositionsZ */
+message Subscribe_PositionsZ_Parameters {
+}
+
+/* Responses of PositionsZ */
+message Subscribe_PositionsZ_Responses {
+  repeated sila2.org.silastandard.Real PositionsZ = 1;  /* The current Z position of each channel in meters. */
+}
+
+/* Parameters for PlungerPositions */
+message Subscribe_PlungerPositions_Parameters {
+}
+
+/* Responses of PlungerPositions */
+message Subscribe_PlungerPositions_Responses {
+  repeated sila2.org.silastandard.Real PlungerPositions = 1;  /* The current plunger position of each channel in meters. */
+}
+
+/* Parameters for EjectPositions */
+message Subscribe_EjectPositions_Parameters {
+}
+
+/* Responses of EjectPositions */
+message Subscribe_EjectPositions_Responses {
+  repeated sila2.org.silastandard.Real EjectPositions = 1;  /* The current eject sleeve position of each channel in meters. */
 }

@@ -4,12 +4,14 @@ import sys
 import threading
 import time
 from collections.abc import AsyncIterator
+from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
 from typing import Literal
 
 import mujoco.viewer
 import numpy as np
+import yaml
 from connectrpc.code import Code
 from connectrpc.errors import ConnectError
 from hypercorn import Config
@@ -30,6 +32,7 @@ from mujoco import (
 
 from aemulus.device import Device
 from aemulus.labware import Labware
+from aemulus.models import MODELS
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
 from aemulus.sim.v1.sim_pb import (
     Collision,
@@ -41,6 +44,8 @@ from aemulus.sim.v1.sim_pb import (
     GetModelResponse,
     ListDevicesRequest,
     ListDevicesResponse,
+    ResetRequest,
+    ResetResponse,
     SetActuatorRequest,
     SetActuatorResponse,
     StreamStateRequest,
@@ -159,6 +164,18 @@ def check_contact(
     return None
 
 
+def load_lab(lab_file_path: Path) -> Lab:
+    with open(lab_file_path, "r") as f:
+        lab = yaml.safe_load(f)
+
+    devices: list[Device] = [MODELS[d.pop("model")](**d) for d in lab["devices"]]
+    labware = [
+        replace(Labware(**l), mjcf=str(lab_file_path.parent / l["mjcf"]))
+        for l in lab.get("labware", [])
+    ] or None
+    return create_lab(devices, labware)
+
+
 def create_lab(devices: list[Device], labware: list[Labware] | None = None) -> Lab:
     lab = Lab(devices, labware)
     if labware or any(device.address is None for device in devices):
@@ -257,13 +274,13 @@ class SimServer(SimService):
         self.lab = lab
         self.devices = [device for device in lab.devices if device.address is None]
         self.data = MjData(self.lab.model)
-        self.state = self.reset()
+        self.state = self.reset_sim()
         joints = self.lab.model.actuator_trnid[:, 0]
         self.ctrl = self.state[1 + self.lab.model.jnt_qposadr[joints]]
         self.collision = None
         check_overlap(self.lab.model, self.data)
 
-    def reset(self) -> Float[np.ndarray, "nstate"]:
+    def reset_sim(self) -> Float[np.ndarray, "nstate"]:
         spec = mjtState.mjSTATE_INTEGRATION
         mj_resetData(self.lab.model, self.data)
         state = np.empty(mj_stateSize(self.lab.model, spec))
@@ -331,6 +348,13 @@ class SimServer(SimService):
         for d in self.lab.devices:
             devices.append(DeviceProto(name=d.device_name, port=d.port))
         return ListDevicesResponse(devices=devices)
+
+    async def reset(self, request: ResetRequest, ctx, /) -> ResetResponse:
+        self.state = self.reset_sim()
+        joints = self.lab.model.actuator_trnid[:, 0]
+        self.ctrl = self.state[1 + self.lab.model.jnt_qposadr[joints]]
+        self.collision = None
+        return ResetResponse()
 
 
 def wait_for_port(port: int, timeout: float = 10.0) -> None:

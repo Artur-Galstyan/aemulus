@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from mujoco import MjData, MjModel
@@ -17,6 +17,8 @@ class Device:
     mjcf: ClassVar[str]
     device_id: ClassVar[ModelIdentifier]
     tool_bodies: ClassVar[frozenset[str]] = frozenset()
+
+    positions: dict[str, dict[str, float]] = field(default_factory=dict)
 
     def start_sim_server(self) -> None:
         if self.address is not None:

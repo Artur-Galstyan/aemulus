@@ -13,7 +13,12 @@ use aemulus_proto::{
             starlet::v1::{
                 MoveEjectParameters, MoveEjectResponses, MovePlungerParameters,
                 MovePlungerResponses, MoveXParameters, MoveXResponses, MoveYParameters,
-                MoveYResponses, MoveZParameters, MoveZResponses, starlet_server::Starlet,
+                MoveYResponses, MoveZParameters, MoveZResponses, SubscribeEjectPositionsParameters,
+                SubscribeEjectPositionsResponses, SubscribePlungerPositionsParameters,
+                SubscribePlungerPositionsResponses, SubscribePositionXParameters,
+                SubscribePositionXResponses, SubscribePositionsYParameters,
+                SubscribePositionsYResponses, SubscribePositionsZParameters,
+                SubscribePositionsZResponses, starlet_server::Starlet,
             },
             tiphandling::v1::{
                 DropTipParameters, DropTipResponses, PickUpTipParameters, PickUpTipResponses,
@@ -50,6 +55,10 @@ pub(crate) struct StarletSim {
     pub(crate) tip_handling_spec: TipHandlingSpec,
 }
 
+fn reals(values: Vec<f64>) -> Vec<Real> {
+    values.into_iter().map(|value| Real { value }).collect()
+}
+
 fn channel_index(channel: Option<Integer>, channel_count: i64) -> Result<i64, tonic::Status> {
     let Some(channel) = channel else {
         return Err(tonic::Status::invalid_argument("channel is required"));
@@ -66,6 +75,43 @@ fn channel_index(channel: Option<Integer>, channel_count: i64) -> Result<i64, to
 const MOVE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 impl StarletSim {
+    fn channel_axes(&self, axis: &str) -> Vec<String> {
+        (0..self.pipetting_spec.channel_count)
+            .map(|channel| format!("{axis}{channel}"))
+            .collect()
+    }
+
+    /// Streams the positions of `axes` every 100 ms, mapped to a response by `make`.
+    fn watch<T, F>(&self, axes: Vec<String>, make: F) -> tonic::codegen::BoxStream<T>
+    where
+        T: Send + 'static,
+        F: Fn(Vec<f64>) -> T + Send + 'static,
+    {
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
+        let mut sim = self.sim.clone();
+        let device_name = self.device_name.clone();
+        tokio::spawn(async move {
+            loop {
+                let mut values = Vec::with_capacity(axes.len());
+                for axis in &axes {
+                    let joint = format!("{device_name}/{axis}");
+                    match sim.get_joint(GetJointRequest { joint }).await {
+                        Ok(response) => values.push(response.into_inner().position),
+                        Err(status) => {
+                            let _ = tx.send(Err(status)).await;
+                            return;
+                        }
+                    }
+                }
+                if tx.send(Ok(make(values))).await.is_err() {
+                    return;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            }
+        });
+        Box::pin(ReceiverStream::new(rx))
+    }
+
     async fn has_tip(&self, channel: i64) -> Result<bool, Status> {
         let equality = format!("{}/tip_weld_{channel}", self.device_name);
         let response = self
@@ -290,6 +336,13 @@ impl Starlet for StarletSim {
     type MoveZ_InfoStream = tonic::codegen::BoxStream<ExecutionInfo>;
     type MovePlunger_InfoStream = tonic::codegen::BoxStream<ExecutionInfo>;
     type MoveEject_InfoStream = tonic::codegen::BoxStream<ExecutionInfo>;
+    type Subscribe_PositionXStream = tonic::codegen::BoxStream<SubscribePositionXResponses>;
+    type Subscribe_PositionsYStream = tonic::codegen::BoxStream<SubscribePositionsYResponses>;
+    type Subscribe_PositionsZStream = tonic::codegen::BoxStream<SubscribePositionsZResponses>;
+    type Subscribe_PlungerPositionsStream =
+        tonic::codegen::BoxStream<SubscribePlungerPositionsResponses>;
+    type Subscribe_EjectPositionsStream =
+        tonic::codegen::BoxStream<SubscribeEjectPositionsResponses>;
 
     async fn move_x(
         &self,
@@ -437,6 +490,62 @@ impl Starlet for StarletSim {
         request: tonic::Request<CommandExecutionUuid>,
     ) -> Result<tonic::Response<MoveEjectResponses>, tonic::Status> {
         self.move_result(request)
+    }
+
+    async fn subscribe_position_x(
+        &self,
+        _request: Request<SubscribePositionXParameters>,
+    ) -> Result<Response<Self::Subscribe_PositionXStream>, Status> {
+        Ok(Response::new(self.watch(vec!["x".to_string()], |v| {
+            SubscribePositionXResponses {
+                position_x: Some(Real { value: v[0] }),
+            }
+        })))
+    }
+
+    async fn subscribe_positions_y(
+        &self,
+        _request: Request<SubscribePositionsYParameters>,
+    ) -> Result<Response<Self::Subscribe_PositionsYStream>, Status> {
+        Ok(Response::new(self.watch(self.channel_axes("y"), |v| {
+            SubscribePositionsYResponses {
+                positions_y: reals(v),
+            }
+        })))
+    }
+
+    async fn subscribe_positions_z(
+        &self,
+        _request: Request<SubscribePositionsZParameters>,
+    ) -> Result<Response<Self::Subscribe_PositionsZStream>, Status> {
+        Ok(Response::new(self.watch(self.channel_axes("z"), |v| {
+            SubscribePositionsZResponses {
+                positions_z: reals(v),
+            }
+        })))
+    }
+
+    async fn subscribe_plunger_positions(
+        &self,
+        _request: Request<SubscribePlungerPositionsParameters>,
+    ) -> Result<Response<Self::Subscribe_PlungerPositionsStream>, Status> {
+        Ok(Response::new(self.watch(
+            self.channel_axes("plunger"),
+            |v| SubscribePlungerPositionsResponses {
+                plunger_positions: reals(v),
+            },
+        )))
+    }
+
+    async fn subscribe_eject_positions(
+        &self,
+        _request: Request<SubscribeEjectPositionsParameters>,
+    ) -> Result<Response<Self::Subscribe_EjectPositionsStream>, Status> {
+        Ok(Response::new(self.watch(self.channel_axes("eject"), |v| {
+            SubscribeEjectPositionsResponses {
+                eject_positions: reals(v),
+            }
+        })))
     }
 }
 

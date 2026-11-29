@@ -314,9 +314,269 @@ class MoveEject_Responses(Message[_MoveEject_ResponsesFields]):
         ) -> None:
             pass
 
+_Subscribe_PositionX_ParametersFields: TypeAlias = NoReturn
+
+class Subscribe_PositionX_Parameters(Message[_Subscribe_PositionX_ParametersFields]):
+    """
+    Parameters for PositionX
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Parameters
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_Subscribe_PositionX_ResponsesFields: TypeAlias = Literal["PositionX"]
+
+class Subscribe_PositionX_Responses(Message[_Subscribe_PositionX_ResponsesFields]):
+    """
+    Responses of PositionX
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Responses
+    ```
+
+    Attributes:
+        PositionX:
+            The current X arm position in meters.
+
+            ```proto
+            optional sila2.org.silastandard.Real PositionX = 1;
+            ```
+    """
+
+    __slots__ = ("PositionX",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            PositionX: Real | None = None,
+        ) -> None:
+            pass
+
+        PositionX: Real | None
+
+_Subscribe_PositionsY_ParametersFields: TypeAlias = NoReturn
+
+class Subscribe_PositionsY_Parameters(Message[_Subscribe_PositionsY_ParametersFields]):
+    """
+    Parameters for PositionsY
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Parameters
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_Subscribe_PositionsY_ResponsesFields: TypeAlias = Literal["PositionsY"]
+
+class Subscribe_PositionsY_Responses(Message[_Subscribe_PositionsY_ResponsesFields]):
+    """
+    Responses of PositionsY
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Responses
+    ```
+
+    Attributes:
+        PositionsY:
+            The current Y position of each channel in meters.
+
+            ```proto
+            repeated sila2.org.silastandard.Real PositionsY = 1;
+            ```
+    """
+
+    __slots__ = ("PositionsY",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            PositionsY: list[Real] | None = None,
+        ) -> None:
+            pass
+
+        PositionsY: list[Real]
+
+_Subscribe_PositionsZ_ParametersFields: TypeAlias = NoReturn
+
+class Subscribe_PositionsZ_Parameters(Message[_Subscribe_PositionsZ_ParametersFields]):
+    """
+    Parameters for PositionsZ
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Parameters
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_Subscribe_PositionsZ_ResponsesFields: TypeAlias = Literal["PositionsZ"]
+
+class Subscribe_PositionsZ_Responses(Message[_Subscribe_PositionsZ_ResponsesFields]):
+    """
+    Responses of PositionsZ
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Responses
+    ```
+
+    Attributes:
+        PositionsZ:
+            The current Z position of each channel in meters.
+
+            ```proto
+            repeated sila2.org.silastandard.Real PositionsZ = 1;
+            ```
+    """
+
+    __slots__ = ("PositionsZ",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            PositionsZ: list[Real] | None = None,
+        ) -> None:
+            pass
+
+        PositionsZ: list[Real]
+
+_Subscribe_PlungerPositions_ParametersFields: TypeAlias = NoReturn
+
+class Subscribe_PlungerPositions_Parameters(Message[_Subscribe_PlungerPositions_ParametersFields]):
+    """
+    Parameters for PlungerPositions
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Parameters
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_Subscribe_PlungerPositions_ResponsesFields: TypeAlias = Literal["PlungerPositions"]
+
+class Subscribe_PlungerPositions_Responses(Message[_Subscribe_PlungerPositions_ResponsesFields]):
+    """
+    Responses of PlungerPositions
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Responses
+    ```
+
+    Attributes:
+        PlungerPositions:
+            The current plunger position of each channel in meters.
+
+            ```proto
+            repeated sila2.org.silastandard.Real PlungerPositions = 1;
+            ```
+    """
+
+    __slots__ = ("PlungerPositions",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            PlungerPositions: list[Real] | None = None,
+        ) -> None:
+            pass
+
+        PlungerPositions: list[Real]
+
+_Subscribe_EjectPositions_ParametersFields: TypeAlias = NoReturn
+
+class Subscribe_EjectPositions_Parameters(Message[_Subscribe_EjectPositions_ParametersFields]):
+    """
+    Parameters for EjectPositions
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Parameters
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_Subscribe_EjectPositions_ResponsesFields: TypeAlias = Literal["EjectPositions"]
+
+class Subscribe_EjectPositions_Responses(Message[_Subscribe_EjectPositions_ResponsesFields]):
+    """
+    Responses of EjectPositions
+
+    ```proto
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Responses
+    ```
+
+    Attributes:
+        EjectPositions:
+            The current eject sleeve position of each channel in meters.
+
+            ```proto
+            repeated sila2.org.silastandard.Real EjectPositions = 1;
+            ```
+    """
+
+    __slots__ = ("EjectPositions",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            EjectPositions: list[Real] | None = None,
+        ) -> None:
+            pass
+
+        EjectPositions: list[Real]
+
 
 _DESC = file_desc(
-    b'\n\x13sila2/Starlet.proto\x121sila2.dev.arturgalstyan.liquidhandlers.starlet.v1\x1a\x19sila2/SiLAFramework.proto"L\n\x10MoveX_Parameters\x128\n\x08Position\x18\x01 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveX_Responses"\x87\x01\n\x10MoveY_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveY_Responses"\x87\x01\n\x10MoveZ_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveZ_Responses"\x8d\x01\n\x16MovePlunger_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x17\n\x15MovePlunger_Responses"\x8b\x01\n\x14MoveEject_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x15\n\x13MoveEject_Responses2\xca\x0e\n\x07Starlet\x12{\n\x05MoveX\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveX_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveX_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Responses"\x00\x12{\n\x05MoveY\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveY_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveY_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Responses"\x00\x12{\n\x05MoveZ\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveZ_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveZ_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Responses"\x00\x12\x87\x01\n\x0bMovePlunger\x12I.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12k\n\x10MovePlunger_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x8e\x01\n\x12MovePlunger_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aH.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Responses"\x00\x12\x83\x01\n\tMoveEject\x12G.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12i\n\x0eMoveEject_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x8a\x01\n\x10MoveEject_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aF.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Responses"\x00b\x06proto3',
+    b'\n\x13sila2/Starlet.proto\x121sila2.dev.arturgalstyan.liquidhandlers.starlet.v1\x1a\x19sila2/SiLAFramework.proto"L\n\x10MoveX_Parameters\x128\n\x08Position\x18\x01 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveX_Responses"\x87\x01\n\x10MoveY_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveY_Responses"\x87\x01\n\x10MoveZ_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveZ_Responses"\x8d\x01\n\x16MovePlunger_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x17\n\x15MovePlunger_Responses"\x8b\x01\n\x14MoveEject_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x15\n\x13MoveEject_Responses" \n\x1eSubscribe_PositionX_Parameters"[\n\x1dSubscribe_PositionX_Responses\x12:\n\tPositionX\x18\x01 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\tPositionX"!\n\x1fSubscribe_PositionsY_Parameters"^\n\x1eSubscribe_PositionsY_Responses\x12<\n\nPositionsY\x18\x01 \x03(\x0b2\x1c.sila2.org.silastandard.RealR\nPositionsY"!\n\x1fSubscribe_PositionsZ_Parameters"^\n\x1eSubscribe_PositionsZ_Responses\x12<\n\nPositionsZ\x18\x01 \x03(\x0b2\x1c.sila2.org.silastandard.RealR\nPositionsZ"\'\n%Subscribe_PlungerPositions_Parameters"p\n$Subscribe_PlungerPositions_Responses\x12H\n\x10PlungerPositions\x18\x01 \x03(\x0b2\x1c.sila2.org.silastandard.RealR\x10PlungerPositions"%\n#Subscribe_EjectPositions_Parameters"j\n"Subscribe_EjectPositions_Responses\x12D\n\x0eEjectPositions\x18\x01 \x03(\x0b2\x1c.sila2.org.silastandard.RealR\x0eEjectPositions2\xb9\x16\n\x07Starlet\x12{\n\x05MoveX\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveX_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveX_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Responses"\x00\x12{\n\x05MoveY\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveY_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveY_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Responses"\x00\x12{\n\x05MoveZ\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveZ_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveZ_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Responses"\x00\x12\x87\x01\n\x0bMovePlunger\x12I.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12k\n\x10MovePlunger_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x8e\x01\n\x12MovePlunger_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aH.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Responses"\x00\x12\x83\x01\n\tMoveEject\x12G.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12i\n\x0eMoveEject_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x8a\x01\n\x10MoveEject_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aF.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Responses"\x00\x12\xbe\x01\n\x13Subscribe_PositionX\x12Q.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Parameters\x1aP.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Responses"\x000\x01\x12\xc1\x01\n\x14Subscribe_PositionsY\x12R.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Parameters\x1aQ.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Responses"\x000\x01\x12\xc1\x01\n\x14Subscribe_PositionsZ\x12R.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Parameters\x1aQ.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Responses"\x000\x01\x12\xd3\x01\n\x1aSubscribe_PlungerPositions\x12X.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Parameters\x1aW.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Responses"\x000\x01\x12\xcd\x01\n\x18Subscribe_EjectPositions\x12V.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Parameters\x1aU.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Responses"\x000\x01b\x06proto3',
     [
         SiLAFramework_pb.desc(),
     ],
@@ -331,6 +591,16 @@ _DESC = file_desc(
         "MovePlunger_Responses": MovePlunger_Responses,
         "MoveEject_Parameters": MoveEject_Parameters,
         "MoveEject_Responses": MoveEject_Responses,
+        "Subscribe_PositionX_Parameters": Subscribe_PositionX_Parameters,
+        "Subscribe_PositionX_Responses": Subscribe_PositionX_Responses,
+        "Subscribe_PositionsY_Parameters": Subscribe_PositionsY_Parameters,
+        "Subscribe_PositionsY_Responses": Subscribe_PositionsY_Responses,
+        "Subscribe_PositionsZ_Parameters": Subscribe_PositionsZ_Parameters,
+        "Subscribe_PositionsZ_Responses": Subscribe_PositionsZ_Responses,
+        "Subscribe_PlungerPositions_Parameters": Subscribe_PlungerPositions_Parameters,
+        "Subscribe_PlungerPositions_Responses": Subscribe_PlungerPositions_Responses,
+        "Subscribe_EjectPositions_Parameters": Subscribe_EjectPositions_Parameters,
+        "Subscribe_EjectPositions_Responses": Subscribe_EjectPositions_Responses,
     },
 )
 

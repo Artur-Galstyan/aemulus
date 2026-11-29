@@ -76,5 +76,11 @@ pub struct ListDevicesResponse {
     #[prost(message, repeated, tag="1")]
     pub devices: ::prost::alloc::vec::Vec<Device>,
 }
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResetRequest {
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResetResponse {
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

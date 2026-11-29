@@ -254,6 +254,30 @@ export declare type ListDevicesResponse = Message<"aemulus.sim.v1.ListDevicesRes
 export declare const ListDevicesResponseSchema: GenMessage<ListDevicesResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.ResetRequest
+ */
+export declare type ResetRequest = Message<"aemulus.sim.v1.ResetRequest"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.ResetRequest.
+ * Use `create(ResetRequestSchema)` to create a new message.
+ */
+export declare const ResetRequestSchema: GenMessage<ResetRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.ResetResponse
+ */
+export declare type ResetResponse = Message<"aemulus.sim.v1.ResetResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.ResetResponse.
+ * Use `create(ResetResponseSchema)` to create a new message.
+ */
+export declare const ResetResponseSchema: GenMessage<ResetResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -304,6 +328,14 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof ListDevicesRequestSchema;
     output: typeof ListDevicesResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.Reset
+   */
+  reset: {
+    methodKind: "unary";
+    input: typeof ResetRequestSchema;
+    output: typeof ResetResponseSchema;
   },
 }>;
 

@@ -210,6 +210,176 @@ export declare type MoveEject_Responses = Message<"sila2.dev.arturgalstyan.liqui
 export declare const MoveEject_ResponsesSchema: GenMessage<MoveEject_Responses>;
 
 /**
+ * Parameters for PositionX 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Parameters
+ */
+export declare type Subscribe_PositionX_Parameters = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Parameters"> & {
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Parameters.
+ * Use `create(Subscribe_PositionX_ParametersSchema)` to create a new message.
+ */
+export declare const Subscribe_PositionX_ParametersSchema: GenMessage<Subscribe_PositionX_Parameters>;
+
+/**
+ * Responses of PositionX 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Responses
+ */
+export declare type Subscribe_PositionX_Responses = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Responses"> & {
+  /**
+   * The current X arm position in meters. 
+   *
+   * @generated from field: sila2.org.silastandard.Real PositionX = 1;
+   */
+  PositionX?: Real | undefined;
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionX_Responses.
+ * Use `create(Subscribe_PositionX_ResponsesSchema)` to create a new message.
+ */
+export declare const Subscribe_PositionX_ResponsesSchema: GenMessage<Subscribe_PositionX_Responses>;
+
+/**
+ * Parameters for PositionsY 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Parameters
+ */
+export declare type Subscribe_PositionsY_Parameters = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Parameters"> & {
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Parameters.
+ * Use `create(Subscribe_PositionsY_ParametersSchema)` to create a new message.
+ */
+export declare const Subscribe_PositionsY_ParametersSchema: GenMessage<Subscribe_PositionsY_Parameters>;
+
+/**
+ * Responses of PositionsY 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Responses
+ */
+export declare type Subscribe_PositionsY_Responses = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Responses"> & {
+  /**
+   * The current Y position of each channel in meters. 
+   *
+   * @generated from field: repeated sila2.org.silastandard.Real PositionsY = 1;
+   */
+  PositionsY: Real[];
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsY_Responses.
+ * Use `create(Subscribe_PositionsY_ResponsesSchema)` to create a new message.
+ */
+export declare const Subscribe_PositionsY_ResponsesSchema: GenMessage<Subscribe_PositionsY_Responses>;
+
+/**
+ * Parameters for PositionsZ 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Parameters
+ */
+export declare type Subscribe_PositionsZ_Parameters = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Parameters"> & {
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Parameters.
+ * Use `create(Subscribe_PositionsZ_ParametersSchema)` to create a new message.
+ */
+export declare const Subscribe_PositionsZ_ParametersSchema: GenMessage<Subscribe_PositionsZ_Parameters>;
+
+/**
+ * Responses of PositionsZ 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Responses
+ */
+export declare type Subscribe_PositionsZ_Responses = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Responses"> & {
+  /**
+   * The current Z position of each channel in meters. 
+   *
+   * @generated from field: repeated sila2.org.silastandard.Real PositionsZ = 1;
+   */
+  PositionsZ: Real[];
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PositionsZ_Responses.
+ * Use `create(Subscribe_PositionsZ_ResponsesSchema)` to create a new message.
+ */
+export declare const Subscribe_PositionsZ_ResponsesSchema: GenMessage<Subscribe_PositionsZ_Responses>;
+
+/**
+ * Parameters for PlungerPositions 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Parameters
+ */
+export declare type Subscribe_PlungerPositions_Parameters = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Parameters"> & {
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Parameters.
+ * Use `create(Subscribe_PlungerPositions_ParametersSchema)` to create a new message.
+ */
+export declare const Subscribe_PlungerPositions_ParametersSchema: GenMessage<Subscribe_PlungerPositions_Parameters>;
+
+/**
+ * Responses of PlungerPositions 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Responses
+ */
+export declare type Subscribe_PlungerPositions_Responses = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Responses"> & {
+  /**
+   * The current plunger position of each channel in meters. 
+   *
+   * @generated from field: repeated sila2.org.silastandard.Real PlungerPositions = 1;
+   */
+  PlungerPositions: Real[];
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_PlungerPositions_Responses.
+ * Use `create(Subscribe_PlungerPositions_ResponsesSchema)` to create a new message.
+ */
+export declare const Subscribe_PlungerPositions_ResponsesSchema: GenMessage<Subscribe_PlungerPositions_Responses>;
+
+/**
+ * Parameters for EjectPositions 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Parameters
+ */
+export declare type Subscribe_EjectPositions_Parameters = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Parameters"> & {
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Parameters.
+ * Use `create(Subscribe_EjectPositions_ParametersSchema)` to create a new message.
+ */
+export declare const Subscribe_EjectPositions_ParametersSchema: GenMessage<Subscribe_EjectPositions_Parameters>;
+
+/**
+ * Responses of EjectPositions 
+ *
+ * @generated from message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Responses
+ */
+export declare type Subscribe_EjectPositions_Responses = Message<"sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Responses"> & {
+  /**
+   * The current eject sleeve position of each channel in meters. 
+   *
+   * @generated from field: repeated sila2.org.silastandard.Real EjectPositions = 1;
+   */
+  EjectPositions: Real[];
+};
+
+/**
+ * Describes the message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Subscribe_EjectPositions_Responses.
+ * Use `create(Subscribe_EjectPositions_ResponsesSchema)` to create a new message.
+ */
+export declare const Subscribe_EjectPositions_ResponsesSchema: GenMessage<Subscribe_EjectPositions_Responses>;
+
+/**
  * Controls a Hamilton Microlab STARlet liquid handler. 
  *
  * @generated from service sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet
@@ -364,6 +534,56 @@ export declare const Starlet: GenService<{
     methodKind: "unary";
     input: typeof CommandExecutionUUIDSchema;
     output: typeof MoveEject_ResponsesSchema;
+  },
+  /**
+   * The current X arm position in meters. 
+   *
+   * @generated from rpc sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet.Subscribe_PositionX
+   */
+  subscribe_PositionX: {
+    methodKind: "server_streaming";
+    input: typeof Subscribe_PositionX_ParametersSchema;
+    output: typeof Subscribe_PositionX_ResponsesSchema;
+  },
+  /**
+   * The current Y position of each channel in meters. 
+   *
+   * @generated from rpc sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet.Subscribe_PositionsY
+   */
+  subscribe_PositionsY: {
+    methodKind: "server_streaming";
+    input: typeof Subscribe_PositionsY_ParametersSchema;
+    output: typeof Subscribe_PositionsY_ResponsesSchema;
+  },
+  /**
+   * The current Z position of each channel in meters. 
+   *
+   * @generated from rpc sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet.Subscribe_PositionsZ
+   */
+  subscribe_PositionsZ: {
+    methodKind: "server_streaming";
+    input: typeof Subscribe_PositionsZ_ParametersSchema;
+    output: typeof Subscribe_PositionsZ_ResponsesSchema;
+  },
+  /**
+   * The current plunger position of each channel in meters. 
+   *
+   * @generated from rpc sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet.Subscribe_PlungerPositions
+   */
+  subscribe_PlungerPositions: {
+    methodKind: "server_streaming";
+    input: typeof Subscribe_PlungerPositions_ParametersSchema;
+    output: typeof Subscribe_PlungerPositions_ResponsesSchema;
+  },
+  /**
+   * The current eject sleeve position of each channel in meters. 
+   *
+   * @generated from rpc sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet.Subscribe_EjectPositions
+   */
+  subscribe_EjectPositions: {
+    methodKind: "server_streaming";
+    input: typeof Subscribe_EjectPositions_ParametersSchema;
+    output: typeof Subscribe_EjectPositions_ResponsesSchema;
   },
 }>;
 

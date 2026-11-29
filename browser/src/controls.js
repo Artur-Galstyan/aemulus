@@ -13,9 +13,17 @@ export const services = [Pf400, Starlet, Pipetting, TipHandling, ShakerControlle
 const SILA = "sila2.org.silastandard.";
 const FINISHED = 2; // ExecutionInfo.CommandStatus: finishedSuccessfully = 2, finishedWithError = 3
 
+// Features that can save named positions: position key -> sim joint name.
+export const TEACH = {
+  Pf400: { z: "j1_z", shoulder: "j2_shoulder", elbow: "j3_elbow", wrist: "j4_wrist" },
+};
+
 // Asks the sim server for the devices, then each device for its features and limits.
 export async function controls(root, baseUrl, overrides = {}) {
   const sim = createClient(SimService, createConnectTransport({ baseUrl, useBinaryFormat: true }));
+  const reset = el("button", { textContent: "Reset lab", className: "reset" });
+  reset.onclick = () => sim.reset({});
+  root.append(reset);
   const { devices } = await sim.listDevices({});
   for (const { name, port } of devices) {
     const transport = createGrpcWebTransport({ baseUrl: `http://127.0.0.1:${port}`, useBinaryFormat: true });
@@ -27,6 +35,7 @@ export async function controls(root, baseUrl, overrides = {}) {
       const { FeatureDefinition } = await sila.getFeatureDefinition({ FeatureIdentifier: { value: id } });
       const client = createClient(service, transport);
       root.append(panel(service, client, { name, limits: limits(FeatureDefinition.value), overrides }));
+      if (TEACH[service.name]) root.append(teach(sim, client, service, name));
     }
   }
 }
@@ -46,6 +55,67 @@ export function limits(xml) {
     }
   }
   return out;
+}
+
+// Saves the current joints under a name, moves back to a saved name, and shows the YAML for the lab file.
+export function teach(sim, client, service, deviceName) {
+  const joints = TEACH[service.name];
+  const moveJoints = service.methods.find((m) => m.name === "MoveJoints");
+  const saved = {};
+  const name = el("input", { placeholder: "position name" });
+  const save = el("button", { textContent: "Save" });
+  const copy = el("button", { textContent: "Copy YAML" });
+  const list = el("div", { className: "positions" });
+  const yaml = el("pre");
+  const status = el("output");
+
+  const render = () => {
+    list.replaceChildren(
+      ...Object.entries(saved).map(([key, pose]) => {
+        const go = el("button", { textContent: key, title: `Move to ${key}` });
+        go.onclick = async () => {
+          status.value = `moving to ${key}`;
+          const params = Object.fromEntries(
+            Object.entries(pose).map(([k, v]) => [k[0].toUpperCase() + k.slice(1), { value: v }]),
+          );
+          status.value = await run(client, moveJoints, service, params).catch((e) => e.rawMessage ?? e.message);
+        };
+        return go;
+      }),
+    );
+    const line = ([key, pose]) =>
+      `      ${key}: { ${Object.entries(pose).map(([k, v]) => `${k}: ${+v.toFixed(6)}`).join(", ")} }`;
+    yaml.textContent = ["    positions:", ...Object.entries(saved).map(line)].join("\n");
+  };
+
+  save.onclick = async () => {
+    const key = name.value.trim();
+    if (!key) return;
+    try {
+      const pose = {};
+      for (const [k, joint] of Object.entries(joints)) {
+        pose[k] = (await sim.getJoint({ joint: `${deviceName}/${joint}` })).position;
+      }
+      saved[key] = pose;
+      name.value = "";
+      status.value = `saved ${key}`;
+      render();
+    } catch (e) {
+      status.value = e.rawMessage ?? e.message;
+    }
+  };
+  copy.onclick = () => navigator.clipboard.writeText(yaml.textContent).then(() => (status.value = "copied"));
+
+  render();
+  return el(
+    "fieldset",
+    { className: "device teach" },
+    el("legend", { textContent: `${deviceName}: Positions` }),
+    el("div", { className: "row" }, name, save),
+    list,
+    yaml,
+    el("div", { className: "row" }, copy, status),
+  );
 }
 
 export function panel(service, client, { name = "", limits = {}, overrides = {} } = {}) {
@@ -122,7 +192,12 @@ export async function run(client, method, service, params) {
 }
 
 function show(schema, msg) {
-  return schema.fields.map((f) => `${f.name}=${msg[f.localName]?.value}`).join(" ") || "done";
+  const value = (v) => (typeof v?.value === "number" ? +v.value.toFixed(4) : v?.value);
+  const field = (f) => {
+    const v = msg[f.localName];
+    return `${f.name}=${Array.isArray(v) ? `[${v.map(value).join(", ")}]` : value(v)}`;
+  };
+  return schema.fields.map(field).join(" ") || "done";
 }
 
 function el(tag, props, ...children) {

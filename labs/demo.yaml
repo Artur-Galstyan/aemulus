@@ -1,0 +1,43 @@
+# The STARlet demo lab from examples/starlet_demo.py.
+# Labware paths are relative to this file.
+devices:
+  - model: hamilton-starlet
+    device_name: starlet
+    port: 50053
+    pos: [0, 0, 0]
+  - model: precise-pf400
+    device_name: pf400
+    port: 50052
+    pos: [-0.22, -0.57, 0]
+    positions:  # from examples/starlet_demo.py
+      home:   { z: 0.27,    shoulder: 0.0,         elbow: 3.14159265, wrist: 3.14159265 }
+      nest:   { z: 0.242,   shoulder: -0.64065778, elbow: 1.63695580, wrist: 6.85768362 }
+      site_a: { z: 0.24815, shoulder: 0.25391750,  elbow: 2.00449014, wrist: 5.59557399 }
+      site_b: { z: 0.24815, shoulder: 0.08184838,  elbow: 1.18548687, wrist: 6.58664639 }
+
+labware:
+  - name: reservoir_carrier
+    mjcf: ../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml
+    pos: [-0.270, -0.086, 0.20]
+  - name: carrier_a
+    mjcf: ../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml
+    pos: [-0.090, -0.086, 0.20]
+  - name: carrier_b
+    mjcf: ../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml
+    pos: [0.1125, -0.086, 0.20]
+  - name: tip_carrier
+    mjcf: ../python/aemulus/assets/hamilton_carriers/tip_car_480.xml
+    pos: [0.270, -0.086, 0.20]
+  - name: nest
+    mjcf: ../python/aemulus/assets/plate_nest/plate_nest.xml
+    pos: [0.12, -0.46, 0.0]
+  - name: plate
+    mjcf: ../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml
+    pos: [0.12, -0.46, 0.280]
+    free: true
+  - name: tips_50
+    mjcf: ../python/aemulus/assets/hamilton_tip_rack/tip_rack_50ul.xml
+    pos: [0.270, -0.283, 0.31495]
+  - name: reservoir
+    mjcf: ../python/aemulus/assets/reservoir/reservoir.xml
+    pos: [-0.270, -0.187, 0.28615]

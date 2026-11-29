@@ -10,7 +10,6 @@ pub mod starlet_client {
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
-    /// Controls a Hamilton Microlab STARlet liquid handler.
     #[derive(Debug, Clone)]
     pub struct StarletClient<T> {
         inner: tonic::client::Grpc<T>,
@@ -91,7 +90,6 @@ pub mod starlet_client {
             self.inner = self.inner.max_encoding_message_size(limit);
             self
         }
-        /// Moves the X arm to a target position.
         pub async fn move_x(
             &mut self,
             request: impl tonic::IntoRequest<super::MoveXParameters>,
@@ -123,7 +121,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Monitor the state of MoveX
         pub async fn move_x_info(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -159,7 +156,6 @@ pub mod starlet_client {
                 );
             self.inner.server_streaming(req, path, codec).await
         }
-        /// Retrieve result of MoveX
         pub async fn move_x_result(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -188,7 +184,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Moves a channel along the Y axis to a target position.
         pub async fn move_y(
             &mut self,
             request: impl tonic::IntoRequest<super::MoveYParameters>,
@@ -220,7 +215,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Monitor the state of MoveY
         pub async fn move_y_info(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -256,7 +250,6 @@ pub mod starlet_client {
                 );
             self.inner.server_streaming(req, path, codec).await
         }
-        /// Retrieve result of MoveY
         pub async fn move_y_result(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -285,7 +278,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Moves a channel along the Z axis to a target position.
         pub async fn move_z(
             &mut self,
             request: impl tonic::IntoRequest<super::MoveZParameters>,
@@ -317,7 +309,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Monitor the state of MoveZ
         pub async fn move_z_info(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -353,7 +344,6 @@ pub mod starlet_client {
                 );
             self.inner.server_streaming(req, path, codec).await
         }
-        /// Retrieve result of MoveZ
         pub async fn move_z_result(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -382,7 +372,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Moves a channel plunger to a target position.
         pub async fn move_plunger(
             &mut self,
             request: impl tonic::IntoRequest<super::MovePlungerParameters>,
@@ -414,7 +403,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Monitor the state of MovePlunger
         pub async fn move_plunger_info(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -450,7 +438,6 @@ pub mod starlet_client {
                 );
             self.inner.server_streaming(req, path, codec).await
         }
-        /// Retrieve result of MovePlunger
         pub async fn move_plunger_result(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -482,7 +469,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Moves a channel tip eject sleeve to a target position.
         pub async fn move_eject(
             &mut self,
             request: impl tonic::IntoRequest<super::MoveEjectParameters>,
@@ -514,7 +500,6 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Monitor the state of MoveEject
         pub async fn move_eject_info(
             &mut self,
             request: impl tonic::IntoRequest<
@@ -581,6 +566,159 @@ pub mod starlet_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn subscribe_position_x(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SubscribePositionXParameters>,
+        ) -> std::result::Result<
+            tonic::Response<tonic::codec::Streaming<super::SubscribePositionXResponses>>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionX",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        "Subscribe_PositionX",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn subscribe_positions_y(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SubscribePositionsYParameters>,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::SubscribePositionsYResponses>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsY",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        "Subscribe_PositionsY",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn subscribe_positions_z(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SubscribePositionsZParameters>,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::SubscribePositionsZResponses>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsZ",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        "Subscribe_PositionsZ",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn subscribe_plunger_positions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SubscribePlungerPositionsParameters>,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::SubscribePlungerPositionsResponses>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PlungerPositions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        "Subscribe_PlungerPositions",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn subscribe_eject_positions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SubscribeEjectPositionsParameters>,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::SubscribeEjectPositionsResponses>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_EjectPositions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        "Subscribe_EjectPositions",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -596,7 +734,6 @@ pub mod starlet_server {
     /// Generated trait containing gRPC methods that should be implemented for use with StarletServer.
     #[async_trait]
     pub trait Starlet: std::marker::Send + std::marker::Sync + 'static {
-        /// Moves the X arm to a target position.
         async fn move_x(
             &self,
             request: tonic::Request<super::MoveXParameters>,
@@ -615,21 +752,18 @@ pub mod starlet_server {
             >
             + std::marker::Send
             + 'static;
-        /// Monitor the state of MoveX
         async fn move_x_info(
             &self,
             request: tonic::Request<
                 super::super::super::super::super::super::org::silastandard::CommandExecutionUuid,
             >,
         ) -> std::result::Result<tonic::Response<Self::MoveX_InfoStream>, tonic::Status>;
-        /// Retrieve result of MoveX
         async fn move_x_result(
             &self,
             request: tonic::Request<
                 super::super::super::super::super::super::org::silastandard::CommandExecutionUuid,
             >,
         ) -> std::result::Result<tonic::Response<super::MoveXResponses>, tonic::Status>;
-        /// Moves a channel along the Y axis to a target position.
         async fn move_y(
             &self,
             request: tonic::Request<super::MoveYParameters>,
@@ -648,21 +782,18 @@ pub mod starlet_server {
             >
             + std::marker::Send
             + 'static;
-        /// Monitor the state of MoveY
         async fn move_y_info(
             &self,
             request: tonic::Request<
                 super::super::super::super::super::super::org::silastandard::CommandExecutionUuid,
             >,
         ) -> std::result::Result<tonic::Response<Self::MoveY_InfoStream>, tonic::Status>;
-        /// Retrieve result of MoveY
         async fn move_y_result(
             &self,
             request: tonic::Request<
                 super::super::super::super::super::super::org::silastandard::CommandExecutionUuid,
             >,
         ) -> std::result::Result<tonic::Response<super::MoveYResponses>, tonic::Status>;
-        /// Moves a channel along the Z axis to a target position.
         async fn move_z(
             &self,
             request: tonic::Request<super::MoveZParameters>,
@@ -681,21 +812,18 @@ pub mod starlet_server {
             >
             + std::marker::Send
             + 'static;
-        /// Monitor the state of MoveZ
         async fn move_z_info(
             &self,
             request: tonic::Request<
                 super::super::super::super::super::super::org::silastandard::CommandExecutionUuid,
             >,
         ) -> std::result::Result<tonic::Response<Self::MoveZ_InfoStream>, tonic::Status>;
-        /// Retrieve result of MoveZ
         async fn move_z_result(
             &self,
             request: tonic::Request<
                 super::super::super::super::super::super::org::silastandard::CommandExecutionUuid,
             >,
         ) -> std::result::Result<tonic::Response<super::MoveZResponses>, tonic::Status>;
-        /// Moves a channel plunger to a target position.
         async fn move_plunger(
             &self,
             request: tonic::Request<super::MovePlungerParameters>,
@@ -714,7 +842,6 @@ pub mod starlet_server {
             >
             + std::marker::Send
             + 'static;
-        /// Monitor the state of MovePlunger
         async fn move_plunger_info(
             &self,
             request: tonic::Request<
@@ -724,7 +851,6 @@ pub mod starlet_server {
             tonic::Response<Self::MovePlunger_InfoStream>,
             tonic::Status,
         >;
-        /// Retrieve result of MovePlunger
         async fn move_plunger_result(
             &self,
             request: tonic::Request<
@@ -734,7 +860,6 @@ pub mod starlet_server {
             tonic::Response<super::MovePlungerResponses>,
             tonic::Status,
         >;
-        /// Moves a channel tip eject sleeve to a target position.
         async fn move_eject(
             &self,
             request: tonic::Request<super::MoveEjectParameters>,
@@ -753,7 +878,6 @@ pub mod starlet_server {
             >
             + std::marker::Send
             + 'static;
-        /// Monitor the state of MoveEject
         async fn move_eject_info(
             &self,
             request: tonic::Request<
@@ -772,8 +896,87 @@ pub mod starlet_server {
             tonic::Response<super::MoveEjectResponses>,
             tonic::Status,
         >;
+        /// Server streaming response type for the Subscribe_PositionX method.
+        type Subscribe_PositionXStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<
+                    super::SubscribePositionXResponses,
+                    tonic::Status,
+                >,
+            >
+            + std::marker::Send
+            + 'static;
+        async fn subscribe_position_x(
+            &self,
+            request: tonic::Request<super::SubscribePositionXParameters>,
+        ) -> std::result::Result<
+            tonic::Response<Self::Subscribe_PositionXStream>,
+            tonic::Status,
+        >;
+        /// Server streaming response type for the Subscribe_PositionsY method.
+        type Subscribe_PositionsYStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<
+                    super::SubscribePositionsYResponses,
+                    tonic::Status,
+                >,
+            >
+            + std::marker::Send
+            + 'static;
+        async fn subscribe_positions_y(
+            &self,
+            request: tonic::Request<super::SubscribePositionsYParameters>,
+        ) -> std::result::Result<
+            tonic::Response<Self::Subscribe_PositionsYStream>,
+            tonic::Status,
+        >;
+        /// Server streaming response type for the Subscribe_PositionsZ method.
+        type Subscribe_PositionsZStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<
+                    super::SubscribePositionsZResponses,
+                    tonic::Status,
+                >,
+            >
+            + std::marker::Send
+            + 'static;
+        async fn subscribe_positions_z(
+            &self,
+            request: tonic::Request<super::SubscribePositionsZParameters>,
+        ) -> std::result::Result<
+            tonic::Response<Self::Subscribe_PositionsZStream>,
+            tonic::Status,
+        >;
+        /// Server streaming response type for the Subscribe_PlungerPositions method.
+        type Subscribe_PlungerPositionsStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<
+                    super::SubscribePlungerPositionsResponses,
+                    tonic::Status,
+                >,
+            >
+            + std::marker::Send
+            + 'static;
+        async fn subscribe_plunger_positions(
+            &self,
+            request: tonic::Request<super::SubscribePlungerPositionsParameters>,
+        ) -> std::result::Result<
+            tonic::Response<Self::Subscribe_PlungerPositionsStream>,
+            tonic::Status,
+        >;
+        /// Server streaming response type for the Subscribe_EjectPositions method.
+        type Subscribe_EjectPositionsStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<
+                    super::SubscribeEjectPositionsResponses,
+                    tonic::Status,
+                >,
+            >
+            + std::marker::Send
+            + 'static;
+        async fn subscribe_eject_positions(
+            &self,
+            request: tonic::Request<super::SubscribeEjectPositionsParameters>,
+        ) -> std::result::Result<
+            tonic::Response<Self::Subscribe_EjectPositionsStream>,
+            tonic::Status,
+        >;
     }
-    /// Controls a Hamilton Microlab STARlet liquid handler.
     #[derive(Debug)]
     pub struct StarletServer<T> {
         inner: Arc<T>,
@@ -1550,6 +1753,247 @@ pub mod starlet_server {
                                 max_encoding_message_size,
                             );
                         let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionX" => {
+                    #[allow(non_camel_case_types)]
+                    struct Subscribe_PositionXSvc<T: Starlet>(pub Arc<T>);
+                    impl<
+                        T: Starlet,
+                    > tonic::server::ServerStreamingService<
+                        super::SubscribePositionXParameters,
+                    > for Subscribe_PositionXSvc<T> {
+                        type Response = super::SubscribePositionXResponses;
+                        type ResponseStream = T::Subscribe_PositionXStream;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::ResponseStream>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::SubscribePositionXParameters>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Starlet>::subscribe_position_x(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = Subscribe_PositionXSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsY" => {
+                    #[allow(non_camel_case_types)]
+                    struct Subscribe_PositionsYSvc<T: Starlet>(pub Arc<T>);
+                    impl<
+                        T: Starlet,
+                    > tonic::server::ServerStreamingService<
+                        super::SubscribePositionsYParameters,
+                    > for Subscribe_PositionsYSvc<T> {
+                        type Response = super::SubscribePositionsYResponses;
+                        type ResponseStream = T::Subscribe_PositionsYStream;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::ResponseStream>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::SubscribePositionsYParameters>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Starlet>::subscribe_positions_y(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = Subscribe_PositionsYSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsZ" => {
+                    #[allow(non_camel_case_types)]
+                    struct Subscribe_PositionsZSvc<T: Starlet>(pub Arc<T>);
+                    impl<
+                        T: Starlet,
+                    > tonic::server::ServerStreamingService<
+                        super::SubscribePositionsZParameters,
+                    > for Subscribe_PositionsZSvc<T> {
+                        type Response = super::SubscribePositionsZResponses;
+                        type ResponseStream = T::Subscribe_PositionsZStream;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::ResponseStream>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::SubscribePositionsZParameters>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Starlet>::subscribe_positions_z(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = Subscribe_PositionsZSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PlungerPositions" => {
+                    #[allow(non_camel_case_types)]
+                    struct Subscribe_PlungerPositionsSvc<T: Starlet>(pub Arc<T>);
+                    impl<
+                        T: Starlet,
+                    > tonic::server::ServerStreamingService<
+                        super::SubscribePlungerPositionsParameters,
+                    > for Subscribe_PlungerPositionsSvc<T> {
+                        type Response = super::SubscribePlungerPositionsResponses;
+                        type ResponseStream = T::Subscribe_PlungerPositionsStream;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::ResponseStream>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<
+                                super::SubscribePlungerPositionsParameters,
+                            >,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Starlet>::subscribe_plunger_positions(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = Subscribe_PlungerPositionsSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_EjectPositions" => {
+                    #[allow(non_camel_case_types)]
+                    struct Subscribe_EjectPositionsSvc<T: Starlet>(pub Arc<T>);
+                    impl<
+                        T: Starlet,
+                    > tonic::server::ServerStreamingService<
+                        super::SubscribeEjectPositionsParameters,
+                    > for Subscribe_EjectPositionsSvc<T> {
+                        type Response = super::SubscribeEjectPositionsResponses;
+                        type ResponseStream = T::Subscribe_EjectPositionsStream;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::ResponseStream>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<
+                                super::SubscribeEjectPositionsParameters,
+                            >,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as Starlet>::subscribe_eject_positions(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = Subscribe_EjectPositionsSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
                         Ok(res)
                     };
                     Box::pin(fut)

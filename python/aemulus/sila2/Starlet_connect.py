@@ -20,7 +20,7 @@ from protobuf import DescService
 
 from . import Starlet_pb
 from .SiLAFramework_pb import CommandConfirmation, CommandExecutionUUID, ExecutionInfo
-from .Starlet_pb import MoveEject_Parameters, MoveEject_Responses, MovePlunger_Parameters, MovePlunger_Responses, MoveX_Parameters, MoveX_Responses, MoveY_Parameters, MoveY_Responses, MoveZ_Parameters, MoveZ_Responses
+from .Starlet_pb import MoveEject_Parameters, MoveEject_Responses, MovePlunger_Parameters, MovePlunger_Responses, MoveX_Parameters, MoveX_Responses, MoveY_Parameters, MoveY_Responses, MoveZ_Parameters, MoveZ_Responses, Subscribe_EjectPositions_Parameters, Subscribe_EjectPositions_Responses, Subscribe_PlungerPositions_Parameters, Subscribe_PlungerPositions_Responses, Subscribe_PositionX_Parameters, Subscribe_PositionX_Responses, Subscribe_PositionsY_Parameters, Subscribe_PositionsY_Responses, Subscribe_PositionsZ_Parameters, Subscribe_PositionsZ_Responses
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -122,6 +122,36 @@ class Starlet(Protocol):
     async def move_eject_result(self, request: CommandExecutionUUID, ctx: RequestContext[CommandExecutionUUID, MoveEject_Responses], /) -> MoveEject_Responses:
         """
         Retrieve result of MoveEject
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_position_x(self, request: Subscribe_PositionX_Parameters, ctx: RequestContext[Subscribe_PositionX_Parameters, Subscribe_PositionX_Responses], /) -> AsyncIterator[Subscribe_PositionX_Responses]:
+        """
+        The current X arm position in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_positions_y(self, request: Subscribe_PositionsY_Parameters, ctx: RequestContext[Subscribe_PositionsY_Parameters, Subscribe_PositionsY_Responses], /) -> AsyncIterator[Subscribe_PositionsY_Responses]:
+        """
+        The current Y position of each channel in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_positions_z(self, request: Subscribe_PositionsZ_Parameters, ctx: RequestContext[Subscribe_PositionsZ_Parameters, Subscribe_PositionsZ_Responses], /) -> AsyncIterator[Subscribe_PositionsZ_Responses]:
+        """
+        The current Z position of each channel in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_plunger_positions(self, request: Subscribe_PlungerPositions_Parameters, ctx: RequestContext[Subscribe_PlungerPositions_Parameters, Subscribe_PlungerPositions_Responses], /) -> AsyncIterator[Subscribe_PlungerPositions_Responses]:
+        """
+        The current plunger position of each channel in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_eject_positions(self, request: Subscribe_EjectPositions_Parameters, ctx: RequestContext[Subscribe_EjectPositions_Parameters, Subscribe_EjectPositions_Responses], /) -> AsyncIterator[Subscribe_EjectPositions_Responses]:
+        """
+        The current eject sleeve position of each channel in meters.
         """
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
@@ -307,6 +337,61 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.move_eject_result,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionX": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PositionX",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PositionX_Parameters,
+                        output=Subscribe_PositionX_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.subscribe_position_x,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsY": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PositionsY",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PositionsY_Parameters,
+                        output=Subscribe_PositionsY_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.subscribe_positions_y,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsZ": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PositionsZ",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PositionsZ_Parameters,
+                        output=Subscribe_PositionsZ_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.subscribe_positions_z,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PlungerPositions": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PlungerPositions",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PlungerPositions_Parameters,
+                        output=Subscribe_PlungerPositions_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.subscribe_plunger_positions,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_EjectPositions": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_EjectPositions",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_EjectPositions_Parameters,
+                        output=Subscribe_EjectPositions_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.subscribe_eject_positions,
                 ),
             },
             interceptors=interceptors,
@@ -670,6 +755,121 @@ class StarletClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    def subscribe_position_x(
+        self,
+        request: Subscribe_PositionX_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[Subscribe_PositionX_Responses]:
+        """
+        The current X arm position in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PositionX",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PositionX_Parameters,
+                output=Subscribe_PositionX_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_positions_y(
+        self,
+        request: Subscribe_PositionsY_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[Subscribe_PositionsY_Responses]:
+        """
+        The current Y position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PositionsY",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PositionsY_Parameters,
+                output=Subscribe_PositionsY_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_positions_z(
+        self,
+        request: Subscribe_PositionsZ_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[Subscribe_PositionsZ_Responses]:
+        """
+        The current Z position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PositionsZ",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PositionsZ_Parameters,
+                output=Subscribe_PositionsZ_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_plunger_positions(
+        self,
+        request: Subscribe_PlungerPositions_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[Subscribe_PlungerPositions_Responses]:
+        """
+        The current plunger position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PlungerPositions",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PlungerPositions_Parameters,
+                output=Subscribe_PlungerPositions_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_eject_positions(
+        self,
+        request: Subscribe_EjectPositions_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[Subscribe_EjectPositions_Responses]:
+        """
+        The current eject sleeve position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_EjectPositions",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_EjectPositions_Parameters,
+                output=Subscribe_EjectPositions_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class StarletSync(Protocol):
     """
@@ -762,6 +962,36 @@ class StarletSync(Protocol):
     def move_eject_result(self, request: CommandExecutionUUID, ctx: RequestContext[CommandExecutionUUID, MoveEject_Responses], /) -> MoveEject_Responses:
         """
         Retrieve result of MoveEject
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_position_x(self, request: Subscribe_PositionX_Parameters, ctx: RequestContext[Subscribe_PositionX_Parameters, Subscribe_PositionX_Responses], /) -> Iterator[Subscribe_PositionX_Responses]:
+        """
+        The current X arm position in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_positions_y(self, request: Subscribe_PositionsY_Parameters, ctx: RequestContext[Subscribe_PositionsY_Parameters, Subscribe_PositionsY_Responses], /) -> Iterator[Subscribe_PositionsY_Responses]:
+        """
+        The current Y position of each channel in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_positions_z(self, request: Subscribe_PositionsZ_Parameters, ctx: RequestContext[Subscribe_PositionsZ_Parameters, Subscribe_PositionsZ_Responses], /) -> Iterator[Subscribe_PositionsZ_Responses]:
+        """
+        The current Z position of each channel in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_plunger_positions(self, request: Subscribe_PlungerPositions_Parameters, ctx: RequestContext[Subscribe_PlungerPositions_Parameters, Subscribe_PlungerPositions_Responses], /) -> Iterator[Subscribe_PlungerPositions_Responses]:
+        """
+        The current plunger position of each channel in meters.
+        """
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def subscribe_eject_positions(self, request: Subscribe_EjectPositions_Parameters, ctx: RequestContext[Subscribe_EjectPositions_Parameters, Subscribe_EjectPositions_Responses], /) -> Iterator[Subscribe_EjectPositions_Responses]:
+        """
+        The current eject sleeve position of each channel in meters.
         """
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
@@ -945,6 +1175,61 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.move_eject_result,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionX": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PositionX",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PositionX_Parameters,
+                        output=Subscribe_PositionX_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.subscribe_position_x,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsY": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PositionsY",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PositionsY_Parameters,
+                        output=Subscribe_PositionsY_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.subscribe_positions_y,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PositionsZ": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PositionsZ",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PositionsZ_Parameters,
+                        output=Subscribe_PositionsZ_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.subscribe_positions_z,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_PlungerPositions": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_PlungerPositions",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_PlungerPositions_Parameters,
+                        output=Subscribe_PlungerPositions_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.subscribe_plunger_positions,
+                ),
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/Subscribe_EjectPositions": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="Subscribe_EjectPositions",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                        input=Subscribe_EjectPositions_Parameters,
+                        output=Subscribe_EjectPositions_Responses,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.subscribe_eject_positions,
                 ),
             },
             interceptors=interceptors,
@@ -1304,6 +1589,121 @@ class StarletClientSync(ConnectClientSync):
                 output=MoveEject_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_position_x(
+        self,
+        request: Subscribe_PositionX_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[Subscribe_PositionX_Responses]:
+        """
+        The current X arm position in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PositionX",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PositionX_Parameters,
+                output=Subscribe_PositionX_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_positions_y(
+        self,
+        request: Subscribe_PositionsY_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[Subscribe_PositionsY_Responses]:
+        """
+        The current Y position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PositionsY",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PositionsY_Parameters,
+                output=Subscribe_PositionsY_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_positions_z(
+        self,
+        request: Subscribe_PositionsZ_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[Subscribe_PositionsZ_Responses]:
+        """
+        The current Z position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PositionsZ",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PositionsZ_Parameters,
+                output=Subscribe_PositionsZ_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_plunger_positions(
+        self,
+        request: Subscribe_PlungerPositions_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[Subscribe_PlungerPositions_Responses]:
+        """
+        The current plunger position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_PlungerPositions",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_PlungerPositions_Parameters,
+                output=Subscribe_PlungerPositions_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def subscribe_eject_positions(
+        self,
+        request: Subscribe_EjectPositions_Parameters,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[Subscribe_EjectPositions_Responses]:
+        """
+        The current eject sleeve position of each channel in meters.
+        """
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="Subscribe_EjectPositions",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
+                input=Subscribe_EjectPositions_Parameters,
+                output=Subscribe_EjectPositions_Responses,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
             ),
             headers=headers,
             timeout_ms=timeout_ms,

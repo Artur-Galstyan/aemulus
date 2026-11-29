@@ -180,4 +180,65 @@
       </DataType>
     </Parameter>
   </Command>
+  <Property>
+    <Identifier>PositionX</Identifier>
+    <DisplayName>Position X</DisplayName>
+    <Description>The current X arm position in meters.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <Basic>Real</Basic>
+    </DataType>
+  </Property>
+  <Property>
+    <Identifier>PositionsY</Identifier>
+    <DisplayName>Positions Y</DisplayName>
+    <Description>The current Y position of each channel in meters.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <List>
+        <DataType>
+          <Basic>Real</Basic>
+        </DataType>
+      </List>
+    </DataType>
+  </Property>
+  <Property>
+    <Identifier>PositionsZ</Identifier>
+    <DisplayName>Positions Z</DisplayName>
+    <Description>The current Z position of each channel in meters.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <List>
+        <DataType>
+          <Basic>Real</Basic>
+        </DataType>
+      </List>
+    </DataType>
+  </Property>
+  <Property>
+    <Identifier>PlungerPositions</Identifier>
+    <DisplayName>Plunger Positions</DisplayName>
+    <Description>The current plunger position of each channel in meters.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <List>
+        <DataType>
+          <Basic>Real</Basic>
+        </DataType>
+      </List>
+    </DataType>
+  </Property>
+  <Property>
+    <Identifier>EjectPositions</Identifier>
+    <DisplayName>Eject Positions</DisplayName>
+    <Description>The current eject sleeve position of each channel in meters.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <List>
+        <DataType>
+          <Basic>Real</Basic>
+        </DataType>
+      </List>
+    </DataType>
+  </Property>
 </Feature>

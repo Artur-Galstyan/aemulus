@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, ListDevicesRequest, ListDevicesResponse, SetActuatorRequest, SetActuatorResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, StreamStateRequest, StreamStateResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -47,6 +47,9 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def list_devices(self, request: ListDevicesRequest, ctx: RequestContext[ListDevicesRequest, ListDevicesResponse], /) -> ListDevicesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def reset(self, request: ResetRequest, ctx: RequestContext[ResetRequest, ResetResponse], /) -> ResetResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -132,6 +135,17 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.list_devices,
+                ),
+                "/aemulus.sim.v1.SimService/Reset": Endpoint.unary(
+                    method=MethodInfo(
+                        name="Reset",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=ResetRequest,
+                        output=ResetResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.reset,
                 ),
             },
             interceptors=interceptors,
@@ -267,6 +281,26 @@ class SimServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    async def reset(
+        self,
+        request: ResetRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> ResetResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="Reset",
+                service_name="aemulus.sim.v1.SimService",
+                input=ResetRequest,
+                output=ResetResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
@@ -285,6 +319,9 @@ class SimServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def list_devices(self, request: ListDevicesRequest, ctx: RequestContext[ListDevicesRequest, ListDevicesResponse], /) -> ListDevicesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def reset(self, request: ResetRequest, ctx: RequestContext[ResetRequest, ResetResponse], /) -> ResetResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -368,6 +405,17 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.list_devices,
+                ),
+                "/aemulus.sim.v1.SimService/Reset": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="Reset",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=ResetRequest,
+                        output=ResetResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.reset,
                 ),
             },
             interceptors=interceptors,
@@ -497,6 +545,26 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=ListDevicesRequest,
                 output=ListDevicesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def reset(
+        self,
+        request: ResetRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> ResetResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="Reset",
+                service_name="aemulus.sim.v1.SimService",
+                input=ResetRequest,
+                output=ResetResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
             ),

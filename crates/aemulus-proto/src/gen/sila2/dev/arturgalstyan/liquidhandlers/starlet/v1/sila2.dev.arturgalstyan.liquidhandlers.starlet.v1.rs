@@ -71,5 +71,60 @@ pub struct MoveEjectParameters {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MoveEjectResponses {
 }
+/// Parameters for PositionX 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubscribePositionXParameters {
+}
+/// Responses of PositionX 
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct SubscribePositionXResponses {
+    /// The current X arm position in meters. 
+    #[prost(message, optional, tag="1")]
+    pub position_x: ::core::option::Option<super::super::super::super::super::org::silastandard::Real>,
+}
+/// Parameters for PositionsY 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubscribePositionsYParameters {
+}
+/// Responses of PositionsY 
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubscribePositionsYResponses {
+    /// The current Y position of each channel in meters. 
+    #[prost(message, repeated, tag="1")]
+    pub positions_y: ::prost::alloc::vec::Vec<super::super::super::super::super::org::silastandard::Real>,
+}
+/// Parameters for PositionsZ 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubscribePositionsZParameters {
+}
+/// Responses of PositionsZ 
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubscribePositionsZResponses {
+    /// The current Z position of each channel in meters. 
+    #[prost(message, repeated, tag="1")]
+    pub positions_z: ::prost::alloc::vec::Vec<super::super::super::super::super::org::silastandard::Real>,
+}
+/// Parameters for PlungerPositions 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubscribePlungerPositionsParameters {
+}
+/// Responses of PlungerPositions 
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubscribePlungerPositionsResponses {
+    /// The current plunger position of each channel in meters. 
+    #[prost(message, repeated, tag="1")]
+    pub plunger_positions: ::prost::alloc::vec::Vec<super::super::super::super::super::org::silastandard::Real>,
+}
+/// Parameters for EjectPositions 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubscribeEjectPositionsParameters {
+}
+/// Responses of EjectPositions 
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubscribeEjectPositionsResponses {
+    /// The current eject sleeve position of each channel in meters. 
+    #[prost(message, repeated, tag="1")]
+    pub eject_positions: ::prost::alloc::vec::Vec<super::super::super::super::super::org::silastandard::Real>,
+}
 include!("sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.tonic.rs");
 // @@protoc_insertion_point(module)

@@ -412,9 +412,45 @@ class ListDevicesResponse(Message[_ListDevicesResponseFields]):
 
         devices: list[Device]
 
+_ResetRequestFields: TypeAlias = NoReturn
+
+class ResetRequest(Message[_ResetRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.ResetRequest
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_ResetResponseFields: TypeAlias = NoReturn
+
+class ResetResponse(Message[_ResetResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.ResetResponse
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
 
 _DESC = file_desc(
-    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision"\x14\n\x12ListDevicesRequest"0\n\x06Device\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n\x04port\x18\x02 \x01(\rR\x04port"G\n\x13ListDevicesResponse\x120\n\x07devices\x18\x01 \x03(\x0b2\x16.aemulus.sim.v1.DeviceR\x07devices2\x8c\x04\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponse\x12V\n\x0bListDevices\x12".aemulus.sim.v1.ListDevicesRequest\x1a#.aemulus.sim.v1.ListDevicesResponseb\x06proto3',
+    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision"\x14\n\x12ListDevicesRequest"0\n\x06Device\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n\x04port\x18\x02 \x01(\rR\x04port"G\n\x13ListDevicesResponse\x120\n\x07devices\x18\x01 \x03(\x0b2\x16.aemulus.sim.v1.DeviceR\x07devices"\x0e\n\x0cResetRequest"\x0f\n\rResetResponse2\xd2\x04\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponse\x12V\n\x0bListDevices\x12".aemulus.sim.v1.ListDevicesRequest\x1a#.aemulus.sim.v1.ListDevicesResponse\x12D\n\x05Reset\x12\x1c.aemulus.sim.v1.ResetRequest\x1a\x1d.aemulus.sim.v1.ResetResponseb\x06proto3',
     [],
     {
         "GetJointRequest": GetJointRequest,
@@ -431,6 +467,8 @@ _DESC = file_desc(
         "ListDevicesRequest": ListDevicesRequest,
         "Device": Device,
         "ListDevicesResponse": ListDevicesResponse,
+        "ResetRequest": ResetRequest,
+        "ResetResponse": ResetResponse,
     },
 )
 
