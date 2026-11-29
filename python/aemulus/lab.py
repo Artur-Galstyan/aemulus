@@ -148,7 +148,7 @@ class Lab:
         if self.sim is None:
             raise ValueError("no simulation")
         data = MjData(self.model)
-        mj_setState(self.model, data, self.sim.state, mjtState.mjSTATE_FULLPHYSICS)
+        mj_setState(self.model, data, self.sim.state, mjtState.mjSTATE_INTEGRATION)
         mj_forward(self.model, data)
         return data.body(self.labware_bodies[name]).xpos.copy()
 
@@ -166,7 +166,7 @@ class Lab:
 
         def _loop():
             data = MjData(self.model)
-            spec = mjtState.mjSTATE_FULLPHYSICS
+            spec = mjtState.mjSTATE_INTEGRATION
             with mujoco.viewer.launch_passive(self.model, data) as viewer:
                 while viewer.is_running():
                     with viewer.lock():
@@ -195,20 +195,20 @@ class SimServer(SimService):
         check_overlap(self.lab.model, self.data)
 
     def reset(self) -> Float[np.ndarray, "nstate"]:
-        spec = mjtState.mjSTATE_FULLPHYSICS
+        spec = mjtState.mjSTATE_INTEGRATION
         mj_resetData(self.lab.model, self.data)
         state = np.empty(mj_stateSize(self.lab.model, spec))
         mj_getState(self.lab.model, self.data, state, spec)
         return state
 
     def step(self) -> None:
-        mj_setState(self.lab.model, self.data, self.state, mjtState.mjSTATE_FULLPHYSICS)
+        mj_setState(self.lab.model, self.data, self.state, mjtState.mjSTATE_INTEGRATION)
         self.data.ctrl[:] = self.ctrl
         mj_step(self.lab.model, self.data)
         for device in self.devices:
             device.on_step(self.lab.model, self.data)
         next_state = np.empty_like(self.state)
-        mj_getState(self.lab.model, self.data, next_state, mjtState.mjSTATE_FULLPHYSICS)
+        mj_getState(self.lab.model, self.data, next_state, mjtState.mjSTATE_INTEGRATION)
         self.state = next_state
 
     async def get_joint(self, request: GetJointRequest, ctx, /) -> GetJointResponse:

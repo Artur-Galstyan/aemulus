@@ -149,50 +149,47 @@ impl StarletSim {
         sim.set_actuator(set_actuator_request).await?;
 
         let move_uuid = Uuid::new_v4();
-        let Ok(mut locked_hashmap) = self.moves.lock() else {
-            return Err(tonic::Status::internal("failed to lock moves"));
-        };
-        locked_hashmap.insert(move_uuid.to_string(), (CommandStatus::Running, 0.0));
+        let id = move_uuid.to_string();
+        {
+            let Ok(mut moves) = self.moves.lock() else {
+                return Err(tonic::Status::internal("failed to lock moves"));
+            };
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+        }
 
         let moves = Arc::clone(&self.moves);
-        let id = move_uuid.to_string();
-
         tokio::spawn(async move {
-            loop {
-                let get_joint_request = GetJointRequest {
-                    joint: joint_name.clone(),
-                };
-
-                let Ok(response) = sim.get_joint(get_joint_request).await else {
-                    if let Ok(mut moves) = moves.lock() {
-                        moves.insert(id.clone(), (CommandStatus::FinishedWithError, 0.0));
-                    }
-
-                    break;
-                };
-                let joint_response = response.into_inner();
-                let mut status = CommandStatus::Running;
-                if (joint_response.position - target).abs() < 0.001 {
-                    status = CommandStatus::FinishedSuccessfully;
-                }
-
-                let current = joint_response.position;
-                let total = (target - start_pos).abs();
-                let progress = if total > 0.0 {
-                    (1.0 - (target - current).abs() / total).clamp(0.0, 1.0)
-                } else {
-                    1.0
-                };
-
+            let set = |status, progress| {
                 if let Ok(mut moves) = moves.lock() {
                     moves.insert(id.clone(), (status, progress));
                 }
-
-                if status == CommandStatus::FinishedSuccessfully {
-                    break;
+            };
+            let total = (target - start_pos).abs();
+            let wait = async {
+                loop {
+                    let request = GetJointRequest {
+                        joint: joint_name.clone(),
+                    };
+                    let Ok(response) = sim.get_joint(request).await else {
+                        set(CommandStatus::FinishedWithError, 0.0);
+                        return;
+                    };
+                    let current = response.into_inner().position;
+                    let progress = if total > 0.0 {
+                        (1.0 - (target - current).abs() / total).clamp(0.0, 1.0)
+                    } else {
+                        1.0
+                    };
+                    if (current - target).abs() < 0.001 {
+                        set(CommandStatus::FinishedSuccessfully, progress);
+                        return;
+                    }
+                    set(CommandStatus::Running, progress);
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                 }
-
-                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            };
+            if tokio::time::timeout(MOVE_TIMEOUT, wait).await.is_err() {
+                set(CommandStatus::FinishedWithError, 0.0);
             }
         });
 
