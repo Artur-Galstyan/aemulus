@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Feature SiLA2Version="1.0" FeatureVersion="1.0" Originator="dev.arturgalstyan" Category="readers"
+         xmlns="http://www.sila-standard.org"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.sila-standard.org https://gitlab.com/SiLA2/sila_base/raw/master/schema/FeatureDefinition.xsd">
+  <Identifier>PlateReader</Identifier>
+  <DisplayName>Plate Reader</DisplayName>
+  <Description>Controls a device that takes a microplate on a drawer, reads it, and gives it back on the drawer. For example a flow cytometer with a plate loader, or a plate reader.</Description>
+  <Command>
+    <Identifier>OpenDrawer</Identifier>
+    <DisplayName>Open Drawer</DisplayName>
+    <Description>Moves the drawer out and returns when it is open. Then a plate can be put on the drawer or taken from it.</Description>
+    <Observable>No</Observable>
+  </Command>
+  <Command>
+    <Identifier>CloseDrawer</Identifier>
+    <DisplayName>Close Drawer</DisplayName>
+    <Description>Moves the drawer in and returns when it is closed.</Description>
+    <Observable>No</Observable>
+  </Command>
+  <Command>
+    <Identifier>Read</Identifier>
+    <DisplayName>Read</DisplayName>
+    <Description>Reads the plate on the closed drawer for the given duration. The drawer must be closed.</Description>
+    <Observable>Yes</Observable>
+    <Parameter>
+      <Identifier>Duration</Identifier>
+      <DisplayName>Duration</DisplayName>
+      <Description>The duration of the read in seconds.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Property>
+    <Identifier>DrawerOpen</Identifier>
+    <DisplayName>Drawer Open</DisplayName>
+    <Description>True when the drawer is open.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <Basic>Boolean</Basic>
+    </DataType>
+  </Property>
+</Feature>

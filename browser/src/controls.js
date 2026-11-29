@@ -2,13 +2,14 @@ import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, createGrpcWebTransport } from "@connectrpc/connect-web";
 import { Pf400 } from "./gen/sila2/Pf400_pb.js";
 import { Pipetting } from "./gen/sila2/Pipetting_pb.js";
+import { PlateReader } from "./gen/sila2/PlateReader_pb.js";
 import { ShakerController } from "./gen/sila2/ShakerController_pb.js";
 import { Starlet } from "./gen/sila2/Starlet_pb.js";
 import { SiLAService } from "./gen/sila2/SiLAService_pb.js";
 import { TipHandling } from "./gen/sila2/TipHandling_pb.js";
 import { SimService } from "./gen/sim/v1/sim_pb.js";
 
-export const services = [Pf400, Starlet, Pipetting, TipHandling, ShakerController];
+export const services = [Pf400, Starlet, Pipetting, TipHandling, ShakerController, PlateReader];
 
 const SILA = "sila2.org.silastandard.";
 const FINISHED = 2; // ExecutionInfo.CommandStatus: finishedSuccessfully = 2, finishedWithError = 3

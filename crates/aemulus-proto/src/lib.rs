@@ -56,6 +56,16 @@ pub mod sila2 {
                 }
             }
 
+            pub mod readers {
+                pub mod platereader {
+                    pub mod v1 {
+                        include!(
+                            "gen/sila2/dev/arturgalstyan/readers/platereader/v1/sila2.dev.arturgalstyan.readers.platereader.v1.rs"
+                        );
+                    }
+                }
+            }
+
             pub mod shakers {
                 pub mod shakercontroller {
                     pub mod v1 {
@@ -76,5 +86,6 @@ pub mod features {
     pub const SHAKER_CONTROLLER: &str = include_str!("gen/features/ShakerController-v1_0.sila.xml");
     pub const PIPETTING: &str = include_str!("gen/features/Pipetting-v1_0.sila.xml");
     pub const STARLET: &str = include_str!("gen/features/Starlet-v1_0.sila.xml");
+    pub const PLATE_READER: &str = include_str!("gen/features/PlateReader-v1_0.sila.xml");
     pub const TIP_HANDLING: &str = include_str!("gen/features/TipHandling-v1_0.sila.xml");
 }

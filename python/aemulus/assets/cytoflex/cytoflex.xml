@@ -1,0 +1,78 @@
+<!-- Beckman Coulter CytoFLEX flow cytometer with the plate loader.
+     Shape: scripts/cytoflex_meshes.py makes simple meshes. They are not vendor CAD.
+     Vendor data: 425 x 425 x 340 mm (W x D x H), 28 kg with the plate loader.
+     Origin: center of the footprint, on the mount surface. +x is the front.
+     Plate loader: a flap below the slot folds down and out, then the tray slides out over it. After the tray
+     slides back in, the flap closes the slot and the front is flat. The plate sits on the tray with its long side along y.
+     Estimates from photos, not vendor values: the slot, the tray, the drawer travel, and the sample station.
+     The meshes are for the display only. Boxes are the collision shapes. -->
+<mujoco model="cytoflex">
+  <compiler angle="degree" autolimits="true" meshdir="meshes"/>
+
+  <default>
+    <mesh scale="0.001 0.001 0.001"/>
+    <geom type="mesh" contype="0" conaffinity="0" mass="0" material="cytoflex_white"/>
+    <default class="cytoflex_collision">
+      <geom type="box" contype="1" conaffinity="1" group="3"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="cytoflex_white" rgba="0.93 0.93 0.94 1" specular="0.3" shininess="0.4"/>
+    <material name="cytoflex_blue" rgba="0.1 0.42 0.75 1" specular="0.3" shininess="0.4"/>
+    <material name="cytoflex_tray" rgba="0.72 0.78 0.72 1" specular="0.2" shininess="0.3"/>
+    <material name="cytoflex_sample" rgba="0.45 0.7 0.9 0.8"/>
+    <mesh file="housing.stl"/>
+    <mesh file="band.stl"/>
+    <mesh file="tube.stl"/>
+    <mesh file="tray.stl"/>
+    <mesh file="door.stl"/>
+  </asset>
+
+  <worldbody>
+    <body name="cytoflex_housing">
+      <geom name="housing" mesh="housing"/>
+      <geom name="band" mesh="band" material="cytoflex_blue"/>
+      <geom name="tube" mesh="tube" material="cytoflex_sample"/>
+      <!-- The housing around the plate loader slot: y -0.145 to 0.025, z 0.02 to 0.09, x to -0.1. -->
+      <geom name="housing_bottom" class="cytoflex_collision" size="0.2125 0.2125 0.01" pos="0 0 0.01"/>
+      <geom name="housing_top" class="cytoflex_collision" size="0.2125 0.2125 0.125" pos="0 0 0.215"/>
+      <geom name="housing_left" class="cytoflex_collision" size="0.2125 0.03375 0.035" pos="0 -0.17875 0.055"/>
+      <geom name="housing_right" class="cytoflex_collision" size="0.2125 0.09375 0.035" pos="0 0.11875 0.055"/>
+      <geom name="housing_back" class="cytoflex_collision" size="0.05625 0.085 0.035" pos="-0.15625 -0.06 0.055"/>
+
+      <!-- door = 0 is closed: the flap fills the slot and the front is flat.
+           door = 100 deg is open: the flap is folded down and out, below the open tray. -->
+      <body name="door" pos="0.2125 -0.06 0.016">
+        <joint name="door" axis="0 1 0" range="0 100" damping="0.5" armature="0.05"/>
+        <geom name="door" mesh="door"/>
+        <geom name="door_collision" class="cytoflex_collision" size="0.002 0.084 0.037" pos="-0.002 0 0.037" mass="0.1"/>
+      </body>
+
+      <!-- drawer = 0 is closed: the tray is in the slot, behind the door. drawer = 0.16 is open: the tray is fully out. -->
+      <body name="tray" pos="0.148 -0.06 0.028">
+        <joint name="drawer" type="slide" axis="1 0 0" range="0 0.16" damping="20" armature="0.5"/>
+        <geom name="tray" mesh="tray" material="cytoflex_tray"/>
+        <geom name="tray_collision" class="cytoflex_collision" size="0.055 0.08 0.003" pos="0 0 -0.003" mass="0.5" friction="0.6"/>
+        <!-- Four stops at the middle of the plate edges. A microplate has 0.1 to 0.3 mm of play. -->
+        <geom name="stop_front" class="cytoflex_collision" size="0.003 0.01 0.004" pos="0.046 0 0.004" mass="0.005"/>
+        <geom name="stop_back" class="cytoflex_collision" size="0.003 0.01 0.004" pos="-0.046 0 0.004" mass="0.005"/>
+        <geom name="stop_left" class="cytoflex_collision" size="0.01 0.003 0.004" pos="0 -0.067 0.004" mass="0.005"/>
+        <geom name="stop_right" class="cytoflex_collision" size="0.01 0.003 0.004" pos="0 0.067 0.004" mass="0.005"/>
+        <!-- The center of the plate bottom, on the top of the tray. -->
+        <site name="nest" size="0.002" rgba="1 0 0 1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- The door turns in the housing. The housing is fixed to the world, so MuJoCo does not filter this pair by itself. -->
+  <contact>
+    <exclude body1="cytoflex_housing" body2="door"/>
+  </contact>
+
+  <!-- drawer: ctrl is the travel in m, 0 = closed, 0.16 = open. door: ctrl is the angle in rad, 0 = closed. -->
+  <actuator>
+    <position name="door" joint="door" kp="50" kv="2" inheritrange="1"/>
+    <position name="drawer" joint="drawer" kp="400" kv="60" ctrlrange="0 0.16"/>
+  </actuator>
+</mujoco>

@@ -7,6 +7,7 @@ use aemulus_proto::{
             starlet::v1::starlet_server::StarletServer,
             tiphandling::v1::tip_handling_server::TipHandlingServer,
         },
+        readers::platereader::v1::plate_reader_server::PlateReaderServer,
         robots::pf400::v1::pf400_server::Pf400Server,
         shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
     },
@@ -21,10 +22,14 @@ use tonic::{
 use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 
 use crate::{
-    devices::{pf400::sim::Pf400Sim, shaker::sim::ShakerSim, starlet::sim::StarletSim},
+    devices::{
+        pf400::sim::Pf400Sim, reader::sim::ReaderSim, shaker::sim::ShakerSim,
+        starlet::sim::StarletSim,
+    },
     models::Kind,
     sila_service::{
-        PF400, PIPETTING, SHAKER_CONTROLLER, SILA_SERVICE, STARLET, SilaService, TIP_HANDLING,
+        PF400, PIPETTING, PLATE_READER, SHAKER_CONTROLLER, SILA_SERVICE, STARLET, SilaService,
+        TIP_HANDLING,
     },
 };
 
@@ -56,6 +61,7 @@ pub async fn serve_sim(
         Kind::Scara(_) => vec![SILA_SERVICE, PF400],
         Kind::Shaker(_) => vec![SILA_SERVICE, SHAKER_CONTROLLER],
         Kind::LiquidHandler(..) => vec![SILA_SERVICE, PIPETTING, STARLET, TIP_HANDLING],
+        Kind::PlateReader(_) => vec![SILA_SERVICE, PLATE_READER],
     };
 
     let uuid = uuid::Uuid::new_v4().to_string();
@@ -99,6 +105,15 @@ pub async fn serve_sim(
                 sim,
                 device_name,
                 spec,
+            })
+            .accept_compressed(CompressionEncoding::Gzip),
+        ),
+        Kind::PlateReader(spec) => server.add_service(
+            PlateReaderServer::new(ReaderSim {
+                sim,
+                device_name,
+                spec,
+                reads: Arc::default(),
             })
             .accept_compressed(CompressionEncoding::Gzip),
         ),

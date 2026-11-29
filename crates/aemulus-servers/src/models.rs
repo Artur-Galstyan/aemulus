@@ -32,10 +32,18 @@ pub struct TipHandlingSpec {
     pub eject_stroke_m: f64,
 }
 
+#[derive(Clone, Copy)]
+pub struct ReaderSpec {
+    pub drawer_open_m: f64,
+    /// The angle of a door that must open before the drawer, if the reader has one.
+    pub door_open_rad: Option<f64>,
+}
+
 pub enum Kind {
     Scara(ScaraSpec),
     Shaker(ShakerSpec),
     LiquidHandler(GantrySpec, PipettingSpec, TipHandlingSpec),
+    PlateReader(ReaderSpec),
 }
 
 #[cfg_attr(feature = "python", pyo3::pyclass(eq, eq_int, from_py_object))]
@@ -44,6 +52,7 @@ pub enum ModelIdentifier {
     PrecisePf400,
     QInstrumentsBioshake3000Elm,
     HamiltonStarlet,
+    BeckmanCytoflex,
 }
 
 impl ModelIdentifier {
@@ -77,6 +86,10 @@ impl ModelIdentifier {
                     eject_stroke_m: 0.010,
                 },
             ),
+            ModelIdentifier::BeckmanCytoflex => Kind::PlateReader(ReaderSpec {
+                drawer_open_m: 0.16,
+                door_open_rad: Some(100f64.to_radians()),
+            }),
         }
     }
 }

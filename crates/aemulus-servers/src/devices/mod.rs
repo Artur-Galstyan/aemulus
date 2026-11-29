@@ -1,4 +1,5 @@
 pub mod pf400;
+pub mod reader;
 pub mod shaker;
 pub mod starlet;
 

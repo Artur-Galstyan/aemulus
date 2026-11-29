@@ -14,6 +14,10 @@ devices:
       nest:   { z: 0.242,   shoulder: -0.64065778, elbow: 1.63695580, wrist: 6.85768362 }
       site_a: { z: 0.24815, shoulder: 0.25391750,  elbow: 2.00449014, wrist: 5.59557399 }
       site_b: { z: 0.24815, shoulder: 0.08184838,  elbow: 1.18548687, wrist: 6.58664639 }
+  - model: beckman-cytoflex
+    device_name: cytoflex
+    port: 50054
+    pos: [-0.87, -0.51, 0]  # behind the PF400; the open tray is 0.34 m from the PF400 base
 
 labware:
   - name: reservoir_carrier

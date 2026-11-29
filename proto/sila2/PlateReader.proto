@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+import "sila2/SiLAFramework.proto";
+
+package sila2.dev.arturgalstyan.readers.platereader.v1;
+
+/* Controls a device that takes a microplate on a drawer, reads it, and gives it back on the drawer. For example a flow cytometer with a plate loader, or a plate reader. */
+service PlateReader {
+  /* Moves the drawer out and returns when it is open. Then a plate can be put on the drawer or taken from it. */
+  rpc OpenDrawer (sila2.dev.arturgalstyan.readers.platereader.v1.OpenDrawer_Parameters) returns (sila2.dev.arturgalstyan.readers.platereader.v1.OpenDrawer_Responses) {}
+  /* Moves the drawer in and returns when it is closed. */
+  rpc CloseDrawer (sila2.dev.arturgalstyan.readers.platereader.v1.CloseDrawer_Parameters) returns (sila2.dev.arturgalstyan.readers.platereader.v1.CloseDrawer_Responses) {}
+  /* Reads the plate on the closed drawer for the given duration. The drawer must be closed. */
+  rpc Read (sila2.dev.arturgalstyan.readers.platereader.v1.Read_Parameters) returns (sila2.org.silastandard.CommandConfirmation) {}
+  /* Monitor the state of Read */
+  rpc Read_Info (sila2.org.silastandard.CommandExecutionUUID) returns (stream sila2.org.silastandard.ExecutionInfo) {}
+  /* Retrieve result of Read */
+  rpc Read_Result(sila2.org.silastandard.CommandExecutionUUID) returns (sila2.dev.arturgalstyan.readers.platereader.v1.Read_Responses) {}
+  /* True when the drawer is open. */
+  rpc Subscribe_DrawerOpen (sila2.dev.arturgalstyan.readers.platereader.v1.Subscribe_DrawerOpen_Parameters) returns (stream sila2.dev.arturgalstyan.readers.platereader.v1.Subscribe_DrawerOpen_Responses) {}
+}
+
+/* Parameters for OpenDrawer */
+message OpenDrawer_Parameters {
+}
+
+/* Responses of OpenDrawer */
+message OpenDrawer_Responses {
+}
+
+/* Parameters for CloseDrawer */
+message CloseDrawer_Parameters {
+}
+
+/* Responses of CloseDrawer */
+message CloseDrawer_Responses {
+}
+
+/* Parameters for Read */
+message Read_Parameters {
+  sila2.org.silastandard.Real Duration = 1;  /* The duration of the read in seconds. */
+}
+
+/* Responses of Read */
+message Read_Responses {
+}
+
+/* Parameters for DrawerOpen */
+message Subscribe_DrawerOpen_Parameters {
+}
+
+/* Responses of DrawerOpen */
+message Subscribe_DrawerOpen_Responses {
+  sila2.org.silastandard.Boolean DrawerOpen = 1;  /* True when the drawer is open. */
+}

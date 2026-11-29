@@ -37,6 +37,10 @@ pub(crate) const STARLET: Feature = (
     "dev.arturgalstyan/liquidhandlers/Starlet/v1",
     features::STARLET,
 );
+pub(crate) const PLATE_READER: Feature = (
+    "dev.arturgalstyan/readers/PlateReader/v1",
+    features::PLATE_READER,
+);
 pub(crate) const TIP_HANDLING: Feature = (
     "dev.arturgalstyan/liquidhandlers/TipHandling/v1",
     features::TIP_HANDLING,
