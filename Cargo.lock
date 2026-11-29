@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aemulus"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "aemulus-servers",
  "pyo3",
@@ -21,7 +21,7 @@ dependencies = [
 
 [[package]]
 name = "aemulus-clients"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "aemulus-proto",
  "tokio",
@@ -32,7 +32,7 @@ dependencies = [
 
 [[package]]
 name = "aemulus-proto"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "prost",
  "tonic",
@@ -41,7 +41,7 @@ dependencies = [
 
 [[package]]
 name = "aemulus-servers"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "aemulus-proto",
  "clap",
@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "aemulus-sila"
-version = "0.1.1"
+version = "0.2.0"
 
 [[package]]
 name = "anstream"
