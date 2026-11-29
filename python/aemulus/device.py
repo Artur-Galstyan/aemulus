@@ -16,6 +16,7 @@ class Device:
 
     mjcf: ClassVar[str]
     device_id: ClassVar[ModelIdentifier]
+    tool_bodies: ClassVar[frozenset[str]] = frozenset()
 
     def start_sim_server(self) -> None:
         if self.address is not None:

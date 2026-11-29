@@ -8,7 +8,7 @@ import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2
  * Describes the file sim/v1/sim.proto.
  */
 export const file_sim_v1_sim = /*@__PURE__*/
-  fileDesc("ChBzaW0vdjEvc2ltLnByb3RvEg5hZW11bHVzLnNpbS52MSIgCg9HZXRKb2ludFJlcXVlc3QSDQoFam9pbnQYASABKAkiNgoQR2V0Sm9pbnRSZXNwb25zZRIQCghwb3NpdGlvbhgBIAEoARIQCgh2ZWxvY2l0eRgCIAEoASI1ChJTZXRBY3R1YXRvclJlcXVlc3QSEAoIYWN0dWF0b3IYASABKAkSDQoFdmFsdWUYAiABKAEiFQoTU2V0QWN0dWF0b3JSZXNwb25zZSIUChJTdHJlYW1TdGF0ZVJlcXVlc3QiIwoTU3RyZWFtU3RhdGVSZXNwb25zZRIMCgRxcG9zGAEgAygBIhEKD0dldE1vZGVsUmVxdWVzdCKMAQoQR2V0TW9kZWxSZXNwb25zZRILCgN4bWwYASABKAkSPAoGbWVzaGVzGAIgAygLMiwuYWVtdWx1cy5zaW0udjEuR2V0TW9kZWxSZXNwb25zZS5NZXNoZXNFbnRyeRotCgtNZXNoZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAw6AjgBIiYKEkdldEVxdWFsaXR5UmVxdWVzdBIQCghlcXVhbGl0eRgBIAEoCSIlChNHZXRFcXVhbGl0eVJlc3BvbnNlEg4KBmFjdGl2ZRgBIAEoCDK0AwoKU2ltU2VydmljZRJNCghHZXRKb2ludBIfLmFlbXVsdXMuc2ltLnYxLkdldEpvaW50UmVxdWVzdBogLmFlbXVsdXMuc2ltLnYxLkdldEpvaW50UmVzcG9uc2USVgoLU2V0QWN0dWF0b3ISIi5hZW11bHVzLnNpbS52MS5TZXRBY3R1YXRvclJlcXVlc3QaIy5hZW11bHVzLnNpbS52MS5TZXRBY3R1YXRvclJlc3BvbnNlElgKC1N0cmVhbVN0YXRlEiIuYWVtdWx1cy5zaW0udjEuU3RyZWFtU3RhdGVSZXF1ZXN0GiMuYWVtdWx1cy5zaW0udjEuU3RyZWFtU3RhdGVSZXNwb25zZTABEk0KCEdldE1vZGVsEh8uYWVtdWx1cy5zaW0udjEuR2V0TW9kZWxSZXF1ZXN0GiAuYWVtdWx1cy5zaW0udjEuR2V0TW9kZWxSZXNwb25zZRJWCgtHZXRFcXVhbGl0eRIiLmFlbXVsdXMuc2ltLnYxLkdldEVxdWFsaXR5UmVxdWVzdBojLmFlbXVsdXMuc2ltLnYxLkdldEVxdWFsaXR5UmVzcG9uc2ViBnByb3RvMw");
+  fileDesc("ChBzaW0vdjEvc2ltLnByb3RvEg5hZW11bHVzLnNpbS52MSIgCg9HZXRKb2ludFJlcXVlc3QSDQoFam9pbnQYASABKAkiNgoQR2V0Sm9pbnRSZXNwb25zZRIQCghwb3NpdGlvbhgBIAEoARIQCgh2ZWxvY2l0eRgCIAEoASI1ChJTZXRBY3R1YXRvclJlcXVlc3QSEAoIYWN0dWF0b3IYASABKAkSDQoFdmFsdWUYAiABKAEiFQoTU2V0QWN0dWF0b3JSZXNwb25zZSIUChJTdHJlYW1TdGF0ZVJlcXVlc3QiEQoPR2V0TW9kZWxSZXF1ZXN0IowBChBHZXRNb2RlbFJlc3BvbnNlEgsKA3htbBgBIAEoCRI8CgZtZXNoZXMYAiADKAsyLC5hZW11bHVzLnNpbS52MS5HZXRNb2RlbFJlc3BvbnNlLk1lc2hlc0VudHJ5Gi0KC01lc2hlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoDDoCOAEiJgoSR2V0RXF1YWxpdHlSZXF1ZXN0EhAKCGVxdWFsaXR5GAEgASgJIiUKE0dldEVxdWFsaXR5UmVzcG9uc2USDgoGYWN0aXZlGAEgASgIIjYKCUNvbGxpc2lvbhINCgVnZW9tMRgBIAEoCRINCgVnZW9tMhgCIAEoCRILCgNwb3MYAyADKAEiUQoTU3RyZWFtU3RhdGVSZXNwb25zZRIMCgRxcG9zGAEgAygBEiwKCWNvbGxpc2lvbhgCIAEoCzIZLmFlbXVsdXMuc2ltLnYxLkNvbGxpc2lvbjK0AwoKU2ltU2VydmljZRJNCghHZXRKb2ludBIfLmFlbXVsdXMuc2ltLnYxLkdldEpvaW50UmVxdWVzdBogLmFlbXVsdXMuc2ltLnYxLkdldEpvaW50UmVzcG9uc2USVgoLU2V0QWN0dWF0b3ISIi5hZW11bHVzLnNpbS52MS5TZXRBY3R1YXRvclJlcXVlc3QaIy5hZW11bHVzLnNpbS52MS5TZXRBY3R1YXRvclJlc3BvbnNlElgKC1N0cmVhbVN0YXRlEiIuYWVtdWx1cy5zaW0udjEuU3RyZWFtU3RhdGVSZXF1ZXN0GiMuYWVtdWx1cy5zaW0udjEuU3RyZWFtU3RhdGVSZXNwb25zZTABEk0KCEdldE1vZGVsEh8uYWVtdWx1cy5zaW0udjEuR2V0TW9kZWxSZXF1ZXN0GiAuYWVtdWx1cy5zaW0udjEuR2V0TW9kZWxSZXNwb25zZRJWCgtHZXRFcXVhbGl0eRIiLmFlbXVsdXMuc2ltLnYxLkdldEVxdWFsaXR5UmVxdWVzdBojLmFlbXVsdXMuc2ltLnYxLkdldEVxdWFsaXR5UmVzcG9uc2ViBnByb3RvMw");
 
 /**
  * Describes the message aemulus.sim.v1.GetJointRequest.
@@ -46,39 +46,46 @@ export const StreamStateRequestSchema = /*@__PURE__*/
   messageDesc(file_sim_v1_sim, 4);
 
 /**
- * Describes the message aemulus.sim.v1.StreamStateResponse.
- * Use `create(StreamStateResponseSchema)` to create a new message.
- */
-export const StreamStateResponseSchema = /*@__PURE__*/
-  messageDesc(file_sim_v1_sim, 5);
-
-/**
  * Describes the message aemulus.sim.v1.GetModelRequest.
  * Use `create(GetModelRequestSchema)` to create a new message.
  */
 export const GetModelRequestSchema = /*@__PURE__*/
-  messageDesc(file_sim_v1_sim, 6);
+  messageDesc(file_sim_v1_sim, 5);
 
 /**
  * Describes the message aemulus.sim.v1.GetModelResponse.
  * Use `create(GetModelResponseSchema)` to create a new message.
  */
 export const GetModelResponseSchema = /*@__PURE__*/
-  messageDesc(file_sim_v1_sim, 7);
+  messageDesc(file_sim_v1_sim, 6);
 
 /**
  * Describes the message aemulus.sim.v1.GetEqualityRequest.
  * Use `create(GetEqualityRequestSchema)` to create a new message.
  */
 export const GetEqualityRequestSchema = /*@__PURE__*/
-  messageDesc(file_sim_v1_sim, 8);
+  messageDesc(file_sim_v1_sim, 7);
 
 /**
  * Describes the message aemulus.sim.v1.GetEqualityResponse.
  * Use `create(GetEqualityResponseSchema)` to create a new message.
  */
 export const GetEqualityResponseSchema = /*@__PURE__*/
+  messageDesc(file_sim_v1_sim, 8);
+
+/**
+ * Describes the message aemulus.sim.v1.Collision.
+ * Use `create(CollisionSchema)` to create a new message.
+ */
+export const CollisionSchema = /*@__PURE__*/
   messageDesc(file_sim_v1_sim, 9);
+
+/**
+ * Describes the message aemulus.sim.v1.StreamStateResponse.
+ * Use `create(StreamStateResponseSchema)` to create a new message.
+ */
+export const StreamStateResponseSchema = /*@__PURE__*/
+  messageDesc(file_sim_v1_sim, 10);
 
 /**
  * @generated from service aemulus.sim.v1.SimService

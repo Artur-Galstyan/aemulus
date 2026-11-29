@@ -6,9 +6,12 @@ import time
 from collections.abc import AsyncIterator
 from importlib.resources import files
 from pathlib import Path
+from typing import Literal
 
 import mujoco.viewer
 import numpy as np
+from connectrpc.code import Code
+from connectrpc.errors import ConnectError
 from hypercorn import Config
 from hypercorn.asyncio import serve
 from jaxtyping import Float
@@ -29,6 +32,7 @@ from aemulus.device import Device
 from aemulus.labware import Labware
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
 from aemulus.sim.v1.sim_pb import (
+    Collision,
     GetEqualityRequest,
     GetEqualityResponse,
     GetJointRequest,
@@ -96,6 +100,60 @@ def check_overlap(model: MjModel, data: MjData) -> None:
         raise ValueError("geoms overlap")
 
 
+def check_contact(
+    model: MjModel,
+    data: MjData,
+    labware_owners: dict[str, str],
+    tools_by_owner: dict[str, frozenset[str]],
+) -> Collision | None:
+    Kind = Literal["labware", "static", "moving", "tool"]
+    Contact = tuple[tuple[str, Kind, str], tuple[str, Kind, str], np.ndarray]
+
+    def part(model: MjModel, g: int) -> tuple[str, Kind, str]:
+        body = model.body(model.geom_bodyid[g]).name
+        body_id = model.geom_bodyid[g]
+        owner, _, local = body.partition("/")
+        if owner in labware_owners:
+            kind = "labware"
+        elif local in tools_by_owner.get(owner, frozenset()):
+            kind = "tool"
+        elif not local or model.body_weldid[body_id] == 0:
+            kind = "static"
+        else:
+            kind = "moving"
+
+        return (owner, kind, model.geom(g).name)
+
+    def find_collision(contacts: list[Contact]) -> Contact | None:
+        for a, b, pos in contacts:
+            a_owner, a_kind, _ = a
+            b_owner, b_kind, _ = b
+
+            if a_owner == b_owner:
+                continue
+            if a_kind == "labware" and b_kind in ["labware", "static", "tool"]:
+                continue
+            if b_kind == "labware" and a_kind in ["labware", "static", "tool"]:
+                continue
+
+            return (a, b, pos)
+
+        return None
+
+    contacts = [
+        (part(model, g1), part(model, g2), data.contact.pos[i])
+        for i, (g1, g2) in enumerate(
+            zip(data.contact.geom1.tolist(), data.contact.geom2.tolist())
+        )
+    ]
+
+    collision = find_collision(contacts)
+    if collision is not None:
+        a, b, pos = collision
+        return Collision(geom1=a[2], geom2=b[2], pos=pos.tolist())
+    return None
+
+
 def create_lab(devices: list[Device], labware: list[Labware] | None = None) -> Lab:
     lab = Lab(devices, labware)
     if labware or any(device.address is None for device in devices):
@@ -110,6 +168,7 @@ class Lab:
     sim: SimServer | None
     meshes: dict[str, bytes]
     labware_bodies: dict[str, str]
+    tools_by_owner: dict[str, frozenset[str]]
 
     def __init__(self, devices: list[Device], labware: list[Labware] | None = None):
         self.devices = devices
@@ -143,6 +202,9 @@ class Lab:
         spec.assets = {**self.meshes}
         self.model = spec.compile()
         self.xml = spec.to_xml()
+        self.tools_by_owner = {
+            device.device_name: device.tool_bodies for device in devices
+        }
 
     def labware_pos(self, name: str) -> Float[np.ndarray, "3"]:
         if self.sim is None:
@@ -184,6 +246,8 @@ class SimServer(SimService):
     ctrl: Float[np.ndarray, "nu"]
     lab: Lab
 
+    collision: Collision | None
+
     def __init__(self, lab: Lab):
         self.lab = lab
         self.devices = [device for device in lab.devices if device.address is None]
@@ -191,7 +255,7 @@ class SimServer(SimService):
         self.state = self.reset()
         joints = self.lab.model.actuator_trnid[:, 0]
         self.ctrl = self.state[1 + self.lab.model.jnt_qposadr[joints]]
-
+        self.collision = None
         check_overlap(self.lab.model, self.data)
 
     def reset(self) -> Float[np.ndarray, "nstate"]:
@@ -202,6 +266,8 @@ class SimServer(SimService):
         return state
 
     def step(self) -> None:
+        if self.collision is not None:
+            return
         mj_setState(self.lab.model, self.data, self.state, mjtState.mjSTATE_INTEGRATION)
         self.data.ctrl[:] = self.ctrl
         mj_step(self.lab.model, self.data)
@@ -209,9 +275,15 @@ class SimServer(SimService):
             device.on_step(self.lab.model, self.data)
         next_state = np.empty_like(self.state)
         mj_getState(self.lab.model, self.data, next_state, mjtState.mjSTATE_INTEGRATION)
+
+        self.collision = check_contact(
+            self.lab.model, self.data, self.lab.labware_bodies, self.lab.tools_by_owner
+        )
+
         self.state = next_state
 
     async def get_joint(self, request: GetJointRequest, ctx, /) -> GetJointResponse:
+        self._raise_on_collision()
         joint = self.lab.model.joint(request.joint)
         position = self.state[1 + joint.qposadr[0]]
         velocity = self.state[1 + self.lab.model.nq + joint.dofadr[0]]
@@ -220,6 +292,7 @@ class SimServer(SimService):
     async def set_actuator(
         self, request: SetActuatorRequest, ctx, /
     ) -> SetActuatorResponse:
+        self._raise_on_collision()
         self.ctrl[self.lab.model.actuator(request.actuator).id] = request.value
         return SetActuatorResponse()
 
@@ -231,14 +304,20 @@ class SimServer(SimService):
     ) -> AsyncIterator[StreamStateResponse]:
         while True:
             qpos = self.state[1 : 1 + self.lab.model.nq]
-            yield StreamStateResponse(qpos=qpos.tolist())
+            yield StreamStateResponse(qpos=qpos.tolist(), collision=self.collision)
             await asyncio.sleep(1 / 60)
 
     async def get_equality(
         self, request: GetEqualityRequest, ctx, /
     ) -> GetEqualityResponse:
+        self._raise_on_collision()
         eq = self.lab.model.equality(request.equality)
         return GetEqualityResponse(active=bool(self.data.eq_active[eq.id]))
+
+    def _raise_on_collision(self) -> None:
+        if self.collision is not None:
+            error_msg = f"Collision: {self.collision.geom1} hit {self.collision.geom2}"
+            raise ConnectError(Code.ABORTED, error_msg)
 
 
 def wait_for_port(port: int, timeout: float = 10.0) -> None:

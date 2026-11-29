@@ -9,5 +9,8 @@ export async function view(canvas, baseUrl) {
   const transport = createConnectTransport({ baseUrl, useBinaryFormat: true });
   const sim = createClient(SimService, transport);
   const viewer = await createViewer(canvas, await sim.getModel({}));
-  for await (const state of sim.streamState({})) viewer.setQpos(state.qpos);
+  for await (const state of sim.streamState({})) {
+    viewer.setQpos(state.qpos);
+    if (state.collision) viewer.showCollision(state.collision);
+  }
 }

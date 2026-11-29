@@ -70,9 +70,36 @@ export async function createViewer(canvas, { xml, meshes }) {
     renderer.render(scene, camera);
   });
 
+  let collisionMarker = null;
+
   return {
     setQpos(next) {
       qpos = next;
+    },
+    showCollision({ geom1, geom2, pos }) {
+      if (collisionMarker) return;
+      // The marker draws on top of all geoms, so a contact inside a part is still visible.
+      collisionMarker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.015, 16, 12),
+        new THREE.MeshBasicMaterial({ color: 0xff0000, depthTest: false }),
+      );
+      collisionMarker.renderOrder = 1;
+      collisionMarker.position.set(pos[0], pos[1], pos[2]);
+      scene.add(collisionMarker);
+
+      const label = document.createElement("div");
+      label.textContent = `Collision: ${geom1} hit ${geom2}`;
+      Object.assign(label.style, {
+        position: "absolute",
+        top: "12px",
+        left: "12px",
+        padding: "6px 10px",
+        background: "#c00",
+        color: "#fff",
+        font: "14px sans-serif",
+        borderRadius: "4px",
+      });
+      canvas.parentElement.appendChild(label);
     },
   };
 }

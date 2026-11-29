@@ -20,10 +20,6 @@ message SetActuatorResponse {}
 
 message StreamStateRequest {}
 
-message StreamStateResponse {
-  repeated double qpos = 1;
-}
-
 message GetModelRequest {}
 
 message GetModelResponse {
@@ -37,6 +33,18 @@ message GetEqualityRequest {
 
 message GetEqualityResponse {
   bool active = 1;
+}
+
+
+message Collision {
+  string geom1 = 1;
+  string geom2 = 2;
+  repeated double pos = 3;
+}
+
+message StreamStateResponse {
+  repeated double qpos = 1;
+  Collision collision = 2;
 }
 
 

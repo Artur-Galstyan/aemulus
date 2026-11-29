@@ -38,6 +38,7 @@ class _StarletState:
 class STARlet(Device):
     mjcf = str(files("aemulus") / "assets/hamilton_starlet/starlet.xml")
     device_id = ModelIdentifier.HamiltonStarlet
+    tool_bodies = frozenset({f"paddle{ch}" for ch in range(8)})
     _state: _StarletState = field(
         default_factory=_StarletState, init=False, repr=False, compare=False
     )

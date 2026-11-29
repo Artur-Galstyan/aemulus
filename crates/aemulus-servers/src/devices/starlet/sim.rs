@@ -37,9 +37,10 @@ use uuid::Uuid;
 
 use crate::models::{PipettingSpec, TipHandlingSpec};
 
+type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 pub(crate) struct StarletSim {
     pub(crate) sim: SimServiceClient<Channel>,
-    pub(crate) moves: Arc<Mutex<HashMap<String, (CommandStatus, f64)>>>,
+    pub(crate) moves: Moves,
     pub(crate) device_name: String,
     pub(crate) pipetting_spec: PipettingSpec,
     pub(crate) tip_handling_spec: TipHandlingSpec,
@@ -154,14 +155,14 @@ impl StarletSim {
             let Ok(mut moves) = self.moves.lock() else {
                 return Err(tonic::Status::internal("failed to lock moves"));
             };
-            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0, None));
         }
 
         let moves = Arc::clone(&self.moves);
         tokio::spawn(async move {
-            let set = |status, progress| {
+            let set = |status, progress, message| {
                 if let Ok(mut moves) = moves.lock() {
-                    moves.insert(id.clone(), (status, progress));
+                    moves.insert(id.clone(), (status, progress, message));
                 }
             };
             let total = (target - start_pos).abs();
@@ -170,9 +171,16 @@ impl StarletSim {
                     let request = GetJointRequest {
                         joint: joint_name.clone(),
                     };
-                    let Ok(response) = sim.get_joint(request).await else {
-                        set(CommandStatus::FinishedWithError, 0.0);
-                        return;
+                    let response = match sim.get_joint(request).await {
+                        Ok(response) => response,
+                        Err(status) => {
+                            set(
+                                CommandStatus::FinishedWithError,
+                                0.0,
+                                Some(status.message().to_string()),
+                            );
+                            return;
+                        }
                     };
                     let current = response.into_inner().position;
                     let progress = if total > 0.0 {
@@ -181,15 +189,19 @@ impl StarletSim {
                         1.0
                     };
                     if (current - target).abs() < 0.001 {
-                        set(CommandStatus::FinishedSuccessfully, progress);
+                        set(CommandStatus::FinishedSuccessfully, progress, None);
                         return;
                     }
-                    set(CommandStatus::Running, progress);
+                    set(CommandStatus::Running, progress, None);
                     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                 }
             };
             if tokio::time::timeout(MOVE_TIMEOUT, wait).await.is_err() {
-                set(CommandStatus::FinishedWithError, 0.0);
+                set(
+                    CommandStatus::FinishedWithError,
+                    0.0,
+                    Some("move timed out".to_string()),
+                );
             }
         });
 
@@ -254,13 +266,14 @@ impl StarletSim {
         let Ok(moves) = self.moves.lock() else {
             return Err(tonic::Status::internal("failed to lock moves"));
         };
-        let Some((state, _)) = moves.get(&id) else {
+
+        let Some((state, _, message)) = moves.get(&id) else {
             return Err(tonic::Status::not_found("move not found"));
         };
-
+        let msg = message.as_deref().unwrap_or("move failed");
         match state {
             CommandStatus::FinishedSuccessfully => Ok(Response::new(R::default())),
-            CommandStatus::FinishedWithError => Err(tonic::Status::aborted("move failed")),
+            CommandStatus::FinishedWithError => Err(tonic::Status::aborted(msg)),
             _ => Err(tonic::Status::aborted("move is still running")),
         }
     }

@@ -9,3 +9,4 @@ from aemulus.device import Device
 class PF400(Device):
     mjcf = str(files("aemulus") / "assets/pf400/pf400.xml")
     device_id = ModelIdentifier.PrecisePf400
+    tool_bodies = frozenset({"gripper", "finger_left", "finger_right"})

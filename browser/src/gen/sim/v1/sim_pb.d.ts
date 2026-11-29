@@ -93,22 +93,6 @@ export declare type StreamStateRequest = Message<"aemulus.sim.v1.StreamStateRequ
 export declare const StreamStateRequestSchema: GenMessage<StreamStateRequest>;
 
 /**
- * @generated from message aemulus.sim.v1.StreamStateResponse
- */
-export declare type StreamStateResponse = Message<"aemulus.sim.v1.StreamStateResponse"> & {
-  /**
-   * @generated from field: repeated double qpos = 1;
-   */
-  qpos: number[];
-};
-
-/**
- * Describes the message aemulus.sim.v1.StreamStateResponse.
- * Use `create(StreamStateResponseSchema)` to create a new message.
- */
-export declare const StreamStateResponseSchema: GenMessage<StreamStateResponse>;
-
-/**
  * @generated from message aemulus.sim.v1.GetModelRequest
  */
 export declare type GetModelRequest = Message<"aemulus.sim.v1.GetModelRequest"> & {
@@ -172,6 +156,53 @@ export declare type GetEqualityResponse = Message<"aemulus.sim.v1.GetEqualityRes
  * Use `create(GetEqualityResponseSchema)` to create a new message.
  */
 export declare const GetEqualityResponseSchema: GenMessage<GetEqualityResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.Collision
+ */
+export declare type Collision = Message<"aemulus.sim.v1.Collision"> & {
+  /**
+   * @generated from field: string geom1 = 1;
+   */
+  geom1: string;
+
+  /**
+   * @generated from field: string geom2 = 2;
+   */
+  geom2: string;
+
+  /**
+   * @generated from field: repeated double pos = 3;
+   */
+  pos: number[];
+};
+
+/**
+ * Describes the message aemulus.sim.v1.Collision.
+ * Use `create(CollisionSchema)` to create a new message.
+ */
+export declare const CollisionSchema: GenMessage<Collision>;
+
+/**
+ * @generated from message aemulus.sim.v1.StreamStateResponse
+ */
+export declare type StreamStateResponse = Message<"aemulus.sim.v1.StreamStateResponse"> & {
+  /**
+   * @generated from field: repeated double qpos = 1;
+   */
+  qpos: number[];
+
+  /**
+   * @generated from field: aemulus.sim.v1.Collision collision = 2;
+   */
+  collision?: Collision | undefined;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.StreamStateResponse.
+ * Use `create(StreamStateResponseSchema)` to create a new message.
+ */
+export declare const StreamStateResponseSchema: GenMessage<StreamStateResponse>;
 
 /**
  * @generated from service aemulus.sim.v1.SimService

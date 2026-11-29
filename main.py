@@ -8,8 +8,8 @@ def main():
     lab = create_lab(
         devices=[
             PF400(pos=(0, 0, 0), device_name="pf400", port=50052),
-            BioShake(pos=(0.25, 0.25, 0), device_name="bioshake", port=50053),
-            STARlet(pos=(1.5, 1.0, 0), device_name="starlet", port=50054),
+            # BioShake(pos=(0.25, 0.25, 0), device_name="bioshake", port=50053),
+            # STARlet(pos=(1.5, 1.0, 0), device_name="starlet", port=50054),
         ]
     )
     # lab.keep_alive()

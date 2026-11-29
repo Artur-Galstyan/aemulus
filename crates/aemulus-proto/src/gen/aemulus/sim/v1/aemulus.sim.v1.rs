@@ -25,11 +25,6 @@ pub struct SetActuatorResponse {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StreamStateRequest {
 }
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct StreamStateResponse {
-    #[prost(double, repeated, tag="1")]
-    pub qpos: ::prost::alloc::vec::Vec<f64>,
-}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetModelRequest {
 }
@@ -49,6 +44,22 @@ pub struct GetEqualityRequest {
 pub struct GetEqualityResponse {
     #[prost(bool, tag="1")]
     pub active: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Collision {
+    #[prost(string, tag="1")]
+    pub geom1: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub geom2: ::prost::alloc::string::String,
+    #[prost(double, repeated, tag="3")]
+    pub pos: ::prost::alloc::vec::Vec<f64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StreamStateResponse {
+    #[prost(double, repeated, tag="1")]
+    pub qpos: ::prost::alloc::vec::Vec<f64>,
+    #[prost(message, optional, tag="2")]
+    pub collision: ::core::option::Option<Collision>,
 }
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

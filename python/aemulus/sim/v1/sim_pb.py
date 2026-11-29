@@ -150,34 +150,6 @@ class StreamStateRequest(Message[_StreamStateRequestFields]):
         ) -> None:
             pass
 
-_StreamStateResponseFields: TypeAlias = Literal["qpos"]
-
-class StreamStateResponse(Message[_StreamStateResponseFields]):
-    """
-    ```proto
-    message aemulus.sim.v1.StreamStateResponse
-    ```
-
-    Attributes:
-        qpos:
-            ```proto
-            repeated double qpos = 1 [packed = true];
-            ```
-    """
-
-    __slots__ = ("qpos",)
-
-    if TYPE_CHECKING:
-
-        def __init__(
-            self,
-            *,
-            qpos: list[float] | None = None,
-        ) -> None:
-            pass
-
-        qpos: list[float]
-
 _GetModelRequestFields: TypeAlias = NoReturn
 
 class GetModelRequest(Message[_GetModelRequestFields]):
@@ -286,9 +258,83 @@ class GetEqualityResponse(Message[_GetEqualityResponseFields]):
 
         active: bool
 
+_CollisionFields: TypeAlias = Literal["geom1", "geom2", "pos"]
+
+class Collision(Message[_CollisionFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.Collision
+    ```
+
+    Attributes:
+        geom1:
+            ```proto
+            string geom1 = 1;
+            ```
+        geom2:
+            ```proto
+            string geom2 = 2;
+            ```
+        pos:
+            ```proto
+            repeated double pos = 3 [packed = true];
+            ```
+    """
+
+    __slots__ = ("geom1", "geom2", "pos")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            geom1: str = "",
+            geom2: str = "",
+            pos: list[float] | None = None,
+        ) -> None:
+            pass
+
+        geom1: str
+        geom2: str
+        pos: list[float]
+
+_StreamStateResponseFields: TypeAlias = Literal["qpos", "collision"]
+
+class StreamStateResponse(Message[_StreamStateResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.StreamStateResponse
+    ```
+
+    Attributes:
+        qpos:
+            ```proto
+            repeated double qpos = 1 [packed = true];
+            ```
+        collision:
+            ```proto
+            optional aemulus.sim.v1.Collision collision = 2;
+            ```
+    """
+
+    __slots__ = ("qpos", "collision")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            qpos: list[float] | None = None,
+            collision: Collision | None = None,
+        ) -> None:
+            pass
+
+        qpos: list[float]
+        collision: Collision | None
+
 
 _DESC = file_desc(
-    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest")\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active2\xb4\x03\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponseb\x06proto3',
+    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision2\xb4\x03\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponseb\x06proto3',
     [],
     {
         "GetJointRequest": GetJointRequest,
@@ -296,11 +342,12 @@ _DESC = file_desc(
         "SetActuatorRequest": SetActuatorRequest,
         "SetActuatorResponse": SetActuatorResponse,
         "StreamStateRequest": StreamStateRequest,
-        "StreamStateResponse": StreamStateResponse,
         "GetModelRequest": GetModelRequest,
         "GetModelResponse": GetModelResponse,
         "GetEqualityRequest": GetEqualityRequest,
         "GetEqualityResponse": GetEqualityResponse,
+        "Collision": Collision,
+        "StreamStateResponse": StreamStateResponse,
     },
 )
 

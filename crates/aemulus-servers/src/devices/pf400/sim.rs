@@ -22,9 +22,10 @@ use tonic::{Response, transport::Channel};
 use tracing::info;
 use uuid::Uuid;
 
+type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 pub(crate) struct Pf400Sim {
     pub sim: SimServiceClient<Channel>,
-    pub moves: Arc<Mutex<HashMap<String, (CommandStatus, f64)>>>,
+    pub moves: Moves,
     pub device_name: String,
 }
 
@@ -68,16 +69,16 @@ impl Pf400 for Pf400Sim {
             let Ok(mut moves) = self.moves.lock() else {
                 return Err(tonic::Status::internal("failed to lock moves"));
             };
-            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0, None));
         }
 
         let moves = Arc::clone(&self.moves);
         let device_name = self.device_name.clone();
 
         tokio::spawn(async move {
-            let set = |status, progress| {
+            let set = |status, progress, message| {
                 if let Ok(mut moves) = moves.lock() {
-                    moves.insert(id.clone(), (status, progress));
+                    moves.insert(id.clone(), (status, progress, message));
                 }
             };
             let wait = async {
@@ -86,9 +87,16 @@ impl Pf400 for Pf400Sim {
                         joint: format!("{}/j1_z", device_name),
                     };
 
-                    let Ok(response) = sim.get_joint(get_joint_request).await else {
-                        set(CommandStatus::FinishedWithError, 0.0);
-                        return;
+                    let response = match sim.get_joint(get_joint_request).await {
+                        Ok(response) => response,
+                        Err(status) => {
+                            set(
+                                CommandStatus::FinishedWithError,
+                                0.0,
+                                Some(status.message().to_string()),
+                            );
+                            return;
+                        }
                     };
                     let joint_response = response.into_inner();
                     let current = joint_response.position;
@@ -101,17 +109,21 @@ impl Pf400 for Pf400Sim {
                     };
 
                     if (joint_response.position - height.value).abs() < 0.001 {
-                        set(CommandStatus::FinishedSuccessfully, progress);
+                        set(CommandStatus::FinishedSuccessfully, progress, None);
                         return;
                     }
-                    set(CommandStatus::Running, progress);
+                    set(CommandStatus::Running, progress, None);
 
                     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                 }
             };
 
             if tokio::time::timeout(MOVE_TIMEOUT, wait).await.is_err() {
-                set(CommandStatus::FinishedWithError, 0.0);
+                set(
+                    CommandStatus::FinishedWithError,
+                    0.0,
+                    Some("move timeout".to_string()),
+                );
             }
         });
 
@@ -176,13 +188,13 @@ impl Pf400 for Pf400Sim {
         let Ok(moves) = self.moves.lock() else {
             return Err(tonic::Status::internal("failed to lock moves"));
         };
-        let Some((state, _)) = moves.get(&id) else {
+        let Some((state, _, message)) = moves.get(&id) else {
             return Err(tonic::Status::not_found("move not found"));
         };
-
+        let msg = message.as_deref().unwrap_or("move failed");
         match state {
             CommandStatus::FinishedSuccessfully => Ok(Response::new(MoveZResponses {})),
-            CommandStatus::FinishedWithError => Err(tonic::Status::aborted("move failed")),
+            CommandStatus::FinishedWithError => Err(tonic::Status::aborted(msg)),
             _ => Err(tonic::Status::aborted("move is still running")),
         }
     }
@@ -233,14 +245,14 @@ impl Pf400 for Pf400Sim {
             let Ok(mut moves) = self.moves.lock() else {
                 return Err(tonic::Status::internal("failed to lock moves"));
             };
-            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0, None));
         }
 
         let moves = Arc::clone(&self.moves);
         tokio::spawn(async move {
-            let set = |status, progress| {
+            let set = |status, progress, message| {
                 if let Ok(mut moves) = moves.lock() {
-                    moves.insert(id.clone(), (status, progress));
+                    moves.insert(id.clone(), (status, progress, message));
                 }
             };
             let wait = async {
@@ -252,32 +264,45 @@ impl Pf400 for Pf400Sim {
                     let fraction = (started.elapsed().as_secs_f64() / duration).min(1.0);
                     let progress = fraction.powi(3) * (10.0 + fraction * (-15.0 + 6.0 * fraction));
                     let mut status = CommandStatus::Running;
+
                     for axis in 0..4 {
                         let request = SetActuatorRequest {
                             actuator: joints[axis].clone(),
                             value: starts[axis] + progress * (targets[axis] - starts[axis]),
                         };
-                        if sim.set_actuator(request).await.is_err() {
-                            status = CommandStatus::FinishedWithError;
-                            break;
+                        if let Err(e) = sim.set_actuator(request).await {
+                            set(
+                                CommandStatus::FinishedWithError,
+                                progress,
+                                Some(e.message().to_string()),
+                            );
+                            return;
                         }
                     }
-                    if fraction >= 1.0 && status != CommandStatus::FinishedWithError {
+
+                    if fraction >= 1.0 {
                         status = CommandStatus::FinishedSuccessfully;
                         for axis in 0..4 {
                             let request = GetJointRequest {
                                 joint: joints[axis].clone(),
                             };
-                            let Ok(response) = sim.get_joint(request).await else {
-                                status = CommandStatus::FinishedWithError;
-                                break;
+                            let response = match sim.get_joint(request).await {
+                                Ok(response) => response,
+                                Err(status) => {
+                                    set(
+                                        CommandStatus::FinishedWithError,
+                                        0.0,
+                                        Some(status.message().to_string()),
+                                    );
+                                    return;
+                                }
                             };
                             if (response.into_inner().position - targets[axis]).abs() >= 0.001 {
                                 status = CommandStatus::Running;
                             }
                         }
                     }
-                    set(status, progress);
+                    set(status, progress, None);
                     if status != CommandStatus::Running {
                         return;
                     }
@@ -286,7 +311,11 @@ impl Pf400 for Pf400Sim {
             // The planned trajectory can be longer than MOVE_TIMEOUT, so the limit adds it.
             let limit = std::time::Duration::from_secs_f64(duration) + MOVE_TIMEOUT;
             if tokio::time::timeout(limit, wait).await.is_err() {
-                set(CommandStatus::FinishedWithError, 0.0);
+                set(
+                    CommandStatus::FinishedWithError,
+                    0.0,
+                    Some("move timed out".to_string()),
+                );
             }
         });
 
@@ -351,13 +380,13 @@ impl Pf400 for Pf400Sim {
         let Ok(moves) = self.moves.lock() else {
             return Err(tonic::Status::internal("failed to lock moves"));
         };
-        let Some((state, _)) = moves.get(&id) else {
+        let Some((state, _, message)) = moves.get(&id) else {
             return Err(tonic::Status::not_found("move not found"));
         };
-
+        let msg = message.as_deref().unwrap_or("move failed");
         match state {
             CommandStatus::FinishedSuccessfully => Ok(Response::new(MoveJointsResponses {})),
-            CommandStatus::FinishedWithError => Err(tonic::Status::aborted("move failed")),
+            CommandStatus::FinishedWithError => Err(tonic::Status::aborted(msg)),
             _ => Err(tonic::Status::aborted("move is still running")),
         }
     }
@@ -392,16 +421,16 @@ impl Pf400 for Pf400Sim {
             let Ok(mut moves) = self.moves.lock() else {
                 return Err(tonic::Status::internal("failed to lock moves"));
             };
-            moves.insert(id.clone(), (CommandStatus::Running, 0.0));
+            moves.insert(id.clone(), (CommandStatus::Running, 0.0, None));
         }
 
         let moves = Arc::clone(&self.moves);
         let device_name = self.device_name.clone();
 
         tokio::spawn(async move {
-            let set = |status, progress| {
+            let set = |status, progress, message| {
                 if let Ok(mut moves) = moves.lock() {
-                    moves.insert(id.clone(), (status, progress));
+                    moves.insert(id.clone(), (status, progress, message));
                 }
             };
             let wait = async {
@@ -412,9 +441,16 @@ impl Pf400 for Pf400Sim {
                         joint: format!("{}/finger_left", device_name),
                     };
 
-                    let Ok(response) = sim.get_joint(get_joint_request).await else {
-                        set(CommandStatus::FinishedWithError, 0.0);
-                        return;
+                    let response = match sim.get_joint(get_joint_request).await {
+                        Ok(response) => response,
+                        Err(status) => {
+                            set(
+                                CommandStatus::FinishedWithError,
+                                0.0,
+                                Some(status.message().to_string()),
+                            );
+                            return;
+                        }
                     };
                     let current = response.into_inner().position;
                     // Closing fingers stop against the plate while the actuator keeps clamping.
@@ -436,17 +472,21 @@ impl Pf400 for Pf400Sim {
                     };
 
                     if (current - position.value).abs() < 0.001 || settled >= 3 {
-                        set(CommandStatus::FinishedSuccessfully, progress);
+                        set(CommandStatus::FinishedSuccessfully, progress, None);
                         return;
                     }
-                    set(CommandStatus::Running, progress);
+                    set(CommandStatus::Running, progress, None);
 
                     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                 }
             };
 
             if tokio::time::timeout(MOVE_TIMEOUT, wait).await.is_err() {
-                set(CommandStatus::FinishedWithError, 0.0);
+                set(
+                    CommandStatus::FinishedWithError,
+                    0.0,
+                    Some("move timeout".to_string()),
+                );
             }
         });
 
@@ -511,13 +551,14 @@ impl Pf400 for Pf400Sim {
         let Ok(moves) = self.moves.lock() else {
             return Err(tonic::Status::internal("failed to lock moves"));
         };
-        let Some((state, _)) = moves.get(&id) else {
+        let Some((state, _, message)) = moves.get(&id) else {
             return Err(tonic::Status::not_found("move not found"));
         };
+        let msg = message.as_deref().unwrap_or("move failed");
 
         match state {
             CommandStatus::FinishedSuccessfully => Ok(Response::new(MoveGripperResponses {})),
-            CommandStatus::FinishedWithError => Err(tonic::Status::aborted("move failed")),
+            CommandStatus::FinishedWithError => Err(tonic::Status::aborted(msg)),
             _ => Err(tonic::Status::aborted("move is still running")),
         }
     }
