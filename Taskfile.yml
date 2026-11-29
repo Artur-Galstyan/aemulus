@@ -32,3 +32,38 @@ tasks:
     desc: Rebuild the Rust Python extension and verify the import
     cmds:
       - uv sync --reinstall-package aemulus
+
+  sync-version:
+    desc: Sync the version file into pyproject.toml, Cargo.toml files, and browser/package.json
+    cmds:
+      - |
+        python3 -c '
+        import pathlib, re, sys
+        vf = pathlib.Path("version")
+        if len(sys.argv) > 1 and sys.argv[1].strip():
+            vf.write_text(sys.argv[1].strip() + "\n")
+        v = vf.read_text().strip()
+        for p, pat, rep in [
+            ("pyproject.toml", r"(?m)^version = \"[^\"]+\"", f"version = \"{v}\""),
+            ("Cargo.toml", r"(?m)^version = \"[^\"]+\"", f"version = \"{v}\""),
+            ("crates/aemulus/Cargo.toml", r"(aemulus-servers = \{ version = \")[^\"]+", rf"\g<1>{v}"),
+            ("crates/aemulus-clients/Cargo.toml", r"(aemulus-proto = \{ version = \")[^\"]+", rf"\g<1>{v}"),
+            ("crates/aemulus-servers/Cargo.toml", r"(aemulus-proto = \{ version = \")[^\"]+", rf"\g<1>{v}"),
+            ("browser/package.json", r"(\"version\": \")[^\"]+", rf"\g<1>{v}"),
+        ]:
+            f = pathlib.Path(p)
+            text, n = re.subn(pat, rep, f.read_text(), count=1)
+            assert n == 1, f"version pattern not found in {p}"
+            f.write_text(text)
+        print(f"Synced version {v}")
+        ' "{{.CLI_ARGS}}"
+
+  publish:
+    desc: Sync version and publish Python (uv), npm (browser), and Rust (crates.io) packages
+    cmds:
+      - task: sync-version
+        vars: { CLI_ARGS: "{{.CLI_ARGS}}" }
+      - uv build --clear
+      - uv publish
+      - pnpm --dir browser publish --no-git-checks
+      - '{{if eq OS "darwin"}}RUSTFLAGS="-C link-arg=-undefined -C link-arg=dynamic_lookup" {{end}}cargo publish --workspace --allow-dirty'

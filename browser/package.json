@@ -1,6 +1,6 @@
 {
   "name": "aemulus-browser",
-  "version": "0.1.0",
+  "version": "0.0.5",
   "description": "Show a running aemulus lab simulation in the browser",
   "type": "module",
   "exports": {
