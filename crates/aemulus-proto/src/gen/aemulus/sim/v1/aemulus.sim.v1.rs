@@ -82,5 +82,28 @@ pub struct ResetRequest {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ResetResponse {
 }
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetTimeRequest {
+}
+/// The sim clock. Device servers use it for trajectories, reads, and timeouts, so a protocol
+/// behaves the same at every speed.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct GetTimeResponse {
+    /// sim time in seconds since the start or the last reset
+    #[prost(double, tag="1")]
+    pub time: f64,
+    /// sim seconds per real second
+    #[prost(double, tag="2")]
+    pub speed: f64,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct SetSpeedRequest {
+    /// sim seconds per real second, more than 0. 1 is real time.
+    #[prost(double, tag="1")]
+    pub speed: f64,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetSpeedResponse {
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

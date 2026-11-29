@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetTimeRequest, GetTimeResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -50,6 +50,12 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def reset(self, request: ResetRequest, ctx: RequestContext[ResetRequest, ResetResponse], /) -> ResetResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def get_time(self, request: GetTimeRequest, ctx: RequestContext[GetTimeRequest, GetTimeResponse], /) -> GetTimeResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def set_speed(self, request: SetSpeedRequest, ctx: RequestContext[SetSpeedRequest, SetSpeedResponse], /) -> SetSpeedResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -146,6 +152,28 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.reset,
+                ),
+                "/aemulus.sim.v1.SimService/GetTime": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetTime",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetTimeRequest,
+                        output=GetTimeResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.get_time,
+                ),
+                "/aemulus.sim.v1.SimService/SetSpeed": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SetSpeed",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetSpeedRequest,
+                        output=SetSpeedResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.set_speed,
                 ),
             },
             interceptors=interceptors,
@@ -301,6 +329,46 @@ class SimServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    async def get_time(
+        self,
+        request: GetTimeRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetTimeResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetTime",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetTimeRequest,
+                output=GetTimeResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    async def set_speed(
+        self,
+        request: SetSpeedRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetSpeedResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetSpeed",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetSpeedRequest,
+                output=SetSpeedResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
@@ -322,6 +390,12 @@ class SimServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def reset(self, request: ResetRequest, ctx: RequestContext[ResetRequest, ResetResponse], /) -> ResetResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def get_time(self, request: GetTimeRequest, ctx: RequestContext[GetTimeRequest, GetTimeResponse], /) -> GetTimeResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def set_speed(self, request: SetSpeedRequest, ctx: RequestContext[SetSpeedRequest, SetSpeedResponse], /) -> SetSpeedResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -416,6 +490,28 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.reset,
+                ),
+                "/aemulus.sim.v1.SimService/GetTime": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetTime",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetTimeRequest,
+                        output=GetTimeResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.get_time,
+                ),
+                "/aemulus.sim.v1.SimService/SetSpeed": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SetSpeed",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetSpeedRequest,
+                        output=SetSpeedResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.set_speed,
                 ),
             },
             interceptors=interceptors,
@@ -565,6 +661,46 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=ResetRequest,
                 output=ResetResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def get_time(
+        self,
+        request: GetTimeRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetTimeResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetTime",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetTimeRequest,
+                output=GetTimeResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def set_speed(
+        self,
+        request: SetSpeedRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetSpeedResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetSpeed",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetSpeedRequest,
+                output=SetSpeedResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
             ),

@@ -22,9 +22,7 @@ export const TEACH = {
 // Asks the sim server for the devices, then each device for its features and limits.
 export async function controls(root, baseUrl, overrides = {}) {
   const sim = createClient(SimService, createConnectTransport({ baseUrl, useBinaryFormat: true }));
-  const reset = el("button", { textContent: "Reset lab", className: "reset" });
-  reset.onclick = () => sim.reset({});
-  root.append(reset);
+  root.append(labBar(sim));
   const { devices } = await sim.listDevices({});
   for (const { name, port } of devices) {
     const transport = createGrpcWebTransport({ baseUrl: `http://127.0.0.1:${port}`, useBinaryFormat: true });
@@ -56,6 +54,39 @@ export function limits(xml) {
     }
   }
   return out;
+}
+
+export const SPEEDS = [0.5, 1, 2, 5, 10, 60];
+
+// Reset, sim speed, and sim clock for the whole lab.
+export function labBar(sim) {
+  const reset = el("button", { textContent: "Reset lab" });
+  reset.onclick = () => sim.reset({});
+  const speed = el(
+    "select",
+    { title: "Sim seconds per real second" },
+    ...SPEEDS.map((v) => el("option", { value: String(v), textContent: `${v}x` })),
+  );
+  speed.value = "1";
+  speed.onchange = () => sim.setSpeed({ speed: Number(speed.value) });
+  const clock = el("output");
+  (async () => {
+    for (;;) {
+      try {
+        const now = await sim.getTime({});
+        clock.value = `t = ${now.time.toFixed(1)} s`;
+        const value = String(now.speed);
+        if (![...speed.options].some((o) => o.value === value)) {
+          speed.append(el("option", { value, textContent: `${value}x` }));
+        }
+        if (document.activeElement !== speed) speed.value = value;
+      } catch (e) {
+        clock.value = e.rawMessage ?? e.message;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  })();
+  return el("div", { className: "lab-bar" }, reset, speed, clock);
 }
 
 // Saves the current joints under a name, moves back to a saved name, and shows the YAML for the lab file.

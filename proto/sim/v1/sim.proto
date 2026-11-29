@@ -63,6 +63,21 @@ message ResetRequest {}
 
 message ResetResponse {}
 
+message GetTimeRequest {}
+
+// The sim clock. Device servers use it for trajectories, reads, and timeouts, so a protocol
+// behaves the same at every speed.
+message GetTimeResponse {
+  double time = 1;   // sim time in seconds since the start or the last reset
+  double speed = 2;  // sim seconds per real second
+}
+
+message SetSpeedRequest {
+  double speed = 1;  // sim seconds per real second, more than 0. 1 is real time.
+}
+
+message SetSpeedResponse {}
+
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
   rpc SetActuator(SetActuatorRequest) returns (SetActuatorResponse);
@@ -71,4 +86,6 @@ service SimService {
   rpc GetEquality(GetEqualityRequest) returns (GetEqualityResponse);
   rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
   rpc Reset(ResetRequest) returns (ResetResponse);
+  rpc GetTime(GetTimeRequest) returns (GetTimeResponse);
+  rpc SetSpeed(SetSpeedRequest) returns (SetSpeedResponse);
 }

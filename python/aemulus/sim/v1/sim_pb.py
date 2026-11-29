@@ -448,9 +448,116 @@ class ResetResponse(Message[_ResetResponseFields]):
         ) -> None:
             pass
 
+_GetTimeRequestFields: TypeAlias = NoReturn
+
+class GetTimeRequest(Message[_GetTimeRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.GetTimeRequest
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_GetTimeResponseFields: TypeAlias = Literal["time", "speed"]
+
+class GetTimeResponse(Message[_GetTimeResponseFields]):
+    """
+    The sim clock. Device servers use it for trajectories, reads, and timeouts, so a protocol
+    behaves the same at every speed.
+
+    ```proto
+    message aemulus.sim.v1.GetTimeResponse
+    ```
+
+    Attributes:
+        time:
+            sim time in seconds since the start or the last reset
+
+            ```proto
+            double time = 1;
+            ```
+        speed:
+            sim seconds per real second
+
+            ```proto
+            double speed = 2;
+            ```
+    """
+
+    __slots__ = ("time", "speed")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            time: float = 0,
+            speed: float = 0,
+        ) -> None:
+            pass
+
+        time: float
+        speed: float
+
+_SetSpeedRequestFields: TypeAlias = Literal["speed"]
+
+class SetSpeedRequest(Message[_SetSpeedRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetSpeedRequest
+    ```
+
+    Attributes:
+        speed:
+            sim seconds per real second, more than 0. 1 is real time.
+
+            ```proto
+            double speed = 1;
+            ```
+    """
+
+    __slots__ = ("speed",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            speed: float = 0,
+        ) -> None:
+            pass
+
+        speed: float
+
+_SetSpeedResponseFields: TypeAlias = NoReturn
+
+class SetSpeedResponse(Message[_SetSpeedResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetSpeedResponse
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
 
 _DESC = file_desc(
-    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision"\x14\n\x12ListDevicesRequest"0\n\x06Device\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n\x04port\x18\x02 \x01(\rR\x04port"G\n\x13ListDevicesResponse\x120\n\x07devices\x18\x01 \x03(\x0b2\x16.aemulus.sim.v1.DeviceR\x07devices"\x0e\n\x0cResetRequest"\x0f\n\rResetResponse2\xd2\x04\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponse\x12V\n\x0bListDevices\x12".aemulus.sim.v1.ListDevicesRequest\x1a#.aemulus.sim.v1.ListDevicesResponse\x12D\n\x05Reset\x12\x1c.aemulus.sim.v1.ResetRequest\x1a\x1d.aemulus.sim.v1.ResetResponseb\x06proto3',
+    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision"\x14\n\x12ListDevicesRequest"0\n\x06Device\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n\x04port\x18\x02 \x01(\rR\x04port"G\n\x13ListDevicesResponse\x120\n\x07devices\x18\x01 \x03(\x0b2\x16.aemulus.sim.v1.DeviceR\x07devices"\x0e\n\x0cResetRequest"\x0f\n\rResetResponse"\x10\n\x0eGetTimeRequest";\n\x0fGetTimeResponse\x12\x12\n\x04time\x18\x01 \x01(\x01R\x04time\x12\x14\n\x05speed\x18\x02 \x01(\x01R\x05speed"\'\n\x0fSetSpeedRequest\x12\x14\n\x05speed\x18\x01 \x01(\x01R\x05speed"\x12\n\x10SetSpeedResponse2\xed\x05\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponse\x12V\n\x0bListDevices\x12".aemulus.sim.v1.ListDevicesRequest\x1a#.aemulus.sim.v1.ListDevicesResponse\x12D\n\x05Reset\x12\x1c.aemulus.sim.v1.ResetRequest\x1a\x1d.aemulus.sim.v1.ResetResponse\x12J\n\x07GetTime\x12\x1e.aemulus.sim.v1.GetTimeRequest\x1a\x1f.aemulus.sim.v1.GetTimeResponse\x12M\n\x08SetSpeed\x12\x1f.aemulus.sim.v1.SetSpeedRequest\x1a .aemulus.sim.v1.SetSpeedResponseb\x06proto3',
     [],
     {
         "GetJointRequest": GetJointRequest,
@@ -469,6 +576,10 @@ _DESC = file_desc(
         "ListDevicesResponse": ListDevicesResponse,
         "ResetRequest": ResetRequest,
         "ResetResponse": ResetResponse,
+        "GetTimeRequest": GetTimeRequest,
+        "GetTimeResponse": GetTimeResponse,
+        "SetSpeedRequest": SetSpeedRequest,
+        "SetSpeedResponse": SetSpeedResponse,
     },
 )
 

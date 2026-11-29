@@ -263,6 +263,56 @@ pub mod sim_service_client {
                 .insert(GrpcMethod::new("aemulus.sim.v1.SimService", "Reset"));
             self.inner.unary(req, path, codec).await
         }
+        ///
+        pub async fn get_time(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetTimeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetTimeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/aemulus.sim.v1.SimService/GetTime",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("aemulus.sim.v1.SimService", "GetTime"));
+            self.inner.unary(req, path, codec).await
+        }
+        ///
+        pub async fn set_speed(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SetSpeedRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SetSpeedResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/aemulus.sim.v1.SimService/SetSpeed",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("aemulus.sim.v1.SimService", "SetSpeed"));
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -337,6 +387,19 @@ pub mod sim_service_server {
             &self,
             request: tonic::Request<super::ResetRequest>,
         ) -> std::result::Result<tonic::Response<super::ResetResponse>, tonic::Status>;
+        ///
+        async fn get_time(
+            &self,
+            request: tonic::Request<super::GetTimeRequest>,
+        ) -> std::result::Result<tonic::Response<super::GetTimeResponse>, tonic::Status>;
+        ///
+        async fn set_speed(
+            &self,
+            request: tonic::Request<super::SetSpeedRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SetSpeedResponse>,
+            tonic::Status,
+        >;
     }
     ///
     #[derive(Debug)]
@@ -714,6 +777,96 @@ pub mod sim_service_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = ResetSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/aemulus.sim.v1.SimService/GetTime" => {
+                    #[allow(non_camel_case_types)]
+                    struct GetTimeSvc<T: SimService>(pub Arc<T>);
+                    impl<
+                        T: SimService,
+                    > tonic::server::UnaryService<super::GetTimeRequest>
+                    for GetTimeSvc<T> {
+                        type Response = super::GetTimeResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::GetTimeRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SimService>::get_time(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = GetTimeSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/aemulus.sim.v1.SimService/SetSpeed" => {
+                    #[allow(non_camel_case_types)]
+                    struct SetSpeedSvc<T: SimService>(pub Arc<T>);
+                    impl<
+                        T: SimService,
+                    > tonic::server::UnaryService<super::SetSpeedRequest>
+                    for SetSpeedSvc<T> {
+                        type Response = super::SetSpeedResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::SetSpeedRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SimService>::set_speed(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = SetSpeedSvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

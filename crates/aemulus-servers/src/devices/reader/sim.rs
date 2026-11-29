@@ -22,7 +22,7 @@ use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status, codegen::BoxStream, transport::Channel};
 use uuid::Uuid;
 
-use crate::models::ReaderSpec;
+use crate::{models::ReaderSpec, sim_time};
 
 const DRAWER_TIMEOUT: Duration = Duration::from_secs(10);
 const TICK: Duration = Duration::from_millis(100);
@@ -127,7 +127,7 @@ impl PlateReader for ReaderSim {
             return Err(Status::invalid_argument("duration is required"));
         };
         let read_time = duration.value;
-        if !(read_time >= 0.0) {
+        if read_time.is_nan() || read_time < 0.0 {
             return Err(Status::invalid_argument(format!(
                 "duration {read_time} must be 0 or more"
             )));
@@ -141,27 +141,34 @@ impl PlateReader for ReaderSim {
         self.reads()?
             .insert(id.clone(), (CommandStatus::Running, 0.0));
 
+        let mut sim = self.sim.clone();
         let reads = Arc::clone(&self.reads);
         let task_id = id.clone();
         tokio::spawn(async move {
-            let start = tokio::time::Instant::now();
-            loop {
-                let progress = if read_time > 0.0 {
-                    (start.elapsed().as_secs_f64() / read_time).min(1.0)
-                } else {
-                    1.0
-                };
-                let status = if progress >= 1.0 {
-                    CommandStatus::FinishedSuccessfully
-                } else {
-                    CommandStatus::Running
-                };
+            let set = |status, progress| {
                 if let Ok(mut reads) = reads.lock() {
                     reads.insert(task_id.clone(), (status, progress));
                 }
-                if status == CommandStatus::FinishedSuccessfully {
+            };
+            let Ok(started) = sim_time(&mut sim).await else {
+                set(CommandStatus::FinishedWithError, 0.0);
+                return;
+            };
+            loop {
+                let Ok(now) = sim_time(&mut sim).await else {
+                    set(CommandStatus::FinishedWithError, 0.0);
+                    return;
+                };
+                let progress = if read_time > 0.0 {
+                    ((now - started) / read_time).min(1.0)
+                } else {
+                    1.0
+                };
+                if progress >= 1.0 {
+                    set(CommandStatus::FinishedSuccessfully, 1.0);
                     return;
                 }
+                set(CommandStatus::Running, progress);
                 tokio::time::sleep(TICK).await;
             }
         });
@@ -211,6 +218,9 @@ impl PlateReader for ReaderSim {
         match self.reads()?.get(&id) {
             None => Err(Status::not_found("read not found")),
             Some((CommandStatus::FinishedSuccessfully, _)) => Ok(Response::new(ReadResponses {})),
+            Some((CommandStatus::FinishedWithError, _)) => {
+                Err(Status::aborted("the read failed: no sim clock"))
+            }
             Some(_) => Err(Status::aborted("the read is still running")),
         }
     }

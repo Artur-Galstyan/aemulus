@@ -1,18 +1,20 @@
 use std::sync::Arc;
 
 use aemulus_proto::{
-    sila2::dev::arturgalstyan::{
-        liquidhandlers::{
-            pipetting::v1::pipetting_server::PipettingServer,
-            starlet::v1::starlet_server::StarletServer,
-            tiphandling::v1::tip_handling_server::TipHandlingServer,
+    sila2::{
+        dev::arturgalstyan::{
+            liquidhandlers::{
+                pipetting::v1::pipetting_server::PipettingServer,
+                starlet::v1::starlet_server::StarletServer,
+                tiphandling::v1::tip_handling_server::TipHandlingServer,
+            },
+            readers::platereader::v1::plate_reader_server::PlateReaderServer,
+            robots::pf400::v1::pf400_server::Pf400Server,
+            shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
         },
-        readers::platereader::v1::plate_reader_server::PlateReaderServer,
-        robots::pf400::v1::pf400_server::Pf400Server,
-        shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
+        org::silastandard::core::silaservice::v1::si_la_service_server::SiLaServiceServer,
     },
-    sila2::org::silastandard::core::silaservice::v1::si_la_service_server::SiLaServiceServer,
-    sim::v1::sim_service_client::SimServiceClient,
+    sim::v1::{GetTimeRequest, sim_service_client::SimServiceClient},
 };
 use clap::ValueEnum;
 use tonic::{
@@ -36,6 +38,10 @@ use crate::{
 pub mod devices;
 pub mod models;
 mod sila_service;
+
+pub async fn sim_time(sim: &mut SimServiceClient<Channel>) -> Result<f64, tonic::Status> {
+    Ok(sim.get_time(GetTimeRequest {}).await?.into_inner().time)
+}
 
 pub async fn serve_sim(
     device_name: String,

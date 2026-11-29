@@ -15,14 +15,16 @@ use aemulus_proto::{
             execution_info::CommandStatus,
         },
     },
-    sim::v1::{GetJointRequest, SetActuatorRequest, sim_service_client::SimServiceClient},
+    sim::v1::{
+        GetJointRequest, GetTimeRequest, SetActuatorRequest, sim_service_client::SimServiceClient,
+    },
 };
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Response, transport::Channel};
 use tracing::info;
 use uuid::Uuid;
 
-use crate::{devices::check, models::ScaraSpec};
+use crate::{devices::check, models::ScaraSpec, sim_time};
 
 type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 pub(crate) struct Pf400Sim {
@@ -266,12 +268,36 @@ impl Pf400 for Pf400Sim {
                 }
             };
             let wait = async {
-                let started = tokio::time::Instant::now();
+                let started = match sim_time(&mut sim).await {
+                    Ok(time) => time,
+                    Err(e) => {
+                        set(
+                            CommandStatus::FinishedWithError,
+                            0.0,
+                            Some(e.message().to_string()),
+                        );
+                        return;
+                    }
+                };
+
                 let mut interval = tokio::time::interval(std::time::Duration::from_millis(20));
                 interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
                 loop {
                     interval.tick().await;
-                    let fraction = (started.elapsed().as_secs_f64() / duration).min(1.0);
+
+                    let now = match sim_time(&mut sim).await {
+                        Ok(time) => time,
+                        Err(e) => {
+                            set(
+                                CommandStatus::FinishedWithError,
+                                0.0,
+                                Some(e.message().to_string()),
+                            );
+                            return;
+                        }
+                    };
+
+                    let fraction = ((now - started) / duration).min(1.0);
                     let progress = fraction.powi(3) * (10.0 + fraction * (-15.0 + 6.0 * fraction));
                     let mut status = CommandStatus::Running;
 

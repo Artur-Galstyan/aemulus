@@ -1,0 +1,9 @@
+<!-- A bench riser: a solid block that lifts a device. Size 425 x 425 x 60 mm, the footprint of a CytoFLEX.
+     Origin: center of the footprint on the bottom surface. -->
+<mujoco model="riser">
+  <worldbody>
+    <body name="riser">
+      <geom name="riser" type="box" size="0.2125 0.2125 0.03" pos="0 0 0.03" rgba="0.55 0.57 0.6 1"/>
+    </body>
+  </worldbody>
+</mujoco>

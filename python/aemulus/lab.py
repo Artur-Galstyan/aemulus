@@ -42,12 +42,16 @@ from aemulus.sim.v1.sim_pb import (
     GetJointResponse,
     GetModelRequest,
     GetModelResponse,
+    GetTimeRequest,
+    GetTimeResponse,
     ListDevicesRequest,
     ListDevicesResponse,
     ResetRequest,
     ResetResponse,
     SetActuatorRequest,
     SetActuatorResponse,
+    SetSpeedRequest,
+    SetSpeedResponse,
     StreamStateRequest,
     StreamStateResponse,
 )
@@ -269,6 +273,7 @@ class SimServer(SimService):
     lab: Lab
 
     collision: Collision | None
+    speed: float
 
     def __init__(self, lab: Lab):
         self.lab = lab
@@ -278,6 +283,7 @@ class SimServer(SimService):
         joints = self.lab.model.actuator_trnid[:, 0]
         self.ctrl = self.state[1 + self.lab.model.jnt_qposadr[joints]]
         self.collision = None
+        self.speed = 1.0
         check_overlap(self.lab.model, self.data)
 
     def reset_sim(self) -> Float[np.ndarray, "nstate"]:
@@ -356,6 +362,16 @@ class SimServer(SimService):
         self.collision = None
         return ResetResponse()
 
+    async def get_time(self, request: GetTimeRequest, ctx, /) -> GetTimeResponse:
+        return GetTimeResponse(time=self.data.time, speed=self.speed)
+
+    async def set_speed(self, request: SetSpeedRequest, ctx, /) -> SetSpeedResponse:
+        if not request.speed > 0:
+            raise ConnectError(Code.INVALID_ARGUMENT, "speed must be more than 0")
+
+        self.speed = request.speed
+        return SetSpeedResponse()
+
 
 def wait_for_port(port: int, timeout: float = 10.0) -> None:
     deadline = time.monotonic() + timeout
@@ -390,7 +406,7 @@ def run_sim(sim_server: SimServer, port: int = 50051) -> None:
         next_step = time.monotonic()
         while True:
             sim_server.step()
-            next_step += sim_server.lab.model.opt.timestep
+            next_step += sim_server.lab.model.opt.timestep / sim_server.speed
             remaining = next_step - time.monotonic()
             if remaining > 0:
                 time.sleep(remaining)

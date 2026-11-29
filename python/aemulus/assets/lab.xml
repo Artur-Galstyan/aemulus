@@ -1,6 +1,8 @@
 <!-- Empty lab: floor, sky, and light. The Lab attaches the devices to this scene. -->
 <mujoco model="lab">
   <statistic center="0 0 0.35" extent="1.5"/>
+  <!-- Elliptic friction cones with a high impratio stop a gripped plate from creeping out of the fingers. -->
+  <option cone="elliptic" impratio="10"/>
   <visual>
     <headlight diffuse="0.5 0.5 0.5" ambient="0.35 0.35 0.35" specular="0 0 0"/>
     <rgba haze="0.82 0.86 0.9 1"/>

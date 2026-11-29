@@ -11,7 +11,7 @@ The sizes of the drawer slot, the tray, and the sample station are estimates fro
 
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Cylinder, Pos, export_stl, fillet
+from build123d import Align, Axis, Box, Cylinder, Pos, Rot, export_stl, fillet
 
 OUT = Path(__file__).parent.parent / "python/aemulus/assets/cytoflex/meshes"
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -60,9 +60,14 @@ DOOR = 74  # from the hinge at z = 16 mm to the top of the slot
 def tray():
     # Origin: the center of the tray top, where the plate sits. The plate long side is along y.
     floor = Box(110, 160, 6, align=(Align.CENTER, Align.CENTER, Align.MAX))
-    # Four stops at the middle of the plate edges hold the plate on the tray.
-    stops = [Pos(x, 0, 0) * Box(6, 20, 8, align=BOTTOM) for x in (-46, 46)]
-    stops += [Pos(0, y, 0) * Box(20, 6, 8, align=BOTTOM) for y in (-67, 67)]
+    # Round stops hold the plate on the tray. A plate that lands on a stop slides off it into place.
+    # The middle of the short plate ends stays free for the gripper fingers.
+    stops = [Pos(x, 0, 4) * Rot(90, 0, 0) * Cylinder(4, 20) for x in (-47, 47)]
+    stops += [
+        Pos(x, y, 4) * Rot(0, 90, 0) * Cylinder(4, 10)
+        for x in (-30, 30)
+        for y in (-68.2, 68.2)
+    ]
     return floor + sum(stops[1:], stops[0])
 
 

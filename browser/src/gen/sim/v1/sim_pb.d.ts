@@ -278,6 +278,76 @@ export declare type ResetResponse = Message<"aemulus.sim.v1.ResetResponse"> & {
 export declare const ResetResponseSchema: GenMessage<ResetResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.GetTimeRequest
+ */
+export declare type GetTimeRequest = Message<"aemulus.sim.v1.GetTimeRequest"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetTimeRequest.
+ * Use `create(GetTimeRequestSchema)` to create a new message.
+ */
+export declare const GetTimeRequestSchema: GenMessage<GetTimeRequest>;
+
+/**
+ * The sim clock. Device servers use it for trajectories, reads, and timeouts, so a protocol
+ * behaves the same at every speed.
+ *
+ * @generated from message aemulus.sim.v1.GetTimeResponse
+ */
+export declare type GetTimeResponse = Message<"aemulus.sim.v1.GetTimeResponse"> & {
+  /**
+   * sim time in seconds since the start or the last reset
+   *
+   * @generated from field: double time = 1;
+   */
+  time: number;
+
+  /**
+   * sim seconds per real second
+   *
+   * @generated from field: double speed = 2;
+   */
+  speed: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetTimeResponse.
+ * Use `create(GetTimeResponseSchema)` to create a new message.
+ */
+export declare const GetTimeResponseSchema: GenMessage<GetTimeResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetSpeedRequest
+ */
+export declare type SetSpeedRequest = Message<"aemulus.sim.v1.SetSpeedRequest"> & {
+  /**
+   * sim seconds per real second, more than 0. 1 is real time.
+   *
+   * @generated from field: double speed = 1;
+   */
+  speed: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetSpeedRequest.
+ * Use `create(SetSpeedRequestSchema)` to create a new message.
+ */
+export declare const SetSpeedRequestSchema: GenMessage<SetSpeedRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetSpeedResponse
+ */
+export declare type SetSpeedResponse = Message<"aemulus.sim.v1.SetSpeedResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetSpeedResponse.
+ * Use `create(SetSpeedResponseSchema)` to create a new message.
+ */
+export declare const SetSpeedResponseSchema: GenMessage<SetSpeedResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -336,6 +406,22 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof ResetRequestSchema;
     output: typeof ResetResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.GetTime
+   */
+  getTime: {
+    methodKind: "unary";
+    input: typeof GetTimeRequestSchema;
+    output: typeof GetTimeResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.SetSpeed
+   */
+  setSpeed: {
+    methodKind: "unary";
+    input: typeof SetSpeedRequestSchema;
+    output: typeof SetSpeedResponseSchema;
   },
 }>;
 
