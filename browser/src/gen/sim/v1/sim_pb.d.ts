@@ -205,6 +205,55 @@ export declare type StreamStateResponse = Message<"aemulus.sim.v1.StreamStateRes
 export declare const StreamStateResponseSchema: GenMessage<StreamStateResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.ListDevicesRequest
+ */
+export declare type ListDevicesRequest = Message<"aemulus.sim.v1.ListDevicesRequest"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.ListDevicesRequest.
+ * Use `create(ListDevicesRequestSchema)` to create a new message.
+ */
+export declare const ListDevicesRequestSchema: GenMessage<ListDevicesRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.Device
+ */
+export declare type Device = Message<"aemulus.sim.v1.Device"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: uint32 port = 2;
+   */
+  port: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.Device.
+ * Use `create(DeviceSchema)` to create a new message.
+ */
+export declare const DeviceSchema: GenMessage<Device>;
+
+/**
+ * @generated from message aemulus.sim.v1.ListDevicesResponse
+ */
+export declare type ListDevicesResponse = Message<"aemulus.sim.v1.ListDevicesResponse"> & {
+  /**
+   * @generated from field: repeated aemulus.sim.v1.Device devices = 1;
+   */
+  devices: Device[];
+};
+
+/**
+ * Describes the message aemulus.sim.v1.ListDevicesResponse.
+ * Use `create(ListDevicesResponseSchema)` to create a new message.
+ */
+export declare const ListDevicesResponseSchema: GenMessage<ListDevicesResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -247,6 +296,14 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof GetEqualityRequestSchema;
     output: typeof GetEqualityResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.ListDevices
+   */
+  listDevices: {
+    methodKind: "unary";
+    input: typeof ListDevicesRequestSchema;
+    output: typeof ListDevicesResponseSchema;
   },
 }>;
 

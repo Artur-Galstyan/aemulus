@@ -10,20 +10,27 @@ use aemulus_proto::{
         robots::pf400::v1::pf400_server::Pf400Server,
         shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
     },
+    sila2::org::silastandard::core::silaservice::v1::si_la_service_server::SiLaServiceServer,
     sim::v1::sim_service_client::SimServiceClient,
 };
+use clap::ValueEnum;
 use tonic::{
     codec::CompressionEncoding,
     transport::{Channel, Server},
 };
+use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 
 use crate::{
     devices::{pf400::sim::Pf400Sim, shaker::sim::ShakerSim, starlet::sim::StarletSim},
     models::Kind,
+    sila_service::{
+        PF400, PIPETTING, SHAKER_CONTROLLER, SILA_SERVICE, STARLET, SilaService, TIP_HANDLING,
+    },
 };
 
 pub mod devices;
 pub mod models;
+mod sila_service;
 
 pub async fn serve_sim(
     device_name: String,
@@ -31,9 +38,51 @@ pub async fn serve_sim(
     port: u16,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let sim = SimServiceClient::new(Channel::from_static("http://127.0.0.1:50051").connect_lazy());
+    // Only pages on this machine may call the device from a browser.
+    let cors = CorsLayer::new()
+        .allow_origin(AllowOrigin::predicate(|origin, _| {
+            let origin = origin.as_bytes();
+            origin.starts_with(b"http://localhost:") || origin.starts_with(b"http://127.0.0.1:")
+        }))
+        .allow_methods(Any)
+        .allow_headers(Any)
+        .expose_headers(Any);
     let mut server = Server::builder()
         .accept_http1(true)
+        .layer(cors)
         .layer(tonic_web::GrpcWebLayer::new());
+
+    let features = match model.kind() {
+        Kind::Scara(_) => vec![SILA_SERVICE, PF400],
+        Kind::Shaker(_) => vec![SILA_SERVICE, SHAKER_CONTROLLER],
+        Kind::LiquidHandler(..) => vec![SILA_SERVICE, PIPETTING, STARLET, TIP_HANDLING],
+    };
+
+    let uuid = uuid::Uuid::new_v4().to_string();
+    let mdns = mdns_sd::ServiceDaemon::new()?;
+    let info = mdns_sd::ServiceInfo::new(
+        "_sila._tcp.local.",
+        &uuid,
+        &format!("{uuid}.local."),
+        "",
+        port,
+        &[
+            ("version", env!("CARGO_PKG_VERSION")),
+            ("server_name", device_name.as_str()),
+            ("description", "aemulus simulation"),
+        ][..],
+    )?
+    .enable_addr_auto();
+    mdns.register(info)?;
+
+    let sila_service = SiLaServiceServer::new(SilaService {
+        name: device_name.clone().into(),
+        server_type: model
+            .to_possible_value()
+            .map_or_else(String::new, |v| v.get_name().to_string()),
+        uuid: uuid::Uuid::new_v4().to_string(),
+        features,
+    });
 
     let router = match model.kind() {
         Kind::Scara(spec) => server.add_service(
@@ -79,7 +128,10 @@ pub async fn serve_sim(
         }
     };
 
-    router.serve(format!("127.0.0.1:{port}").parse()?).await?;
+    router
+        .add_service(sila_service)
+        .serve(format!("127.0.0.1:{port}").parse()?)
+        .await?;
     Ok(())
 }
 

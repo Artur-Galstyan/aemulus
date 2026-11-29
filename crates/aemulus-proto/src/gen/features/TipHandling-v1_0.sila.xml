@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Feature SiLA2Version="1.0" FeatureVersion="1.0" Originator="dev.arturgalstyan" Category="liquidhandlers"
+         xmlns="http://www.sila-standard.org"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.sila-standard.org https://gitlab.com/SiLA2/sila_base/raw/master/schema/FeatureDefinition.xsd">
+  <Identifier>TipHandling</Identifier>
+  <DisplayName>Tip Handling</DisplayName>
+  <Description>Picks up and drops the disposable tips of a liquid handler.</Description>
+  <Command>
+    <Identifier>PickUpTip</Identifier>
+    <DisplayName>Pick Up Tip</DisplayName>
+    <Description>Picks up the tip below a channel and returns when the tip is on the channel. Move the channel above the tip first.</Description>
+    <Observable>No</Observable>
+    <Parameter>
+      <Identifier>Channel</Identifier>
+      <DisplayName>Channel</DisplayName>
+      <Description>The channel index, from 0 to ChannelCount - 1 of the Pipetting feature.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Integer</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Command>
+    <Identifier>DropTip</Identifier>
+    <DisplayName>Drop Tip</DisplayName>
+    <Description>Ejects the tip from a channel at the current position and returns when the tip is off the channel.</Description>
+    <Observable>No</Observable>
+    <Parameter>
+      <Identifier>Channel</Identifier>
+      <DisplayName>Channel</DisplayName>
+      <Description>The channel index, from 0 to ChannelCount - 1 of the Pipetting feature.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Integer</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+</Feature>

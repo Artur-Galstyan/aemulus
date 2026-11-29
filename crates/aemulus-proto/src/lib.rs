@@ -10,6 +10,15 @@ pub mod sila2 {
     pub mod org {
         pub mod silastandard {
             include!("gen/sila2/org/silastandard/sila2.org.silastandard.rs");
+            pub mod core {
+                pub mod silaservice {
+                    pub mod v1 {
+                        include!(
+                            "gen/sila2/org/silastandard/core/silaservice/v1/sila2.org.silastandard.core.silaservice.v1.rs"
+                        );
+                    }
+                }
+            }
         }
     }
     pub mod dev {
@@ -58,4 +67,14 @@ pub mod sila2 {
             }
         }
     }
+}
+
+/// The feature definitions (FDL XML) as text, for `SiLAService.GetFeatureDefinition`.
+pub mod features {
+    pub const SILA_SERVICE: &str = include_str!("gen/features/SiLAService-v1_0.sila.xml");
+    pub const PF400: &str = include_str!("gen/features/Pf400-v1_0.sila.xml");
+    pub const SHAKER_CONTROLLER: &str = include_str!("gen/features/ShakerController-v1_0.sila.xml");
+    pub const PIPETTING: &str = include_str!("gen/features/Pipetting-v1_0.sila.xml");
+    pub const STARLET: &str = include_str!("gen/features/Starlet-v1_0.sila.xml");
+    pub const TIP_HANDLING: &str = include_str!("gen/features/TipHandling-v1_0.sila.xml");
 }

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Feature SiLA2Version="1.0" FeatureVersion="1.0" Originator="dev.arturgalstyan" Category="robots"
+         xmlns="http://www.sila-standard.org"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.sila-standard.org https://gitlab.com/SiLA2/sila_base/raw/master/schema/FeatureDefinition.xsd">
+  <Identifier>Pf400</Identifier>
+  <DisplayName>PF400</DisplayName>
+  <Description>Controls a PF400 robot arm.</Description>
+  <Command>
+    <Identifier>MoveZ</Identifier>
+    <DisplayName>Move Z</DisplayName>
+    <Description>Moves the Z axis to a height.</Description>
+    <Observable>Yes</Observable>
+    <Parameter>
+      <Identifier>Height</Identifier>
+      <DisplayName>Height</DisplayName>
+      <Description>The target height in meters.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.4</MaximalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Command>
+    <Identifier>MoveJoints</Identifier>
+    <DisplayName>Move Joints</DisplayName>
+    <Description>Moves the Z, shoulder, elbow and wrist axes together.</Description>
+    <Observable>Yes</Observable>
+    <Parameter>
+      <Identifier>Z</Identifier>
+      <DisplayName>Z</DisplayName>
+      <Description>The target height in meters.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.4</MaximalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+    <Parameter>
+      <Identifier>Shoulder</Identifier>
+      <DisplayName>Shoulder</DisplayName>
+      <Description>The target shoulder angle in radians.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>-1.6231</MinimalInclusive>
+            <MaximalInclusive>1.6231</MaximalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+    <Parameter>
+      <Identifier>Elbow</Identifier>
+      <DisplayName>Elbow</DisplayName>
+      <Description>The target elbow angle in radians.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0.2095</MinimalInclusive>
+            <MaximalInclusive>6.0737</MaximalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+    <Parameter>
+      <Identifier>Wrist</Identifier>
+      <DisplayName>Wrist</DisplayName>
+      <Description>The target wrist angle in radians.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>-16.7551</MinimalInclusive>
+            <MaximalInclusive>16.7551</MaximalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Command>
+    <Identifier>MoveGripper</Identifier>
+    <DisplayName>Move Gripper</DisplayName>
+    <Description>Moves the gripper fingers to a position.</Description>
+    <Observable>Yes</Observable>
+    <Parameter>
+      <Identifier>Position</Identifier>
+      <DisplayName>Position</DisplayName>
+      <Description>The target finger displacement in meters.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.03</MaximalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Property>
+    <Identifier>PositionZ</Identifier>
+    <DisplayName>Position Z</DisplayName>
+    <Description>The current height of the Z axis in meters.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <Basic>Real</Basic>
+    </DataType>
+  </Property>
+</Feature>

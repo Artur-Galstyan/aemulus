@@ -39,10 +39,15 @@ from aemulus.sim.v1.sim_pb import (
     GetJointResponse,
     GetModelRequest,
     GetModelResponse,
+    ListDevicesRequest,
+    ListDevicesResponse,
     SetActuatorRequest,
     SetActuatorResponse,
     StreamStateRequest,
     StreamStateResponse,
+)
+from aemulus.sim.v1.sim_pb import (
+    Device as DeviceProto,
 )
 
 
@@ -318,6 +323,14 @@ class SimServer(SimService):
         if self.collision is not None:
             error_msg = f"Collision: {self.collision.geom1} hit {self.collision.geom2}"
             raise ConnectError(Code.ABORTED, error_msg)
+
+    async def list_devices(
+        self, request: ListDevicesRequest, ctx, /
+    ) -> ListDevicesResponse:
+        devices = []
+        for d in self.lab.devices:
+            devices.append(DeviceProto(name=d.device_name, port=d.port))
+        return ListDevicesResponse(devices=devices)
 
 
 def wait_for_port(port: int, timeout: float = 10.0) -> None:

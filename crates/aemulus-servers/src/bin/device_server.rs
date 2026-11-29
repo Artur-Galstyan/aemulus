@@ -9,7 +9,7 @@ struct Cli {
     #[arg(short, long)]
     device_name: String,
 
-    #[arg(short, long)]
+    #[arg(short = 'i', long)]
     device_id: ModelIdentifier,
 
     #[arg(short, long)]
