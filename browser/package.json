@@ -1,6 +1,7 @@
 {
   "name": "aemulus-browser",
   "version": "0.1.0",
+  "description": "Show a running aemulus lab simulation in the browser",
   "type": "module",
   "exports": {
     ".": "./src/index.js"
@@ -8,7 +9,12 @@
   "files": [
     "src"
   ],
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Artur-Galstyan/aemulus.git",
+    "directory": "browser"
+  },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",

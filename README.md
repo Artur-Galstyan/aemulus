@@ -9,7 +9,8 @@ simulated lab in MuJoCo, then run the same protocol against the real devices.
 
 - `python/aemulus/`: the Python package (user API, MuJoCo simulation, device models)
 - `crates/`: the Rust device servers
-- `proto/`: the Protobuf contracts, shared by Python and Rust
+- `proto/`: the Protobuf contracts, shared by Python, Rust and the browser
+- `browser/`: the JavaScript library that shows a running lab in the browser
 
 ## Development
 
@@ -36,6 +37,24 @@ uv run mjpython examples/starlet_demo.py --view
 ```
 
 On other platforms, use `uv run python examples/starlet_demo.py --view`.
+
+## Web viewer
+
+You can also watch a running lab in the browser. The browser gets the lab model one time
+from the sim server, then draws the joint positions that the server streams at 60 Hz.
+
+1. Start a lab, for example the STARlet demo above.
+2. Start the dev page:
+
+   ```bash
+   cd browser
+   pnpm install
+   pnpm vite
+   ```
+
+3. Open http://localhost:5173.
+
+The dev page proxies the calls to the sim server at `127.0.0.1:50051`.
 
 ## License
 
