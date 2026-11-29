@@ -35,13 +35,17 @@ use tonic::{Request, Response, Status, transport::Channel};
 use tracing::info;
 use uuid::Uuid;
 
-use crate::models::{PipettingSpec, TipHandlingSpec};
+use crate::{
+    devices::check,
+    models::{GantrySpec, PipettingSpec, TipHandlingSpec},
+};
 
 type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 pub(crate) struct StarletSim {
     pub(crate) sim: SimServiceClient<Channel>,
     pub(crate) moves: Moves,
     pub(crate) device_name: String,
+    pub(crate) gantry_spec: GantrySpec,
     pub(crate) pipetting_spec: PipettingSpec,
     pub(crate) tip_handling_spec: TipHandlingSpec,
 }
@@ -295,6 +299,7 @@ impl Starlet for StarletSim {
         let Some(position) = request.into_inner().position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
+        check("position", position.value, self.gantry_spec.x_m)?;
         self.start_move("x".to_string(), position.value).await
     }
 
@@ -322,6 +327,7 @@ impl Starlet for StarletSim {
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
+        check("position", position.value, self.gantry_spec.y_m)?;
         self.start_move(format!("y{channel}"), position.value).await
     }
 
@@ -349,6 +355,7 @@ impl Starlet for StarletSim {
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
+        check("position", position.value, self.gantry_spec.z_m)?;
         self.start_move(format!("z{channel}"), position.value).await
     }
 
@@ -376,6 +383,11 @@ impl Starlet for StarletSim {
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
+        check(
+            "position",
+            position.value,
+            (0.0, self.pipetting_spec.plunger_max_m),
+        )?;
         self.start_move(format!("plunger{channel}"), position.value)
             .await
     }
@@ -404,6 +416,11 @@ impl Starlet for StarletSim {
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
+        check(
+            "position",
+            position.value,
+            (0.0, self.tip_handling_spec.eject_stroke_m),
+        )?;
         self.start_move(format!("eject{channel}"), position.value)
             .await
     }

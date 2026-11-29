@@ -16,7 +16,15 @@
       <DisplayName>Position</DisplayName>
       <Description>The target X arm position in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>-0.35</MinimalInclusive>
+            <MaximalInclusive>0.35</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>
@@ -46,7 +54,15 @@
       <DisplayName>Position</DisplayName>
       <Description>The target Y position in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>-0.3345</MinimalInclusive>
+            <MaximalInclusive>0.2660</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>
@@ -76,7 +92,15 @@
       <DisplayName>Position</DisplayName>
       <Description>The target Z position in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0.20</MinimalInclusive>
+            <MaximalInclusive>0.5347</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>
@@ -106,7 +130,15 @@
       <DisplayName>Position</DisplayName>
       <Description>The target plunger position in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.06</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>
@@ -136,7 +168,15 @@
       <DisplayName>Position</DisplayName>
       <Description>The target eject sleeve position in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.01</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>

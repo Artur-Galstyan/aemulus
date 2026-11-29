@@ -16,7 +16,15 @@
       <DisplayName>Height</DisplayName>
       <Description>The target height in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.4</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>
@@ -30,7 +38,15 @@
       <DisplayName>Z</DisplayName>
       <Description>The target height in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.4</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
     <Parameter>
@@ -38,7 +54,15 @@
       <DisplayName>Shoulder</DisplayName>
       <Description>The target shoulder angle in radians.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>-1.6231</MinimalInclusive>
+            <MaximalInclusive>1.6231</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
     <Parameter>
@@ -46,7 +70,15 @@
       <DisplayName>Elbow</DisplayName>
       <Description>The target elbow angle in radians.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0.2095</MinimalInclusive>
+            <MaximalInclusive>6.0737</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
     <Parameter>
@@ -54,7 +86,15 @@
       <DisplayName>Wrist</DisplayName>
       <Description>The target wrist angle in radians.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>-16.7551</MinimalInclusive>
+            <MaximalInclusive>16.7551</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>
@@ -68,7 +108,15 @@
       <DisplayName>Position</DisplayName>
       <Description>The target finger displacement in meters.</Description>
       <DataType>
-        <Basic>Real</Basic>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+            <MaximalInclusive>0.03</MaximalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>

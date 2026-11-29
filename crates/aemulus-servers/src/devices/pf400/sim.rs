@@ -22,11 +22,14 @@ use tonic::{Response, transport::Channel};
 use tracing::info;
 use uuid::Uuid;
 
+use crate::{devices::check, models::ScaraSpec};
+
 type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 pub(crate) struct Pf400Sim {
     pub sim: SimServiceClient<Channel>,
     pub moves: Moves,
     pub device_name: String,
+    pub spec: ScaraSpec,
 }
 
 const MOVE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -46,6 +49,7 @@ impl Pf400 for Pf400Sim {
         let Some(height) = request.into_inner().height else {
             return Err(tonic::Status::invalid_argument("height is required"));
         };
+        check("height", height.value, self.spec.z_m)?;
 
         let mut sim = self.sim.clone();
 
@@ -216,6 +220,12 @@ impl Pf400 for Pf400Sim {
 
         let joints = ["j1_z", "j2_shoulder", "j3_elbow", "j4_wrist"]
             .map(|joint| format!("{}/{joint}", self.device_name));
+
+        check("z", z.value, self.spec.z_m)?;
+        check("shoulder", shoulder.value, self.spec.shoulder_rad)?;
+        check("elbow", elbow.value, self.spec.elbow_rad)?;
+        check("wrist", wrist.value, self.spec.wrist_rad)?;
+
         let mut sim = self.sim.clone();
         let mut starts = [0.0; 4];
         for (joint, start) in joints.iter().zip(starts.iter_mut()) {
@@ -399,7 +409,7 @@ impl Pf400 for Pf400Sim {
         let Some(position) = request.into_inner().position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
-
+        check("position", position.value, self.spec.gripper_m)?;
         let mut sim = self.sim.clone();
 
         let get_start_pos_request = GetJointRequest {

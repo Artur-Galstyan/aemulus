@@ -31,16 +31,21 @@ pub async fn serve_sim(
     port: u16,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let sim = SimServiceClient::new(Channel::from_static("http://127.0.0.1:50051").connect_lazy());
+    let mut server = Server::builder()
+        .accept_http1(true)
+        .layer(tonic_web::GrpcWebLayer::new());
+
     let router = match model.kind() {
-        Kind::Pf400 => Server::builder().add_service(
+        Kind::Scara(spec) => server.add_service(
             Pf400Server::new(Pf400Sim {
                 sim,
                 moves: Arc::default(),
                 device_name,
+                spec,
             })
             .accept_compressed(CompressionEncoding::Gzip),
         ),
-        Kind::Shaker(spec) => Server::builder().add_service(
+        Kind::Shaker(spec) => server.add_service(
             ShakerControllerServer::new(ShakerSim {
                 sim,
                 device_name,
@@ -49,15 +54,16 @@ pub async fn serve_sim(
             .accept_compressed(CompressionEncoding::Gzip),
         ),
 
-        Kind::Starlet(pipetting_spec, tip_handling_spec) => {
+        Kind::LiquidHandler(gantry_spec, pipetting_spec, tip_handling_spec) => {
             let starlet = Arc::new(StarletSim {
                 sim,
                 moves: Arc::default(),
                 device_name,
+                gantry_spec,
                 pipetting_spec,
                 tip_handling_spec,
             });
-            Server::builder()
+            server
                 .add_service(
                     PipettingServer::from_arc(Arc::clone(&starlet))
                         .accept_compressed(CompressionEncoding::Gzip),

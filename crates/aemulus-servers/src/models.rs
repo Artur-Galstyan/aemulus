@@ -5,6 +5,22 @@ pub struct ShakerSpec {
 }
 
 #[derive(Clone, Copy)]
+pub struct ScaraSpec {
+    pub z_m: (f64, f64),
+    pub shoulder_rad: (f64, f64),
+    pub elbow_rad: (f64, f64),
+    pub wrist_rad: (f64, f64),
+    pub gripper_m: (f64, f64),
+}
+
+#[derive(Clone, Copy)]
+pub struct GantrySpec {
+    pub x_m: (f64, f64),
+    pub y_m: (f64, f64),
+    pub z_m: (f64, f64),
+}
+
+#[derive(Clone, Copy)]
 pub struct PipettingSpec {
     pub plunger_ul_per_m: f64,
     pub plunger_max_m: f64,
@@ -17,9 +33,9 @@ pub struct TipHandlingSpec {
 }
 
 pub enum Kind {
-    Pf400,
+    Scara(ScaraSpec),
     Shaker(ShakerSpec),
-    Starlet(PipettingSpec, TipHandlingSpec),
+    LiquidHandler(GantrySpec, PipettingSpec, TipHandlingSpec),
 }
 
 #[cfg_attr(feature = "python", pyo3::pyclass(eq, eq_int, from_py_object))]
@@ -33,13 +49,24 @@ pub enum ModelIdentifier {
 impl ModelIdentifier {
     pub fn kind(self) -> Kind {
         match self {
-            ModelIdentifier::PrecisePf400 => Kind::Pf400,
+            ModelIdentifier::PrecisePf400 => Kind::Scara(ScaraSpec {
+                z_m: (0.0, 0.4),
+                shoulder_rad: (-1.6231, 1.6231),
+                elbow_rad: (0.2095, 6.0737),
+                wrist_rad: (-16.7551, 16.7551),
+                gripper_m: (0.0, 0.03),
+            }),
             ModelIdentifier::QInstrumentsBioshake3000Elm => Kind::Shaker(ShakerSpec {
                 min_rpm: 200,
                 max_rpm: 3000,
             }),
 
-            ModelIdentifier::HamiltonStarlet => Kind::Starlet(
+            ModelIdentifier::HamiltonStarlet => Kind::LiquidHandler(
+                GantrySpec {
+                    x_m: (-0.35, 0.35),
+                    y_m: (-0.3345, 0.2660),
+                    z_m: (0.20, 0.5347),
+                },
                 PipettingSpec {
                     channel_count: 8,
                     plunger_ul_per_m: 1000.0,
