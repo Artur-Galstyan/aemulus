@@ -94,13 +94,12 @@
       <geom name="left_wall" size="0.015 0.3825 0.3615" pos="-0.547 -0.015 0.5415" mass="8"/>
       <geom name="right_wall" size="0.015 0.3825 0.3615" pos="0.547 -0.015 0.5415" mass="8"/>
 
-      <!-- Visual only: navy front frame, status light bar, track ruler, front tray, X rail and deck tracks. -->
+      <!-- Visual only: navy front frame, status light bar, front tray, X rail and deck tracks. -->
       <geom name="front_header" class="starlet_decor" size="0.562 0.004 0.050" pos="0 -0.4015 0.853" material="starlet_navy"/>
       <geom name="status_light" class="starlet_decor" size="0.33 0.0015 0.003" pos="-0.12 -0.407 0.825" material="starlet_status"/>
       <geom name="front_pillar_left" class="starlet_decor" size="0.030 0.004 0.3115" pos="-0.532 -0.4015 0.4915" material="starlet_navy"/>
       <geom name="front_pillar_right" class="starlet_decor" size="0.030 0.004 0.3115" pos="0.532 -0.4015 0.4915" material="starlet_navy"/>
       <geom name="front_crossbar" class="starlet_decor" size="0.502 0.004 0.012" pos="0 -0.4015 0.64" material="starlet_navy"/>
-      <geom name="track_ruler" class="starlet_decor" size="0.3375 0.004 0.008" pos="0 -0.4015 0.36" material="starlet_arm"/>
       <geom name="front_base" class="starlet_decor" size="0.562 0.004 0.0885" pos="0 -0.4015 0.0885" material="starlet_navy"/>
       <geom name="front_tray" class="starlet_decor" size="0.50 0.032 0.018" pos="0 -0.375 0.195" material="starlet_frame"/>
       <geom name="frame_left" class="starlet_decor" type="cylinder" size="0.012 0.4515" pos="-0.550 -0.4015 0.4515" material="starlet_frame"/>
