@@ -111,13 +111,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveX",
                     ),
                 );
@@ -147,13 +147,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Info",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Info",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveX_Info",
                     ),
                 );
@@ -176,13 +176,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Result",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Result",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveX_Result",
                     ),
                 );
@@ -208,13 +208,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveY",
                     ),
                 );
@@ -244,13 +244,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Info",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Info",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveY_Info",
                     ),
                 );
@@ -273,13 +273,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Result",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Result",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveY_Result",
                     ),
                 );
@@ -305,13 +305,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveZ",
                     ),
                 );
@@ -341,13 +341,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Info",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Info",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveZ_Info",
                     ),
                 );
@@ -370,13 +370,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Result",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Result",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveZ_Result",
                     ),
                 );
@@ -402,13 +402,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MovePlunger",
                     ),
                 );
@@ -438,13 +438,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Info",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Info",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MovePlunger_Info",
                     ),
                 );
@@ -470,13 +470,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Result",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Result",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MovePlunger_Result",
                     ),
                 );
@@ -502,13 +502,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveEject",
                     ),
                 );
@@ -538,13 +538,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Info",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Info",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveEject_Info",
                     ),
                 );
@@ -569,13 +569,13 @@ pub mod starlet_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Result",
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Result",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         "MoveEject_Result",
                     ),
                 );
@@ -850,7 +850,7 @@ pub mod starlet_server {
         }
         fn call(&mut self, req: http::Request<B>) -> Self::Future {
             match req.uri().path() {
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX" => {
                     #[allow(non_camel_case_types)]
                     struct MoveXSvc<T: Starlet>(pub Arc<T>);
                     impl<T: Starlet> tonic::server::UnaryService<super::MoveXParameters>
@@ -893,7 +893,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Info" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Info" => {
                     #[allow(non_camel_case_types)]
                     struct MoveX_InfoSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -942,7 +942,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Result" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Result" => {
                     #[allow(non_camel_case_types)]
                     struct MoveX_ResultSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -990,7 +990,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY" => {
                     #[allow(non_camel_case_types)]
                     struct MoveYSvc<T: Starlet>(pub Arc<T>);
                     impl<T: Starlet> tonic::server::UnaryService<super::MoveYParameters>
@@ -1033,7 +1033,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Info" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Info" => {
                     #[allow(non_camel_case_types)]
                     struct MoveY_InfoSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1082,7 +1082,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Result" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Result" => {
                     #[allow(non_camel_case_types)]
                     struct MoveY_ResultSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1130,7 +1130,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ" => {
                     #[allow(non_camel_case_types)]
                     struct MoveZSvc<T: Starlet>(pub Arc<T>);
                     impl<T: Starlet> tonic::server::UnaryService<super::MoveZParameters>
@@ -1173,7 +1173,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Info" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Info" => {
                     #[allow(non_camel_case_types)]
                     struct MoveZ_InfoSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1222,7 +1222,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Result" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Result" => {
                     #[allow(non_camel_case_types)]
                     struct MoveZ_ResultSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1270,7 +1270,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger" => {
                     #[allow(non_camel_case_types)]
                     struct MovePlungerSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1315,7 +1315,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Info" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Info" => {
                     #[allow(non_camel_case_types)]
                     struct MovePlunger_InfoSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1364,7 +1364,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Result" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Result" => {
                     #[allow(non_camel_case_types)]
                     struct MovePlunger_ResultSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1412,7 +1412,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject" => {
                     #[allow(non_camel_case_types)]
                     struct MoveEjectSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1457,7 +1457,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Info" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Info" => {
                     #[allow(non_camel_case_types)]
                     struct MoveEject_InfoSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1506,7 +1506,7 @@ pub mod starlet_server {
                     };
                     Box::pin(fut)
                 }
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Result" => {
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Result" => {
                     #[allow(non_camel_case_types)]
                     struct MoveEject_ResultSvc<T: Starlet>(pub Arc<T>);
                     impl<
@@ -1589,7 +1589,7 @@ pub mod starlet_server {
         }
     }
     /// Generated gRPC service name
-    pub const SERVICE_NAME: &str = "sila2.dev.arturgalstyan.robots.starlet.v1.Starlet";
+    pub const SERVICE_NAME: &str = "sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet";
     impl<T> tonic::server::NamedService for StarletServer<T> {
         const NAME: &'static str = SERVICE_NAME;
     }

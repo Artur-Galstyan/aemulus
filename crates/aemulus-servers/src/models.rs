@@ -4,10 +4,17 @@ pub struct ShakerSpec {
     pub max_rpm: i64,
 }
 
+#[derive(Clone, Copy)]
+pub struct PipettingSpec {
+    pub plunger_ul_per_m: f64,
+    pub plunger_max_m: f64,
+    pub channel_count: i64,
+}
+
 pub enum Kind {
     Pf400,
     Shaker(ShakerSpec),
-    Starlet,
+    Starlet(PipettingSpec),
 }
 
 #[cfg_attr(feature = "python", pyo3::pyclass(eq, eq_int, from_py_object))]
@@ -26,7 +33,11 @@ impl ModelIdentifier {
                 min_rpm: 200,
                 max_rpm: 3000,
             }),
-            ModelIdentifier::HamiltonStarlet => Kind::Starlet,
+            ModelIdentifier::HamiltonStarlet => Kind::Starlet(PipettingSpec {
+                plunger_ul_per_m: 1000.0,
+                plunger_max_m: 0.06,
+                channel_count: 8,
+            }),
         }
     }
 }

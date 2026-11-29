@@ -23,6 +23,7 @@ tasks:
     desc: Generate Python and Rust code from the proto directory
     cmds:
       - find proto/sila2 -name '*.proto' ! -name SiLAFramework.proto -delete
+      - rm -rf crates/aemulus-proto/src/gen python/aemulus/sila2 python/aemulus/sim browser/src/gen
       - for f in features/*.sila.xml; do n=$(basename "$f"); xsltproc xslt/fdl2proto.xsl "$f" | sed 's|import "SiLAFramework.proto"|import "sila2/SiLAFramework.proto"|' > "proto/sila2/${n%%-*}.proto"; done
       - uv run buf generate
       - buf generate --template buf.gen.browser.yaml

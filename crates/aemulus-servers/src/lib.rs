@@ -2,9 +2,11 @@ use std::sync::Arc;
 
 use aemulus_proto::{
     sila2::dev::arturgalstyan::{
-        robots::{
-            pf400::v1::pf400_server::Pf400Server, starlet::v1::starlet_server::StarletServer,
+        liquidhandlers::{
+            pipetting::v1::pipetting_server::PipettingServer,
+            starlet::v1::starlet_server::StarletServer,
         },
+        robots::pf400::v1::pf400_server::Pf400Server,
         shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
     },
     sim::v1::sim_service_client::SimServiceClient,
@@ -45,14 +47,23 @@ pub async fn serve_sim(
             })
             .accept_compressed(CompressionEncoding::Gzip),
         ),
-        Kind::Starlet => Server::builder().add_service(
-            StarletServer::new(StarletSim {
+
+        Kind::Starlet(spec) => {
+            let starlet = Arc::new(StarletSim {
                 sim,
                 moves: Arc::default(),
                 device_name,
-            })
-            .accept_compressed(CompressionEncoding::Gzip),
-        ),
+                spec,
+            });
+            Server::builder()
+                .add_service(
+                    StarletServer::from_arc(Arc::clone(&starlet))
+                        .accept_compressed(CompressionEncoding::Gzip),
+                )
+                .add_service(
+                    PipettingServer::from_arc(starlet).accept_compressed(CompressionEncoding::Gzip),
+                )
+        }
     };
 
     router.serve(format!("127.0.0.1:{port}").parse()?).await?;

@@ -5,11 +5,16 @@ use std::{
 
 use aemulus_proto::{
     sila2::{
-        dev::arturgalstyan::robots::starlet::v1::{
-            MoveEjectParameters, MoveEjectResponses, MovePlungerParameters, MovePlungerResponses,
-            MoveXParameters, MoveXResponses, MoveYParameters, MoveYResponses, MoveZParameters,
-            MoveZResponses,
-            starlet_server::Starlet,
+        dev::arturgalstyan::liquidhandlers::{
+            pipetting::v1::{
+                AspirateParameters, AspirateResponses, DispenseParameters, DispenseResponses,
+                GetChannelCountParameters, GetChannelCountResponses, pipetting_server::Pipetting,
+            },
+            starlet::v1::{
+                MoveEjectParameters, MoveEjectResponses, MovePlungerParameters,
+                MovePlungerResponses, MoveXParameters, MoveXResponses, MoveYParameters,
+                MoveYResponses, MoveZParameters, MoveZResponses, starlet_server::Starlet,
+            },
         },
         org::silastandard::{
             CommandConfirmation, CommandExecutionUuid, ExecutionInfo, Integer, Real,
@@ -19,29 +24,78 @@ use aemulus_proto::{
     sim::v1::{GetJointRequest, SetActuatorRequest, sim_service_client::SimServiceClient},
 };
 use tokio_stream::wrappers::ReceiverStream;
-use tonic::{Response, transport::Channel};
+use tonic::{Request, Response, Status, transport::Channel};
 use tracing::info;
 use uuid::Uuid;
+
+use crate::models::PipettingSpec;
 
 pub(crate) struct StarletSim {
     pub(crate) sim: SimServiceClient<Channel>,
     pub(crate) moves: Arc<Mutex<HashMap<String, (CommandStatus, f64)>>>,
     pub(crate) device_name: String,
+    pub(crate) spec: PipettingSpec,
 }
 
-fn channel_index(channel: Option<Integer>) -> Result<i64, tonic::Status> {
+fn channel_index(channel: Option<Integer>, channel_count: i64) -> Result<i64, tonic::Status> {
     let Some(channel) = channel else {
         return Err(tonic::Status::invalid_argument("channel is required"));
     };
-    if !(0..8).contains(&channel.value) {
+    if !(0..channel_count).contains(&channel.value) {
         return Err(tonic::Status::invalid_argument(
-            "channel must be between 0 and 7",
+            "channel must be between 0 and {channel_count}",
         ));
     }
     Ok(channel.value)
 }
 
 impl StarletSim {
+    async fn move_plunger_by(
+        &self,
+        channel: Option<Integer>,
+        volume: Option<Real>,
+        direction: f64,
+    ) -> Result<(), Status> {
+        let channel = channel_index(channel, self.spec.channel_count)?;
+        let Some(volume) = volume.filter(|v| v.value > 0.0) else {
+            return Err(Status::invalid_argument("volume must be more than 0"));
+        };
+        let mut sim = self.sim.clone();
+        let joint = format!("{}/plunger{channel}", self.device_name);
+
+        let current = sim
+            .get_joint(GetJointRequest {
+                joint: joint.clone(),
+            })
+            .await?
+            .into_inner()
+            .position;
+        let target = current + direction * volume.value / self.spec.plunger_ul_per_m;
+        if !(0.0..=self.spec.plunger_max_m).contains(&target) {
+            return Err(Status::out_of_range("volume is out of the plunger range"));
+        }
+
+        sim.set_actuator(SetActuatorRequest {
+            actuator: joint.clone(),
+            value: target,
+        })
+        .await?;
+
+        loop {
+            let position = sim
+                .get_joint(GetJointRequest {
+                    joint: joint.clone(),
+                })
+                .await?
+                .into_inner()
+                .position;
+            if (position - target).abs() < 0.001 {
+                return Ok(());
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+    }
+
     async fn start_move(
         &self,
         axis: String,
@@ -223,7 +277,7 @@ impl Starlet for StarletSim {
     ) -> Result<tonic::Response<CommandConfirmation>, tonic::Status> {
         info!("Got move_y request");
         let params = request.into_inner();
-        let channel = channel_index(params.channel)?;
+        let channel = channel_index(params.channel, self.spec.channel_count)?;
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
@@ -250,7 +304,7 @@ impl Starlet for StarletSim {
     ) -> Result<tonic::Response<CommandConfirmation>, tonic::Status> {
         info!("Got move_z request");
         let params = request.into_inner();
-        let channel = channel_index(params.channel)?;
+        let channel = channel_index(params.channel, self.spec.channel_count)?;
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
@@ -277,7 +331,7 @@ impl Starlet for StarletSim {
     ) -> Result<tonic::Response<CommandConfirmation>, tonic::Status> {
         info!("Got move_plunger request");
         let params = request.into_inner();
-        let channel = channel_index(params.channel)?;
+        let channel = channel_index(params.channel, self.spec.channel_count)?;
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
@@ -305,7 +359,7 @@ impl Starlet for StarletSim {
     ) -> Result<tonic::Response<CommandConfirmation>, tonic::Status> {
         info!("Got move_eject request");
         let params = request.into_inner();
-        let channel = channel_index(params.channel)?;
+        let channel = channel_index(params.channel, self.spec.channel_count)?;
         let Some(position) = params.position else {
             return Err(tonic::Status::invalid_argument("position is required"));
         };
@@ -325,5 +379,39 @@ impl Starlet for StarletSim {
         request: tonic::Request<CommandExecutionUuid>,
     ) -> Result<tonic::Response<MoveEjectResponses>, tonic::Status> {
         self.move_result(request)
+    }
+}
+
+#[tonic::async_trait]
+impl Pipetting for StarletSim {
+    async fn aspirate(
+        &self,
+        request: Request<AspirateParameters>,
+    ) -> Result<Response<AspirateResponses>, Status> {
+        let params = request.into_inner();
+        self.move_plunger_by(params.channel, params.volume, -1.0)
+            .await?;
+        Ok(Response::new(AspirateResponses {}))
+    }
+
+    async fn dispense(
+        &self,
+        request: Request<DispenseParameters>,
+    ) -> Result<Response<DispenseResponses>, Status> {
+        let params = request.into_inner();
+        self.move_plunger_by(params.channel, params.volume, 1.0)
+            .await?;
+        Ok(Response::new(DispenseResponses {}))
+    }
+
+    async fn get_channel_count(
+        &self,
+        _request: Request<GetChannelCountParameters>,
+    ) -> Result<Response<GetChannelCountResponses>, Status> {
+        Ok(Response::new(GetChannelCountResponses {
+            channel_count: Some(Integer {
+                value: self.spec.channel_count,
+            }),
+        }))
     }
 }

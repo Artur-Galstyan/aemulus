@@ -20,14 +20,25 @@ pub mod sila2 {
                         );
                     }
                 }
+            }
+            pub mod liquidhandlers {
+                pub mod pipetting {
+                    pub mod v1 {
+                        include!(
+                            "gen/sila2/dev/arturgalstyan/liquidhandlers/pipetting/v1/sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.rs"
+                        );
+                    }
+                }
+
                 pub mod starlet {
                     pub mod v1 {
                         include!(
-                            "gen/sila2/dev/arturgalstyan/robots/starlet/v1/sila2.dev.arturgalstyan.robots.starlet.v1.rs"
+                            "gen/sila2/dev/arturgalstyan/liquidhandlers/starlet/v1/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.rs"
                         );
                     }
                 }
             }
+
             pub mod shakers {
                 pub mod shakercontroller {
                     pub mod v1 {

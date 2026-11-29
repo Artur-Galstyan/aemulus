@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Feature SiLA2Version="1.0" FeatureVersion="1.0" Originator="dev.arturgalstyan" Category="liquidhandlers"
+         xmlns="http://www.sila-standard.org"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.sila-standard.org https://gitlab.com/SiLA2/sila_base/raw/master/schema/FeatureDefinition.xsd">
+  <Identifier>Pipetting</Identifier>
+  <DisplayName>Pipetting</DisplayName>
+  <Description>Aspirates and dispenses liquid with the channels of a liquid handler.</Description>
+  <Command>
+    <Identifier>Aspirate</Identifier>
+    <DisplayName>Aspirate</DisplayName>
+    <Description>Draws liquid into the tip of a channel and returns when the aspiration is complete. The volume must be in the range of the tip on the channel.</Description>
+    <Observable>No</Observable>
+    <Parameter>
+      <Identifier>Channel</Identifier>
+      <DisplayName>Channel</DisplayName>
+      <Description>The channel index, from 0 to ChannelCount - 1.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Integer</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+    <Parameter>
+      <Identifier>Volume</Identifier>
+      <DisplayName>Volume</DisplayName>
+      <Description>The volume to aspirate in microliters.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalExclusive>0</MinimalExclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Command>
+    <Identifier>Dispense</Identifier>
+    <DisplayName>Dispense</DisplayName>
+    <Description>Pushes liquid out of the tip of a channel and returns when the dispense is complete. The volume must not be more than the volume in the tip.</Description>
+    <Observable>No</Observable>
+    <Parameter>
+      <Identifier>Channel</Identifier>
+      <DisplayName>Channel</DisplayName>
+      <Description>The channel index, from 0 to ChannelCount - 1.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Integer</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+    <Parameter>
+      <Identifier>Volume</Identifier>
+      <DisplayName>Volume</DisplayName>
+      <Description>The volume to dispense in microliters.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalExclusive>0</MinimalExclusive>
+          </Constraints>
+        </Constrained>
+      </DataType>
+    </Parameter>
+  </Command>
+  <Property>
+    <Identifier>ChannelCount</Identifier>
+    <DisplayName>Channel Count</DisplayName>
+    <Description>The number of pipetting channels of this liquid handler.</Description>
+    <Observable>No</Observable>
+    <DataType>
+      <Basic>Integer</Basic>
+    </DataType>
+  </Property>
+</Feature>

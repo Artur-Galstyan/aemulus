@@ -29,7 +29,7 @@ class MoveX_Parameters(Message[_MoveX_ParametersFields]):
     Parameters for MoveX
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveX_Parameters
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Parameters
     ```
 
     Attributes:
@@ -61,7 +61,7 @@ class MoveX_Responses(Message[_MoveX_ResponsesFields]):
     Responses of MoveX
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveX_Responses
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Responses
     ```
     """
 
@@ -81,7 +81,7 @@ class MoveY_Parameters(Message[_MoveY_ParametersFields]):
     Parameters for MoveY
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveY_Parameters
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Parameters
     ```
 
     Attributes:
@@ -121,7 +121,7 @@ class MoveY_Responses(Message[_MoveY_ResponsesFields]):
     Responses of MoveY
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveY_Responses
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Responses
     ```
     """
 
@@ -141,7 +141,7 @@ class MoveZ_Parameters(Message[_MoveZ_ParametersFields]):
     Parameters for MoveZ
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveZ_Parameters
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Parameters
     ```
 
     Attributes:
@@ -181,7 +181,7 @@ class MoveZ_Responses(Message[_MoveZ_ResponsesFields]):
     Responses of MoveZ
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveZ_Responses
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Responses
     ```
     """
 
@@ -201,7 +201,7 @@ class MovePlunger_Parameters(Message[_MovePlunger_ParametersFields]):
     Parameters for MovePlunger
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MovePlunger_Parameters
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Parameters
     ```
 
     Attributes:
@@ -241,7 +241,7 @@ class MovePlunger_Responses(Message[_MovePlunger_ResponsesFields]):
     Responses of MovePlunger
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MovePlunger_Responses
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Responses
     ```
     """
 
@@ -261,7 +261,7 @@ class MoveEject_Parameters(Message[_MoveEject_ParametersFields]):
     Parameters for MoveEject
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveEject_Parameters
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Parameters
     ```
 
     Attributes:
@@ -301,7 +301,7 @@ class MoveEject_Responses(Message[_MoveEject_ResponsesFields]):
     Responses of MoveEject
 
     ```proto
-    message sila2.dev.arturgalstyan.robots.starlet.v1.MoveEject_Responses
+    message sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Responses
     ```
     """
 
@@ -316,7 +316,7 @@ class MoveEject_Responses(Message[_MoveEject_ResponsesFields]):
 
 
 _DESC = file_desc(
-    b'\n\x13sila2/Starlet.proto\x12)sila2.dev.arturgalstyan.robots.starlet.v1\x1a\x19sila2/SiLAFramework.proto"L\n\x10MoveX_Parameters\x128\n\x08Position\x18\x01 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveX_Responses"\x87\x01\n\x10MoveY_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveY_Responses"\x87\x01\n\x10MoveZ_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveZ_Responses"\x8d\x01\n\x16MovePlunger_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x17\n\x15MovePlunger_Responses"\x8b\x01\n\x14MoveEject_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x15\n\x13MoveEject_Responses2\xf5\r\n\x07Starlet\x12s\n\x05MoveX\x12;.sila2.dev.arturgalstyan.robots.starlet.v1.MoveX_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveX_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12z\n\x0cMoveX_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a:.sila2.dev.arturgalstyan.robots.starlet.v1.MoveX_Responses"\x00\x12s\n\x05MoveY\x12;.sila2.dev.arturgalstyan.robots.starlet.v1.MoveY_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveY_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12z\n\x0cMoveY_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a:.sila2.dev.arturgalstyan.robots.starlet.v1.MoveY_Responses"\x00\x12s\n\x05MoveZ\x12;.sila2.dev.arturgalstyan.robots.starlet.v1.MoveZ_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveZ_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12z\n\x0cMoveZ_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a:.sila2.dev.arturgalstyan.robots.starlet.v1.MoveZ_Responses"\x00\x12\x7f\n\x0bMovePlunger\x12A.sila2.dev.arturgalstyan.robots.starlet.v1.MovePlunger_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12k\n\x10MovePlunger_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x86\x01\n\x12MovePlunger_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a@.sila2.dev.arturgalstyan.robots.starlet.v1.MovePlunger_Responses"\x00\x12{\n\tMoveEject\x12?.sila2.dev.arturgalstyan.robots.starlet.v1.MoveEject_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12i\n\x0eMoveEject_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x10MoveEject_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a>.sila2.dev.arturgalstyan.robots.starlet.v1.MoveEject_Responses"\x00b\x06proto3',
+    b'\n\x13sila2/Starlet.proto\x121sila2.dev.arturgalstyan.liquidhandlers.starlet.v1\x1a\x19sila2/SiLAFramework.proto"L\n\x10MoveX_Parameters\x128\n\x08Position\x18\x01 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveX_Responses"\x87\x01\n\x10MoveY_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveY_Responses"\x87\x01\n\x10MoveZ_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x11\n\x0fMoveZ_Responses"\x8d\x01\n\x16MovePlunger_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x17\n\x15MovePlunger_Responses"\x8b\x01\n\x14MoveEject_Parameters\x129\n\x07Channel\x18\x01 \x01(\x0b2\x1f.sila2.org.silastandard.IntegerR\x07Channel\x128\n\x08Position\x18\x02 \x01(\x0b2\x1c.sila2.org.silastandard.RealR\x08Position"\x15\n\x13MoveEject_Responses2\xca\x0e\n\x07Starlet\x12{\n\x05MoveX\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveX_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveX_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveX_Responses"\x00\x12{\n\x05MoveY\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveY_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveY_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveY_Responses"\x00\x12{\n\x05MoveZ\x12C.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12e\n\nMoveZ_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x82\x01\n\x0cMoveZ_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aB.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveZ_Responses"\x00\x12\x87\x01\n\x0bMovePlunger\x12I.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12k\n\x10MovePlunger_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x8e\x01\n\x12MovePlunger_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aH.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MovePlunger_Responses"\x00\x12\x83\x01\n\tMoveEject\x12G.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Parameters\x1a+.sila2.org.silastandard.CommandConfirmation"\x00\x12i\n\x0eMoveEject_Info\x12,.sila2.org.silastandard.CommandExecutionUUID\x1a%.sila2.org.silastandard.ExecutionInfo"\x000\x01\x12\x8a\x01\n\x10MoveEject_Result\x12,.sila2.org.silastandard.CommandExecutionUUID\x1aF.sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.MoveEject_Responses"\x00b\x06proto3',
     [
         SiLAFramework_pb.desc(),
     ],

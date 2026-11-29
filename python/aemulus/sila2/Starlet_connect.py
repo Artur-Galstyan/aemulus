@@ -128,7 +128,7 @@ class Starlet(Protocol):
     @classmethod
     def desc(cls) -> DescService:
         """Returns the descriptor for this service."""
-        return next(s for s in Starlet_pb.desc().services if s.type_name == 'sila2.dev.arturgalstyan.robots.starlet.v1.Starlet')
+        return next(s for s in Starlet_pb.desc().services if s.type_name == 'sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet')
 
 class StarletASGIApplication(ConnectASGIApplication[Starlet]):
     def __init__(
@@ -143,10 +143,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
         super().__init__(
             service=service,
             endpoints=lambda svc: {
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveX",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveX_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -154,10 +154,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_x,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Info": Endpoint.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Info": Endpoint.server_stream(
                     method=MethodInfo(
                         name="MoveX_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -165,10 +165,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_x_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Result": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Result": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveX_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveX_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -176,10 +176,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_x_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveY",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveY_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -187,10 +187,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_y,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Info": Endpoint.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Info": Endpoint.server_stream(
                     method=MethodInfo(
                         name="MoveY_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -198,10 +198,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_y_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Result": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Result": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveY_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveY_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -209,10 +209,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_y_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveZ",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveZ_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -220,10 +220,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_z,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Info": Endpoint.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Info": Endpoint.server_stream(
                     method=MethodInfo(
                         name="MoveZ_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -231,10 +231,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_z_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Result": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Result": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveZ_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveZ_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -242,10 +242,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_z_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger": Endpoint.unary(
                     method=MethodInfo(
                         name="MovePlunger",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MovePlunger_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -253,10 +253,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_plunger,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Info": Endpoint.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Info": Endpoint.server_stream(
                     method=MethodInfo(
                         name="MovePlunger_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -264,10 +264,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_plunger_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Result": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Result": Endpoint.unary(
                     method=MethodInfo(
                         name="MovePlunger_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MovePlunger_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -275,10 +275,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_plunger_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveEject",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveEject_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -286,10 +286,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_eject,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Info": Endpoint.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Info": Endpoint.server_stream(
                     method=MethodInfo(
                         name="MoveEject_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -297,10 +297,10 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
                     ),
                     function=svc.move_eject_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Result": Endpoint.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Result": Endpoint.unary(
                     method=MethodInfo(
                         name="MoveEject_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveEject_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -318,7 +318,7 @@ class StarletASGIApplication(ConnectASGIApplication[Starlet]):
     @property
     def path(self) -> str:
         """Returns the URL path to mount the application to when serving multiple applications."""
-        return "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet"
+        return "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet"
 
 
 class StarletClient(ConnectClient):
@@ -339,7 +339,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveX",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveX_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -362,7 +362,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveX_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -385,7 +385,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveX_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveX_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -408,7 +408,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveY",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveY_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -431,7 +431,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveY_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -454,7 +454,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveY_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveY_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -477,7 +477,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveZ",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveZ_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -500,7 +500,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveZ_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -523,7 +523,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveZ_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveZ_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -546,7 +546,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MovePlunger",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MovePlunger_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -569,7 +569,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MovePlunger_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -592,7 +592,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MovePlunger_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MovePlunger_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -615,7 +615,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveEject",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveEject_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -638,7 +638,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveEject_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -661,7 +661,7 @@ class StarletClient(ConnectClient):
             request=request,
             method=MethodInfo(
                 name="MoveEject_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveEject_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -768,7 +768,7 @@ class StarletSync(Protocol):
     @classmethod
     def desc(cls) -> DescService:
         """Returns the descriptor for this service."""
-        return next(s for s in Starlet_pb.desc().services if s.type_name == 'sila2.dev.arturgalstyan.robots.starlet.v1.Starlet')
+        return next(s for s in Starlet_pb.desc().services if s.type_name == 'sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet')
 
 class StarletWSGIApplication(ConnectWSGIApplication):
     def __init__(
@@ -781,10 +781,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
     ) -> None:
         super().__init__(
             endpoints={
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveX",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveX_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -792,10 +792,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_x,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Info": EndpointSync.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Info": EndpointSync.server_stream(
                     method=MethodInfo(
                         name="MoveX_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -803,10 +803,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_x_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveX_Result": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveX_Result": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveX_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveX_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -814,10 +814,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_x_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveY",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveY_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -825,10 +825,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_y,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Info": EndpointSync.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Info": EndpointSync.server_stream(
                     method=MethodInfo(
                         name="MoveY_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -836,10 +836,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_y_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveY_Result": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveY_Result": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveY_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveY_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -847,10 +847,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_y_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveZ",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveZ_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -858,10 +858,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_z,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Info": EndpointSync.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Info": EndpointSync.server_stream(
                     method=MethodInfo(
                         name="MoveZ_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -869,10 +869,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_z_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveZ_Result": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveZ_Result": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveZ_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveZ_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -880,10 +880,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_z_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger": EndpointSync.unary(
                     method=MethodInfo(
                         name="MovePlunger",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MovePlunger_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -891,10 +891,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_plunger,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Info": EndpointSync.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Info": EndpointSync.server_stream(
                     method=MethodInfo(
                         name="MovePlunger_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -902,10 +902,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_plunger_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MovePlunger_Result": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MovePlunger_Result": EndpointSync.unary(
                     method=MethodInfo(
                         name="MovePlunger_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MovePlunger_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -913,10 +913,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_plunger_result,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveEject",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=MoveEject_Parameters,
                         output=CommandConfirmation,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -924,10 +924,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_eject,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Info": EndpointSync.server_stream(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Info": EndpointSync.server_stream(
                     method=MethodInfo(
                         name="MoveEject_Info",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=ExecutionInfo,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -935,10 +935,10 @@ class StarletWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.move_eject_info,
                 ),
-                "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet/MoveEject_Result": EndpointSync.unary(
+                "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet/MoveEject_Result": EndpointSync.unary(
                     method=MethodInfo(
                         name="MoveEject_Result",
-                        service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                        service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                         input=CommandExecutionUUID,
                         output=MoveEject_Responses,
                         idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -956,7 +956,7 @@ class StarletWSGIApplication(ConnectWSGIApplication):
     @property
     def path(self) -> str:
         """Returns the URL path to mount the application to when serving multiple applications."""
-        return "/sila2.dev.arturgalstyan.robots.starlet.v1.Starlet"
+        return "/sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet"
 
 
 class StarletClientSync(ConnectClientSync):
@@ -977,7 +977,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveX",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveX_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1000,7 +1000,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveX_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1023,7 +1023,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveX_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveX_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1046,7 +1046,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveY",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveY_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1069,7 +1069,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveY_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1092,7 +1092,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveY_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveY_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1115,7 +1115,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveZ",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveZ_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1138,7 +1138,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveZ_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1161,7 +1161,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveZ_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveZ_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1184,7 +1184,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MovePlunger",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MovePlunger_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1207,7 +1207,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MovePlunger_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1230,7 +1230,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MovePlunger_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MovePlunger_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1253,7 +1253,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveEject",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=MoveEject_Parameters,
                 output=CommandConfirmation,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1276,7 +1276,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveEject_Info",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=ExecutionInfo,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
@@ -1299,7 +1299,7 @@ class StarletClientSync(ConnectClientSync):
             request=request,
             method=MethodInfo(
                 name="MoveEject_Result",
-                service_name="sila2.dev.arturgalstyan.robots.starlet.v1.Starlet",
+                service_name="sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.Starlet",
                 input=CommandExecutionUUID,
                 output=MoveEject_Responses,
                 idempotency_level=IdempotencyLevel.UNKNOWN,

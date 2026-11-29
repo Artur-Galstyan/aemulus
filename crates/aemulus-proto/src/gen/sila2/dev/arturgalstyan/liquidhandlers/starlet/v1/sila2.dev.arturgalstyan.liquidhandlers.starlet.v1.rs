@@ -71,5 +71,5 @@ pub struct MoveEjectParameters {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MoveEjectResponses {
 }
-include!("sila2.dev.arturgalstyan.robots.starlet.v1.tonic.rs");
+include!("sila2.dev.arturgalstyan.liquidhandlers.starlet.v1.tonic.rs");
 // @@protoc_insertion_point(module)

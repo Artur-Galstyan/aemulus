@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+import "sila2/SiLAFramework.proto";
+
+package sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1;
+
+/* Aspirates and dispenses liquid with the channels of a liquid handler. */
+service Pipetting {
+  /* Draws liquid into the tip of a channel and returns when the aspiration is complete. The volume must be in the range of the tip on the channel. */
+  rpc Aspirate (sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.Aspirate_Parameters) returns (sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.Aspirate_Responses) {}
+  /* Pushes liquid out of the tip of a channel and returns when the dispense is complete. The volume must not be more than the volume in the tip. */
+  rpc Dispense (sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.Dispense_Parameters) returns (sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.Dispense_Responses) {}
+  /* The number of pipetting channels of this liquid handler. */
+  rpc Get_ChannelCount (sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.Get_ChannelCount_Parameters) returns (sila2.dev.arturgalstyan.liquidhandlers.pipetting.v1.Get_ChannelCount_Responses) {}
+}
+
+/* Parameters for Aspirate */
+message Aspirate_Parameters {
+  sila2.org.silastandard.Integer Channel = 1;  /* The channel index, from 0 to ChannelCount - 1. */
+  sila2.org.silastandard.Real Volume = 2;  /* The volume to aspirate in microliters. */
+}
+
+/* Responses of Aspirate */
+message Aspirate_Responses {
+}
+
+/* Parameters for Dispense */
+message Dispense_Parameters {
+  sila2.org.silastandard.Integer Channel = 1;  /* The channel index, from 0 to ChannelCount - 1. */
+  sila2.org.silastandard.Real Volume = 2;  /* The volume to dispense in microliters. */
+}
+
+/* Responses of Dispense */
+message Dispense_Responses {
+}
+
+/* Parameters for ChannelCount */
+message Get_ChannelCount_Parameters {
+}
+
+/* Responses of ChannelCount */
+message Get_ChannelCount_Responses {
+  sila2.org.silastandard.Integer ChannelCount = 1;  /* The number of pipetting channels of this liquid handler. */
+}
