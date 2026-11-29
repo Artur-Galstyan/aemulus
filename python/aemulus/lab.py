@@ -3,9 +3,9 @@ import socket
 import sys
 import threading
 import time
+from collections.abc import AsyncIterator
 from importlib.resources import files
 from pathlib import Path
-from typing import AsyncIterator
 
 import mujoco.viewer
 import numpy as np
