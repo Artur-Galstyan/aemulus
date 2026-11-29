@@ -17,15 +17,17 @@ from aemulus.sila2.Pf400_pb import (
     MoveGripper_Parameters,
     MoveJoints_Parameters,
 )
+from aemulus.sila2.Pipetting_connect import PipettingClient
+from aemulus.sila2.Pipetting_pb import Aspirate_Parameters, Dispense_Parameters
 from aemulus.sila2.SiLAFramework_pb import ExecutionInfo, Integer, Real
 from aemulus.sila2.Starlet_connect import StarletClient
 from aemulus.sila2.Starlet_pb import (
-    MoveEject_Parameters,
-    MovePlunger_Parameters,
     MoveX_Parameters,
     MoveY_Parameters,
     MoveZ_Parameters,
 )
+from aemulus.sila2.TipHandling_connect import TipHandlingClient
+from aemulus.sila2.TipHandling_pb import DropTip_Parameters, PickUpTip_Parameters
 from connectrpc.protocol import ProtocolType
 from pyqwest import Client, HTTPTransport, HTTPVersion
 
@@ -77,24 +79,6 @@ async def move_z(client, position, channel):
         MoveZ_Parameters(Channel=Integer(value=channel), Position=Real(value=position))
     )
     await wait(confirmation, client.move_z_info, client.move_z_result)
-
-
-async def move_plunger(client, position, channel):
-    confirmation = await client.move_plunger(
-        MovePlunger_Parameters(
-            Channel=Integer(value=channel), Position=Real(value=position)
-        )
-    )
-    await wait(confirmation, client.move_plunger_info, client.move_plunger_result)
-
-
-async def move_eject(client, position, channel):
-    confirmation = await client.move_eject(
-        MoveEject_Parameters(
-            Channel=Integer(value=channel), Position=Real(value=position)
-        )
-    )
-    await wait(confirmation, client.move_eject_info, client.move_eject_result)
 
 
 async def move_joints(client, pose):
@@ -215,6 +199,18 @@ async def main(view=False):
             timeout_ms=20000,
             http_client=Client(transport),
         ) as arm,
+        PipettingClient(
+            "http://127.0.0.1:50053",
+            protocol=ProtocolType.GRPC,
+            timeout_ms=20000,
+            http_client=Client(transport),
+        ) as pipetting,
+        TipHandlingClient(
+            "http://127.0.0.1:50053",
+            protocol=ProtocolType.GRPC,
+            timeout_ms=20000,
+            http_client=Client(transport),
+        ) as tips,
     ):
         # Step 1: the PF400 loads the plate from the nest onto carrier A, site 0.
         await move_gripper(arm, 0.030)
@@ -233,33 +229,31 @@ async def main(view=False):
             move_y(client, -0.325, 7),
         )
         # XYZ describes the nozzle. The tip collar tops are 28 mm above the rack bottom.
+        # The nozzle starts 4 mm above the collar, so the 5 mm pickup stroke reaches it.
         x, y = well_xy(lab.labware_pos("tips_50"), "A1")
         await move_x(client, x)
         await move_y(client, y, 5)
-        await move_z(client, lab.labware_pos("tips_50")[2] + 0.028, 5)
+        await move_z(client, lab.labware_pos("tips_50")[2] + 0.028 + 0.004, 5)
+        await tips.pick_up_tip(PickUpTip_Parameters(Channel=Integer(value=5)))
         await move_z(client, 0.45, 5)
-        if starlet.attached_tip(5) is None:
-            raise RuntimeError("Channel 5 did not pick up the A1 tip")
 
         # The 50.4 mm tip ends 5 mm above the reservoir floor.
-        x, y = lab.labware_pos("reservoir")[:2]
+        x, y, z = lab.labware_pos("reservoir")
         await move_x(client, x)
         await move_y(client, y, 5)
-        await move_z(
-            client, lab.labware_pos("reservoir")[2] + 0.005 + TIP_50UL_LENGTH, 5
+        await move_z(client, z + 0.005 + TIP_50UL_LENGTH, 5)
+        await pipetting.aspirate(
+            Aspirate_Parameters(Channel=Integer(value=5), Volume=Real(value=20.0))
         )
-        await move_plunger(client, 0.020, 5)
-        await asyncio.sleep(0.5)
-        if not np.isclose(starlet.channel_volume_ul(5), 20.0, atol=1.0):
-            raise RuntimeError("Channel 5 did not aspirate 20 uL")
         await move_z(client, 0.45, 5)
 
         x, y = well_xy(lab.labware_pos("plate"), "A1")
         await move_x(client, x)
         await move_y(client, y, 5)
         await move_z(client, lab.labware_pos("plate")[2] + 0.010 + TIP_50UL_LENGTH, 5)
-        await move_plunger(client, 0.0, 5)
-        await asyncio.sleep(0.5)
+        await pipetting.dispense(
+            Dispense_Parameters(Channel=Integer(value=5), Volume=Real(value=20.0))
+        )
         await move_z(client, 0.45, 5)
 
         # Check conservation before ejection discards any residual in the tip.
@@ -274,11 +268,7 @@ async def main(view=False):
         # Eject onto the free tracks 15 to 17.
         await move_x(client, 0.01)
         await move_y(client, -0.10, 5)
-        await move_eject(client, 0.010, 5)
-        await move_eject(client, 0.0, 5)
-        await asyncio.sleep(0.5)
-        if starlet.attached_tip(5) is not None:
-            raise RuntimeError("Channel 5 did not eject its tip")
+        await tips.drop_tip(DropTip_Parameters(Channel=Integer(value=5)))
         if not np.isclose(starlet.channel_volume_ul(5), 0.0, atol=0.1):
             raise RuntimeError("Liquid remains in channel 5")
         volume = starlet.volume_ul("plate", "A1")

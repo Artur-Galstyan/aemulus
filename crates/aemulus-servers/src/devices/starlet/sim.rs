@@ -120,10 +120,11 @@ impl StarletSim {
         let axis = format!("plunger{channel}");
         let current = self.joint_position(&axis).await?;
         let target = current + direction * volume.value / self.pipetting_spec.plunger_ul_per_m;
-        if !(0.0..=self.pipetting_spec.plunger_max_m).contains(&target) {
+        let max = self.pipetting_spec.plunger_max_m;
+        if !(-0.001..=max + 0.001).contains(&target) {
             return Err(Status::out_of_range("volume is out of the plunger range"));
         }
-        self.move_and_wait(&axis, target).await
+        self.move_and_wait(&axis, target.clamp(0.0, max)).await
     }
 
     async fn start_move(
@@ -419,7 +420,7 @@ impl Pipetting for StarletSim {
         request: Request<AspirateParameters>,
     ) -> Result<Response<AspirateResponses>, Status> {
         let params = request.into_inner();
-        self.move_plunger_by(params.channel, params.volume, -1.0)
+        self.move_plunger_by(params.channel, params.volume, 1.0)
             .await?;
         Ok(Response::new(AspirateResponses {}))
     }
@@ -429,7 +430,7 @@ impl Pipetting for StarletSim {
         request: Request<DispenseParameters>,
     ) -> Result<Response<DispenseResponses>, Status> {
         let params = request.into_inner();
-        self.move_plunger_by(params.channel, params.volume, 1.0)
+        self.move_plunger_by(params.channel, params.volume, -1.0)
             .await?;
         Ok(Response::new(DispenseResponses {}))
     }

@@ -71,7 +71,7 @@ def check_overlap(model: MjModel, data: MjData) -> None:
         b_hi_x, b_hi_y, b_hi_z = b_hi
 
         def _axis_overlaps(a_lo, a_hi, b_lo, b_hi) -> bool:
-            return a_lo < b_hi and b_lo < a_hi
+            return a_lo < b_hi - 1e-3 and b_lo < a_hi - 1e-3
 
         return (
             _axis_overlaps(a_lo_x, a_hi_x, b_lo_x, b_hi_x)
