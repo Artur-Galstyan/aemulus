@@ -40,8 +40,13 @@ tasks:
         python3 -c '
         import pathlib, re, sys
         vf = pathlib.Path("version")
-        if len(sys.argv) > 1 and sys.argv[1].strip():
-            vf.write_text(sys.argv[1].strip() + "\n")
+        arg = sys.argv[1].strip() if len(sys.argv) > 1 else ""
+        if arg in ("patch", "minor", "major"):
+            maj, min_, pat = map(int, vf.read_text().strip().split("."))
+            v = {"patch": f"{maj}.{min_}.{pat+1}", "minor": f"{maj}.{min_+1}.0", "major": f"{maj+1}.0.0"}[arg]
+            vf.write_text(v + "\n")
+        elif arg:
+            vf.write_text(arg + "\n")
         v = vf.read_text().strip()
         for p, pat, rep in [
             ("pyproject.toml", r"(?m)^version = \"[^\"]+\"", f"version = \"{v}\""),
@@ -67,3 +72,21 @@ tasks:
       - uv publish
       - pnpm --dir browser publish --no-git-checks
       - '{{if eq OS "darwin"}}RUSTFLAGS="-C link-arg=-undefined -C link-arg=dynamic_lookup" {{end}}cargo publish --workspace --allow-dirty'
+
+  patch-publish:
+    desc: Bump patch version and publish all packages
+    cmds:
+      - task: publish
+        vars: { CLI_ARGS: patch }
+
+  minor-publish:
+    desc: Bump minor version and publish all packages
+    cmds:
+      - task: publish
+        vars: { CLI_ARGS: minor }
+
+  major-publish:
+    desc: Bump major version and publish all packages
+    cmds:
+      - task: publish
+        vars: { CLI_ARGS: major }
