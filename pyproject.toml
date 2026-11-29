@@ -1,6 +1,6 @@
 [project]
 name = "aemulus"
-version = "0.2.0"
+version = "0.3.0"
 description = "A digital twin for lab automation (early work in progress)"
 license = "PolyForm-Noncommercial-1.0.0"
 readme = "README.md"
