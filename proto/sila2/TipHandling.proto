@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+import "sila2/SiLAFramework.proto";
+
+package sila2.dev.arturgalstyan.liquidhandlers.tiphandling.v1;
+
+/* Picks up and drops the disposable tips of a liquid handler. */
+service TipHandling {
+  /* Picks up the tip below a channel and returns when the tip is on the channel. Move the channel above the tip first. */
+  rpc PickUpTip (sila2.dev.arturgalstyan.liquidhandlers.tiphandling.v1.PickUpTip_Parameters) returns (sila2.dev.arturgalstyan.liquidhandlers.tiphandling.v1.PickUpTip_Responses) {}
+  /* Ejects the tip from a channel at the current position and returns when the tip is off the channel. */
+  rpc DropTip (sila2.dev.arturgalstyan.liquidhandlers.tiphandling.v1.DropTip_Parameters) returns (sila2.dev.arturgalstyan.liquidhandlers.tiphandling.v1.DropTip_Responses) {}
+}
+
+/* Parameters for PickUpTip */
+message PickUpTip_Parameters {
+  sila2.org.silastandard.Integer Channel = 1;  /* The channel index, from 0 to ChannelCount - 1 of the Pipetting feature. */
+}
+
+/* Responses of PickUpTip */
+message PickUpTip_Responses {
+}
+
+/* Parameters for DropTip */
+message DropTip_Parameters {
+  sila2.org.silastandard.Integer Channel = 1;  /* The channel index, from 0 to ChannelCount - 1 of the Pipetting feature. */
+}
+
+/* Responses of DropTip */
+message DropTip_Responses {
+}

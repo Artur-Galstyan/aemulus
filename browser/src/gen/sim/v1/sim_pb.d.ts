@@ -142,6 +142,38 @@ export declare type GetModelResponse = Message<"aemulus.sim.v1.GetModelResponse"
 export declare const GetModelResponseSchema: GenMessage<GetModelResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.GetEqualityRequest
+ */
+export declare type GetEqualityRequest = Message<"aemulus.sim.v1.GetEqualityRequest"> & {
+  /**
+   * @generated from field: string equality = 1;
+   */
+  equality: string;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetEqualityRequest.
+ * Use `create(GetEqualityRequestSchema)` to create a new message.
+ */
+export declare const GetEqualityRequestSchema: GenMessage<GetEqualityRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.GetEqualityResponse
+ */
+export declare type GetEqualityResponse = Message<"aemulus.sim.v1.GetEqualityResponse"> & {
+  /**
+   * @generated from field: bool active = 1;
+   */
+  active: boolean;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetEqualityResponse.
+ * Use `create(GetEqualityResponseSchema)` to create a new message.
+ */
+export declare const GetEqualityResponseSchema: GenMessage<GetEqualityResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -176,6 +208,14 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof GetModelRequestSchema;
     output: typeof GetModelResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.GetEquality
+   */
+  getEquality: {
+    methodKind: "unary";
+    input: typeof GetEqualityRequestSchema;
+    output: typeof GetEqualityResponseSchema;
   },
 }>;
 

@@ -40,5 +40,15 @@ pub struct GetModelResponse {
     #[prost(map="string, bytes", tag="2")]
     pub meshes: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::vec::Vec<u8>>,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetEqualityRequest {
+    #[prost(string, tag="1")]
+    pub equality: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetEqualityResponse {
+    #[prost(bool, tag="1")]
+    pub active: bool,
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

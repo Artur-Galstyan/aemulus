@@ -29,6 +29,8 @@ from aemulus.device import Device
 from aemulus.labware import Labware
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
 from aemulus.sim.v1.sim_pb import (
+    GetEqualityRequest,
+    GetEqualityResponse,
     GetJointRequest,
     GetJointResponse,
     GetModelRequest,
@@ -231,6 +233,12 @@ class SimServer(SimService):
             qpos = self.state[1 : 1 + self.lab.model.nq]
             yield StreamStateResponse(qpos=qpos.tolist())
             await asyncio.sleep(1 / 60)
+
+    async def get_equality(
+        self, request: GetEqualityRequest, ctx, /
+    ) -> GetEqualityResponse:
+        eq = self.lab.model.equality(request.equality)
+        return GetEqualityResponse(active=bool(self.data.eq_active[eq.id]))
 
 
 def wait_for_port(port: int, timeout: float = 10.0) -> None:

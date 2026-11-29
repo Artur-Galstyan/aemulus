@@ -5,6 +5,7 @@ use aemulus_proto::{
         liquidhandlers::{
             pipetting::v1::pipetting_server::PipettingServer,
             starlet::v1::starlet_server::StarletServer,
+            tiphandling::v1::tip_handling_server::TipHandlingServer,
         },
         robots::pf400::v1::pf400_server::Pf400Server,
         shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
@@ -48,20 +49,26 @@ pub async fn serve_sim(
             .accept_compressed(CompressionEncoding::Gzip),
         ),
 
-        Kind::Starlet(spec) => {
+        Kind::Starlet(pipetting_spec, tip_handling_spec) => {
             let starlet = Arc::new(StarletSim {
                 sim,
                 moves: Arc::default(),
                 device_name,
-                spec,
+                pipetting_spec,
+                tip_handling_spec,
             });
             Server::builder()
+                .add_service(
+                    PipettingServer::from_arc(Arc::clone(&starlet))
+                        .accept_compressed(CompressionEncoding::Gzip),
+                )
                 .add_service(
                     StarletServer::from_arc(Arc::clone(&starlet))
                         .accept_compressed(CompressionEncoding::Gzip),
                 )
                 .add_service(
-                    PipettingServer::from_arc(starlet).accept_compressed(CompressionEncoding::Gzip),
+                    TipHandlingServer::from_arc(Arc::clone(&starlet))
+                        .accept_compressed(CompressionEncoding::Gzip),
                 )
         }
     };

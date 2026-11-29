@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, SetActuatorRequest, SetActuatorResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, SetActuatorRequest, SetActuatorResponse, StreamStateRequest, StreamStateResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -41,6 +41,9 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def get_model(self, request: GetModelRequest, ctx: RequestContext[GetModelRequest, GetModelResponse], /) -> GetModelResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def get_equality(self, request: GetEqualityRequest, ctx: RequestContext[GetEqualityRequest, GetEqualityResponse], /) -> GetEqualityResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -104,6 +107,17 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.get_model,
+                ),
+                "/aemulus.sim.v1.SimService/GetEquality": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetEquality",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetEqualityRequest,
+                        output=GetEqualityResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.get_equality,
                 ),
             },
             interceptors=interceptors,
@@ -199,6 +213,26 @@ class SimServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    async def get_equality(
+        self,
+        request: GetEqualityRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetEqualityResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetEquality",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetEqualityRequest,
+                output=GetEqualityResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
@@ -211,6 +245,9 @@ class SimServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def get_model(self, request: GetModelRequest, ctx: RequestContext[GetModelRequest, GetModelResponse], /) -> GetModelResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def get_equality(self, request: GetEqualityRequest, ctx: RequestContext[GetEqualityRequest, GetEqualityResponse], /) -> GetEqualityResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -272,6 +309,17 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.get_model,
+                ),
+                "/aemulus.sim.v1.SimService/GetEquality": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetEquality",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetEqualityRequest,
+                        output=GetEqualityResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.get_equality,
                 ),
             },
             interceptors=interceptors,
@@ -361,6 +409,26 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=GetModelRequest,
                 output=GetModelResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def get_equality(
+        self,
+        request: GetEqualityRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetEqualityResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetEquality",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetEqualityRequest,
+                output=GetEqualityResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
             ),

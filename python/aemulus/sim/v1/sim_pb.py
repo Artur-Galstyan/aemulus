@@ -230,9 +230,65 @@ class GetModelResponse(Message[_GetModelResponseFields]):
         xml: str
         meshes: dict[str, bytes]
 
+_GetEqualityRequestFields: TypeAlias = Literal["equality"]
+
+class GetEqualityRequest(Message[_GetEqualityRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.GetEqualityRequest
+    ```
+
+    Attributes:
+        equality:
+            ```proto
+            string equality = 1;
+            ```
+    """
+
+    __slots__ = ("equality",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            equality: str = "",
+        ) -> None:
+            pass
+
+        equality: str
+
+_GetEqualityResponseFields: TypeAlias = Literal["active"]
+
+class GetEqualityResponse(Message[_GetEqualityResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.GetEqualityResponse
+    ```
+
+    Attributes:
+        active:
+            ```proto
+            bool active = 1;
+            ```
+    """
+
+    __slots__ = ("active",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            active: bool = False,
+        ) -> None:
+            pass
+
+        active: bool
+
 
 _DESC = file_desc(
-    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest")\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x012\xdc\x02\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponseb\x06proto3',
+    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest")\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active2\xb4\x03\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponseb\x06proto3',
     [],
     {
         "GetJointRequest": GetJointRequest,
@@ -243,6 +299,8 @@ _DESC = file_desc(
         "StreamStateResponse": StreamStateResponse,
         "GetModelRequest": GetModelRequest,
         "GetModelResponse": GetModelResponse,
+        "GetEqualityRequest": GetEqualityRequest,
+        "GetEqualityResponse": GetEqualityResponse,
     },
 )
 

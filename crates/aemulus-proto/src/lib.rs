@@ -31,7 +31,13 @@ pub mod sila2 {
                         );
                     }
                 }
-
+                pub mod tiphandling {
+                    pub mod v1 {
+                        include!(
+                            "gen/sila2/dev/arturgalstyan/liquidhandlers/tiphandling/v1/sila2.dev.arturgalstyan.liquidhandlers.tiphandling.v1.rs"
+                        );
+                    }
+                }
                 pub mod starlet {
                     pub mod v1 {
                         include!(
