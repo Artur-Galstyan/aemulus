@@ -1,3 +1,5 @@
+#![allow(non_camel_case_types, clippy::all)]
+
 pub mod sim {
     pub mod v1 {
         include!("gen/aemulus/sim/v1/aemulus.sim.v1.rs");

@@ -24,13 +24,10 @@ name = "aemulus-clients"
 version = "0.0.3"
 dependencies = [
  "aemulus-proto",
- "clap",
  "tokio",
  "tokio-stream",
  "tonic",
  "tracing",
- "tracing-subscriber",
- "uuid",
 ]
 
 [[package]]
