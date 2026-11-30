@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+import "sila2/SiLAFramework.proto";
+
+package sila2.dev.arturgalstyan.storage.platehotel.v1;
+
+/* Controls a device that stores microplates in slots, for example a fridge or an incubator. A robot puts plates into the slots and takes them out through the robot door. */
+service PlateHotel {
+  /* Opens the robot door and returns when it is open. */
+  rpc OpenDoor (sila2.dev.arturgalstyan.storage.platehotel.v1.OpenDoor_Parameters) returns (sila2.dev.arturgalstyan.storage.platehotel.v1.OpenDoor_Responses) {}
+  /* Closes the robot door and returns when it is closed. */
+  rpc CloseDoor (sila2.dev.arturgalstyan.storage.platehotel.v1.CloseDoor_Parameters) returns (sila2.dev.arturgalstyan.storage.platehotel.v1.CloseDoor_Responses) {}
+  /* True when the robot door is open. */
+  rpc Subscribe_DoorOpen (sila2.dev.arturgalstyan.storage.platehotel.v1.Subscribe_DoorOpen_Parameters) returns (stream sila2.dev.arturgalstyan.storage.platehotel.v1.Subscribe_DoorOpen_Responses) {}
+  /* One value for each slot, in the slot order of the device. Slot 1 is the first value. True when a plate is in the slot. */
+  rpc Subscribe_Occupied (sila2.dev.arturgalstyan.storage.platehotel.v1.Subscribe_Occupied_Parameters) returns (stream sila2.dev.arturgalstyan.storage.platehotel.v1.Subscribe_Occupied_Responses) {}
+}
+
+/* Parameters for OpenDoor */
+message OpenDoor_Parameters {
+}
+
+/* Responses of OpenDoor */
+message OpenDoor_Responses {
+}
+
+/* Parameters for CloseDoor */
+message CloseDoor_Parameters {
+}
+
+/* Responses of CloseDoor */
+message CloseDoor_Responses {
+}
+
+/* Parameters for DoorOpen */
+message Subscribe_DoorOpen_Parameters {
+}
+
+/* Responses of DoorOpen */
+message Subscribe_DoorOpen_Responses {
+  sila2.org.silastandard.Boolean DoorOpen = 1;  /* True when the robot door is open. */
+}
+
+/* Parameters for Occupied */
+message Subscribe_Occupied_Parameters {
+}
+
+/* Responses of Occupied */
+message Subscribe_Occupied_Responses {
+  repeated sila2.org.silastandard.Boolean Occupied = 1;  /* One value for each slot, in the slot order of the device. Slot 1 is the first value. True when a plate is in the slot. */
+}

@@ -46,6 +46,11 @@ pub(crate) const TIP_HANDLING: Feature = (
     features::TIP_HANDLING,
 );
 
+pub(crate) const PLATE_HOTEL: Feature = (
+    "dev.arturgalstyan/storage/PlateHotel/v1",
+    features::PLATE_HOTEL,
+);
+
 pub(crate) struct SilaService {
     pub(crate) name: Mutex<String>,
     pub(crate) server_type: String,

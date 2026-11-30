@@ -35,8 +35,13 @@ pub struct TipHandlingSpec {
 #[derive(Clone, Copy)]
 pub struct ReaderSpec {
     pub drawer_open_m: f64,
-    /// The angle of a door that must open before the drawer, if the reader has one.
     pub door_open_rad: Option<f64>,
+}
+
+#[derive(Clone, Copy)]
+pub struct HotelSpec {
+    pub slots: usize,
+    pub door_open_m: f64,
 }
 
 pub enum Kind {
@@ -44,6 +49,7 @@ pub enum Kind {
     Shaker(ShakerSpec),
     LiquidHandler(GantrySpec, PipettingSpec, TipHandlingSpec),
     PlateReader(ReaderSpec),
+    PlateHotel(HotelSpec),
 }
 
 #[cfg_attr(feature = "python", pyo3::pyclass(eq, eq_int, from_py_object))]
@@ -53,6 +59,7 @@ pub enum ModelIdentifier {
     QInstrumentsBioshake3000Elm,
     HamiltonStarlet,
     BeckmanCytoflex,
+    PlateFridge,
 }
 
 impl ModelIdentifier {
@@ -69,7 +76,10 @@ impl ModelIdentifier {
                 min_rpm: 200,
                 max_rpm: 3000,
             }),
-
+            ModelIdentifier::PlateFridge => Kind::PlateHotel(HotelSpec {
+                slots: 4,
+                door_open_m: 0.2,
+            }),
             ModelIdentifier::HamiltonStarlet => Kind::LiquidHandler(
                 GantrySpec {
                     x_m: (-0.35, 0.35),

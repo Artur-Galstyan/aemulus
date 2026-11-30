@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Feature SiLA2Version="1.0" FeatureVersion="1.0" Originator="dev.arturgalstyan" Category="storage"
+         xmlns="http://www.sila-standard.org"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.sila-standard.org https://gitlab.com/SiLA2/sila_base/raw/master/schema/FeatureDefinition.xsd">
+  <Identifier>PlateHotel</Identifier>
+  <DisplayName>Plate Hotel</DisplayName>
+  <Description>Controls a device that stores microplates in slots, for example a fridge or an incubator. A robot puts plates into the slots and takes them out through the robot door.</Description>
+  <Command>
+    <Identifier>OpenDoor</Identifier>
+    <DisplayName>Open Door</DisplayName>
+    <Description>Opens the robot door and returns when it is open.</Description>
+    <Observable>No</Observable>
+  </Command>
+  <Command>
+    <Identifier>CloseDoor</Identifier>
+    <DisplayName>Close Door</DisplayName>
+    <Description>Closes the robot door and returns when it is closed.</Description>
+    <Observable>No</Observable>
+  </Command>
+  <Property>
+    <Identifier>DoorOpen</Identifier>
+    <DisplayName>Door Open</DisplayName>
+    <Description>True when the robot door is open.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <Basic>Boolean</Basic>
+    </DataType>
+  </Property>
+  <Property>
+    <Identifier>Occupied</Identifier>
+    <DisplayName>Occupied</DisplayName>
+    <Description>One value for each slot, in the slot order of the device. Slot 1 is the first value. True when a plate is in the slot.</Description>
+    <Observable>Yes</Observable>
+    <DataType>
+      <List>
+        <DataType>
+          <Basic>Boolean</Basic>
+        </DataType>
+      </List>
+    </DataType>
+  </Property>
+</Feature>

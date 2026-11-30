@@ -22,10 +22,12 @@ use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status, codegen::BoxStream, transport::Channel};
 use uuid::Uuid;
 
-use crate::{models::ReaderSpec, sim_time};
+use crate::{
+    devices::{TICK, move_and_wait, position, sim_time},
+    models::ReaderSpec,
+};
 
 const DRAWER_TIMEOUT: Duration = Duration::from_secs(10);
-const TICK: Duration = Duration::from_millis(100);
 
 type CommandIdToStatus = HashMap<String, (CommandStatus, f64)>;
 type Reads = Arc<Mutex<CommandIdToStatus>>;
@@ -38,43 +40,8 @@ pub(crate) struct ReaderSim {
 }
 
 impl ReaderSim {
-    async fn position(&self, joint: &str) -> Result<f64, Status> {
-        let joint = format!("{}/{joint}", self.device_name);
-        let response = self
-            .sim
-            .clone()
-            .get_joint(GetJointRequest { joint })
-            .await?;
-        Ok(response.into_inner().position)
-    }
-
     async fn drawer(&self) -> Result<f64, Status> {
-        self.position("drawer").await
-    }
-
-    /// Moves the joint `joint` with the actuator of the same name and waits until it arrives.
-    async fn move_and_wait(&self, joint: &str, target: f64) -> Result<(), Status> {
-        let actuator = format!("{}/{joint}", self.device_name);
-        self.sim
-            .clone()
-            .set_actuator(SetActuatorRequest {
-                actuator,
-                value: target,
-            })
-            .await?;
-        let wait = async {
-            loop {
-                if (self.position(joint).await? - target).abs() < 0.001 {
-                    return Ok(());
-                }
-                tokio::time::sleep(TICK).await;
-            }
-        };
-        tokio::time::timeout(DRAWER_TIMEOUT, wait)
-            .await
-            .map_err(|_| {
-                Status::deadline_exceeded(format!("the {joint} did not reach its position"))
-            })?
+        position(&self.sim, &format!("{}/drawer", self.device_name)).await
     }
 
     fn reads(&self) -> Result<std::sync::MutexGuard<'_, CommandIdToStatus>, Status> {
@@ -101,10 +68,21 @@ impl PlateReader for ReaderSim {
             return Err(Status::failed_precondition("a read is running"));
         }
         if let Some(angle) = self.spec.door_open_rad {
-            self.move_and_wait("door", angle).await?;
-        }
-        self.move_and_wait("drawer", self.spec.drawer_open_m)
+            move_and_wait(
+                &self.sim,
+                &format!("{}/door", self.device_name),
+                angle,
+                DRAWER_TIMEOUT,
+            )
             .await?;
+        }
+        move_and_wait(
+            &self.sim,
+            &format!("{}/drawer", self.device_name),
+            self.spec.drawer_open_m,
+            DRAWER_TIMEOUT,
+        )
+        .await?;
         Ok(Response::new(OpenDrawerResponses {}))
     }
 
@@ -112,9 +90,21 @@ impl PlateReader for ReaderSim {
         &self,
         _: Request<CloseDrawerParameters>,
     ) -> Result<Response<CloseDrawerResponses>, Status> {
-        self.move_and_wait("drawer", 0.0).await?;
+        move_and_wait(
+            &self.sim,
+            &format!("{}/drawer", self.device_name),
+            0.0,
+            DRAWER_TIMEOUT,
+        )
+        .await?;
         if self.spec.door_open_rad.is_some() {
-            self.move_and_wait("door", 0.0).await?;
+            move_and_wait(
+                &self.sim,
+                &format!("{}/door", self.device_name),
+                0.0,
+                DRAWER_TIMEOUT,
+            )
+            .await?;
         }
         Ok(Response::new(CloseDrawerResponses {}))
     }

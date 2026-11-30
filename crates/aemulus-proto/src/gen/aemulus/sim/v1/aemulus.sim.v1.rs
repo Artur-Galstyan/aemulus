@@ -105,5 +105,17 @@ pub struct SetSpeedRequest {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetSpeedResponse {
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSensorRequest {
+    /// for example "fridge/slot_3"
+    #[prost(string, tag="1")]
+    pub sensor: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSensorResponse {
+    /// a touch sensor has one value: the normal force in N, 0 when nothing touches
+    #[prost(double, repeated, tag="1")]
+    pub values: ::prost::alloc::vec::Vec<f64>,
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

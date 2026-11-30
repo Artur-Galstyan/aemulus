@@ -22,7 +22,10 @@ use tonic::{Response, transport::Channel};
 use tracing::info;
 use uuid::Uuid;
 
-use crate::{devices::check, models::ScaraSpec, sim_time};
+use crate::{
+    devices::{check, sim_time},
+    models::ScaraSpec,
+};
 
 type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 pub(crate) struct Pf400Sim {

@@ -348,6 +348,42 @@ export declare type SetSpeedResponse = Message<"aemulus.sim.v1.SetSpeedResponse"
 export declare const SetSpeedResponseSchema: GenMessage<SetSpeedResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.GetSensorRequest
+ */
+export declare type GetSensorRequest = Message<"aemulus.sim.v1.GetSensorRequest"> & {
+  /**
+   * for example "fridge/slot_3"
+   *
+   * @generated from field: string sensor = 1;
+   */
+  sensor: string;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetSensorRequest.
+ * Use `create(GetSensorRequestSchema)` to create a new message.
+ */
+export declare const GetSensorRequestSchema: GenMessage<GetSensorRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.GetSensorResponse
+ */
+export declare type GetSensorResponse = Message<"aemulus.sim.v1.GetSensorResponse"> & {
+  /**
+   * a touch sensor has one value: the normal force in N, 0 when nothing touches
+   *
+   * @generated from field: repeated double values = 1;
+   */
+  values: number[];
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetSensorResponse.
+ * Use `create(GetSensorResponseSchema)` to create a new message.
+ */
+export declare const GetSensorResponseSchema: GenMessage<GetSensorResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -422,6 +458,14 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof SetSpeedRequestSchema;
     output: typeof SetSpeedResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.GetSensor
+   */
+  getSensor: {
+    methodKind: "unary";
+    input: typeof GetSensorRequestSchema;
+    output: typeof GetSensorResponseSchema;
   },
 }>;
 

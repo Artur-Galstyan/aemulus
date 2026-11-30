@@ -42,6 +42,8 @@ from aemulus.sim.v1.sim_pb import (
     GetJointResponse,
     GetModelRequest,
     GetModelResponse,
+    GetSensorRequest,
+    GetSensorResponse,
     GetTimeRequest,
     GetTimeResponse,
     ListDevicesRequest,
@@ -371,6 +373,10 @@ class SimServer(SimService):
 
         self.speed = request.speed
         return SetSpeedResponse()
+
+    async def get_sensor(self, request: GetSensorRequest, ctx, /) -> GetSensorResponse:
+        self._raise_on_collision()
+        return GetSensorResponse(values=self.data.sensor(request.sensor).data.tolist())
 
 
 def wait_for_port(port: int, timeout: float = 10.0) -> None:

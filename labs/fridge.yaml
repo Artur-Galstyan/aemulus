@@ -1,0 +1,51 @@
+# A PF400 in the middle of a plate fridge, 2 shakers, and a CytoFLEX. Run it with examples/fridge_demo.py.
+# The fridge door faces the PF400. The slots differ only in z, so the PF400 enters every slot from fridge_out.
+# Labware paths are relative to this file.
+devices:
+  - model: precise-pf400
+    device_name: pf400
+    port: 50052
+    pos: [0, 0, 0]
+    positions:
+      home:          { z: 0.27,   shoulder: 0.0,       elbow: 3.14159265, wrist: 3.14159265 }
+      fridge_out:    { z: 0.0035, shoulder: -0.414688, elbow: 3.753492,   wrist: 1.373584 }
+      slot_1:        { z: 0.0005, shoulder: -0.796035, elbow: 4.661097,   wrist: 0.847327 }
+      slot_2:        { z: 0.1115,  shoulder: -0.796035, elbow: 4.661097,   wrist: 0.847327 }
+      slot_3:        { z: 0.2225, shoulder: -0.796035, elbow: 4.661097,   wrist: 0.847327 }
+      slot_4:        { z: 0.3335,  shoulder: -0.796035, elbow: 4.661097,   wrist: 0.847327 }
+      shaker_1:      { z: 0.0116, shoulder: 0.519818,  elbow: 4.790527,   wrist: -0.597956 }
+      shaker_2:      { z: 0.0116, shoulder: -0.519818, elbow: 1.492659,   wrist: 0.597956 }
+      cytoflex_tray: { z: 0.051,  shoulder: 0.400605,  elbow: 1.584233,   wrist: 1.156755 }
+  - model: plate-fridge
+    device_name: fridge
+    port: 50055
+    pos: [-0.0495, -0.42, 0]
+  - model: bioshake-3000-elm
+    device_name: shaker_1
+    port: 50056
+    pos: [0.36, -0.13, 0]
+  - model: bioshake-3000-elm
+    device_name: shaker_2
+    port: 50057
+    pos: [0.36, 0.13, 0]
+  - model: beckman-cytoflex
+    device_name: cytoflex
+    port: 50054
+    pos: [-0.208, 0.34, 0.061]
+
+labware:
+  - name: riser
+    mjcf: ../python/aemulus/assets/riser/riser.xml
+    pos: [-0.208, 0.34, 0]
+  - name: plate_1
+    mjcf: ../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml
+    pos: [0.0455, -0.368, 0.0385]
+    free: true
+  - name: plate_2
+    mjcf: ../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml
+    pos: [0.0455, -0.368, 0.1495]
+    free: true
+  - name: plate_3
+    mjcf: ../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml
+    pos: [0.0455, -0.368, 0.2605]
+    free: true

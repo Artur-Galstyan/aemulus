@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use aemulus_proto::{
     sila2::{
@@ -11,6 +11,7 @@ use aemulus_proto::{
             readers::platereader::v1::plate_reader_server::PlateReaderServer,
             robots::pf400::v1::pf400_server::Pf400Server,
             shakers::shakercontroller::v1::shaker_controller_server::ShakerControllerServer,
+            storage::platehotel::v1::plate_hotel_server::PlateHotelServer,
         },
         org::silastandard::core::silaservice::v1::si_la_service_server::SiLaServiceServer,
     },
@@ -25,23 +26,19 @@ use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 
 use crate::{
     devices::{
-        pf400::sim::Pf400Sim, reader::sim::ReaderSim, shaker::sim::ShakerSim,
+        hotel::sim::HotelSim, pf400::sim::Pf400Sim, reader::sim::ReaderSim, shaker::sim::ShakerSim,
         starlet::sim::StarletSim,
     },
     models::Kind,
     sila_service::{
-        PF400, PIPETTING, PLATE_READER, SHAKER_CONTROLLER, SILA_SERVICE, STARLET, SilaService,
-        TIP_HANDLING,
+        PF400, PIPETTING, PLATE_HOTEL, PLATE_READER, SHAKER_CONTROLLER, SILA_SERVICE, STARLET,
+        SilaService, TIP_HANDLING,
     },
 };
 
 pub mod devices;
 pub mod models;
 mod sila_service;
-
-pub async fn sim_time(sim: &mut SimServiceClient<Channel>) -> Result<f64, tonic::Status> {
-    Ok(sim.get_time(GetTimeRequest {}).await?.into_inner().time)
-}
 
 pub async fn serve_sim(
     device_name: String,
@@ -68,6 +65,7 @@ pub async fn serve_sim(
         Kind::Shaker(_) => vec![SILA_SERVICE, SHAKER_CONTROLLER],
         Kind::LiquidHandler(..) => vec![SILA_SERVICE, PIPETTING, STARLET, TIP_HANDLING],
         Kind::PlateReader(_) => vec![SILA_SERVICE, PLATE_READER],
+        Kind::PlateHotel(_) => vec![SILA_SERVICE, PLATE_HOTEL],
     };
 
     let uuid = uuid::Uuid::new_v4().to_string();
@@ -97,6 +95,14 @@ pub async fn serve_sim(
     });
 
     let router = match model.kind() {
+        Kind::PlateHotel(spec) => server.add_service(
+            PlateHotelServer::new(HotelSim {
+                sim,
+                device_name,
+                spec,
+            })
+            .accept_compressed(CompressionEncoding::Gzip),
+        ),
         Kind::Scara(spec) => server.add_service(
             Pf400Server::new(Pf400Sim {
                 sim,

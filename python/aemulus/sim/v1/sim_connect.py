@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetTimeRequest, GetTimeResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -56,6 +56,9 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def set_speed(self, request: SetSpeedRequest, ctx: RequestContext[SetSpeedRequest, SetSpeedResponse], /) -> SetSpeedResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def get_sensor(self, request: GetSensorRequest, ctx: RequestContext[GetSensorRequest, GetSensorResponse], /) -> GetSensorResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -174,6 +177,17 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.set_speed,
+                ),
+                "/aemulus.sim.v1.SimService/GetSensor": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetSensor",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetSensorRequest,
+                        output=GetSensorResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.get_sensor,
                 ),
             },
             interceptors=interceptors,
@@ -369,6 +383,26 @@ class SimServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    async def get_sensor(
+        self,
+        request: GetSensorRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetSensorResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSensor",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetSensorRequest,
+                output=GetSensorResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
@@ -396,6 +430,9 @@ class SimServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def set_speed(self, request: SetSpeedRequest, ctx: RequestContext[SetSpeedRequest, SetSpeedResponse], /) -> SetSpeedResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def get_sensor(self, request: GetSensorRequest, ctx: RequestContext[GetSensorRequest, GetSensorResponse], /) -> GetSensorResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -512,6 +549,17 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.set_speed,
+                ),
+                "/aemulus.sim.v1.SimService/GetSensor": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetSensor",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetSensorRequest,
+                        output=GetSensorResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.get_sensor,
                 ),
             },
             interceptors=interceptors,
@@ -701,6 +749,26 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=SetSpeedRequest,
                 output=SetSpeedResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def get_sensor(
+        self,
+        request: GetSensorRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetSensorResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSensor",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetSensorRequest,
+                output=GetSensorResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
             ),

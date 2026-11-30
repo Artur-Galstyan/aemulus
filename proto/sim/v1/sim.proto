@@ -78,6 +78,14 @@ message SetSpeedRequest {
 
 message SetSpeedResponse {}
 
+message GetSensorRequest {
+  string sensor = 1;  // for example "fridge/slot_3"
+}
+
+message GetSensorResponse {
+  repeated double values = 1;  // a touch sensor has one value: the normal force in N, 0 when nothing touches
+}
+
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
   rpc SetActuator(SetActuatorRequest) returns (SetActuatorResponse);
@@ -88,4 +96,5 @@ service SimService {
   rpc Reset(ResetRequest) returns (ResetResponse);
   rpc GetTime(GetTimeRequest) returns (GetTimeResponse);
   rpc SetSpeed(SetSpeedRequest) returns (SetSpeedResponse);
+  rpc GetSensor(GetSensorRequest) returns (GetSensorResponse);
 }
