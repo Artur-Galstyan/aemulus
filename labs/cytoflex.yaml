@@ -1,10 +1,12 @@
 # A PF400 that moves a plate between a nest and a CytoFLEX. Run it with examples/cytoflex_demo.py.
 # The CytoFLEX stands on a 60 mm riser: the PF400 gripper cannot reach a plate lower than 54 mm.
 # Labware paths are relative to this file.
+sim_url: http://127.0.0.1:50051
 devices:
   - model: precise-pf400
     device_name: pf400
     port: 50052
+    server_url: 127.0.0.1
     pos: [-0.22, -0.57, 0]
     named_positions:
       home:          { z: 0.27,  shoulder: 0.0,         elbow: 3.14159265, wrist: 3.14159265 }
@@ -13,6 +15,7 @@ devices:
   - model: beckman-cytoflex
     device_name: cytoflex
     port: 50054
+    server_url: 127.0.0.1
     pos: [-0.428, -0.91, 0.061]
 
 labware:

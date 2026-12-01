@@ -145,7 +145,7 @@ async def main(view=False):
     if view:
         lab.view()
     for port in (50052, 50054, 50055, 50056):
-        wait_for_port(port)
+        wait_for_port("127.0.0.1", port)
 
     def connect(client, port, transport):
         return client(

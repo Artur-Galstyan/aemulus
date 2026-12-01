@@ -43,10 +43,13 @@ mod sila_service;
 pub async fn serve_sim(
     device_name: String,
     model: models::ModelIdentifier,
+    sim_url: String,
+    server_url: String,
     port: u16,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let sim = SimServiceClient::new(Channel::from_static("http://127.0.0.1:50051").connect_lazy());
-    // Only pages on this machine may call the device from a browser.
+    let sim = SimServiceClient::new(Channel::from_shared(sim_url)?.connect_lazy());
+    let server_url = server_url.as_str();
+
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|origin, _| {
             let origin = origin.as_bytes();
@@ -157,7 +160,7 @@ pub async fn serve_sim(
 
     router
         .add_service(sila_service)
-        .serve(format!("127.0.0.1:{port}").parse()?)
+        .serve(format!("{server_url}:{port}").parse()?)
         .await?;
     Ok(())
 }
@@ -165,13 +168,15 @@ pub async fn serve_sim(
 pub fn start_sim_server(
     device_name: String,
     model: models::ModelIdentifier,
+    sim_url: String,
+    server_url: String,
     port: u16,
 ) -> std::io::Result<()> {
     let runtime = tokio::runtime::Runtime::new()?;
 
     std::thread::spawn(move || {
-        let result: Result<(), Box<dyn std::error::Error>> =
-            runtime.block_on(async { serve_sim(device_name, model, port).await });
+        let result: Result<(), Box<dyn std::error::Error>> = runtime
+            .block_on(async { serve_sim(device_name, model, sim_url, server_url, port).await });
         if let Err(e) = result {
             tracing::error!("sim server error: {e}");
         }

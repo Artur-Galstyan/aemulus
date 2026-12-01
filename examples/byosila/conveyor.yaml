@@ -2,11 +2,13 @@
 # The conveyor has no built-in server: bring your own SiLA server and drive
 # the conveyor/* joints and actuators through SimService on port 50051.
 # Paths are relative to this file.
+sim_url: http://127.0.0.1:50051
 devices:
   - device_name: conveyor
     mjcf: conveyor.xml
     pos: [0, 0, 0.75]
     port: 50058
+    server_url: 127.0.0.1
 labware:
   - name: table
     mjcf: table.xml

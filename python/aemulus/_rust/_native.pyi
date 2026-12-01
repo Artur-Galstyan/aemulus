@@ -8,4 +8,6 @@ class ModelIdentifier:
     BeckmanCytoflex: ClassVar[ModelIdentifier]
     PlateFridge: ClassVar[ModelIdentifier]
 
-def start_sim_server(device_name: str, model: ModelIdentifier, port: int) -> None: ...
+def start_sim_server(
+    device_name: str, model: ModelIdentifier, sim_url: str, server_url: str, port: int
+) -> None: ...

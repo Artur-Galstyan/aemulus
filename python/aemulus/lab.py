@@ -8,6 +8,7 @@ from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 import mujoco.viewer
 import numpy as np
@@ -186,18 +187,26 @@ def load_lab(lab_file_path: Path) -> Lab:
         replace(Labware(**l), mjcf=str(lab_file_path.parent / l["mjcf"]))
         for l in lab.get("labware", [])
     ] or None
-    return create_lab(devices, labware)
+    return create_lab(devices, labware, lab.get("sim_url", None))
 
 
-def create_lab(devices: list[Device], labware: list[Labware] | None = None) -> Lab:
+def create_lab(
+    devices: list[Device],
+    labware: list[Labware] | None = None,
+    sim_url: str | None = None,
+) -> Lab:
     for device in devices:
         if device.address is None and isinstance(device, PredefinedDevice):
-            device.start_sim_server()
+            if sim_url is None:
+                raise ValueError("sim_url is None, but device is a PredefinedDevice")
+            device.start_sim_server(sim_url)
 
     lab = Lab(devices, labware)
     if labware or any(device.address is None for device in devices):
+        if sim_url is None:
+            raise ValueError("sim_url is None, but trying to run a simulation")
         lab.sim = SimServer(lab)
-        run_sim(lab.sim)
+        run_sim(lab.sim, sim_url)
     return lab
 
 
@@ -391,26 +400,31 @@ class SimServer(SimService):
         return GetSensorResponse(values=self.data.sensor(request.sensor).data.tolist())
 
 
-def wait_for_port(port: int, timeout: float = 10.0) -> None:
+def wait_for_port(url: str, port: int, timeout: float = 10.0) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
-            socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+            socket.create_connection((url, port), timeout=0.2).close()
             return
         except OSError:
             time.sleep(0.05)
     raise TimeoutError(f"port {port} did not open")
 
 
-def run_sim(sim_server: SimServer, port: int = 50051) -> None:
+def run_sim(sim_server: SimServer, sim_url: str) -> None:
     """
     Starts the SiLA server for the simulation as well as the
     MuJoCo simulation itself in a thread.
     """
+    url = urlsplit(sim_url)
+    if not url.port:
+        raise ValueError("sim_url must include a port")
+    if not url.hostname:
+        raise ValueError("sim_url must include a hostname")
 
     def _run_server():
         config = Config()
-        config.bind = [f"127.0.0.1:{port}"]
+        config.bind = [f"{url.hostname}:{url.port}"]
         # The device servers poll joints over one connection for the whole run.
         config.keep_alive_max_requests = sys.maxsize
 
@@ -430,5 +444,5 @@ def run_sim(sim_server: SimServer, port: int = 50051) -> None:
                 time.sleep(remaining)
 
     threading.Thread(target=_run_server, daemon=True).start()
-    wait_for_port(port)
+    wait_for_port(url.hostname, url.port)
     threading.Thread(target=_loop, daemon=True).start()

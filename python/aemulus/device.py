@@ -13,6 +13,7 @@ class Device:
     mjcf: str
 
     port: int
+    server_url: str
 
     address: str | None = None
     pos: tuple[float, float, float] | None = None
@@ -26,8 +27,10 @@ class Device:
 class PredefinedDevice(Device):
     device_id: ClassVar[ModelIdentifier]
 
-    def start_sim_server(self) -> None:
+    def start_sim_server(self, sim_url: str) -> None:
         if self.address is not None:
             raise ValueError("address is not None, sim mode is disabled")
 
-        start_sim_server(self.device_name, self.device_id, self.port)
+        start_sim_server(
+            self.device_name, self.device_id, sim_url, self.server_url, self.port
+        )

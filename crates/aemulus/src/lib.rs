@@ -3,9 +3,16 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 #[pyfunction]
-fn start_sim_server(device_name: String, model: ModelIdentifier, port: u16) -> PyResult<()> {
+fn start_sim_server(
+    device_name: String,
+    model: ModelIdentifier,
+    sim_url: String,
+    server_url: String,
+    port: u16,
+) -> PyResult<()> {
     let _ = tracing_subscriber::fmt::try_init();
-    if let Err(e) = aemulus_servers::start_sim_server(device_name, model, port) {
+    if let Err(e) = aemulus_servers::start_sim_server(device_name, model, sim_url, server_url, port)
+    {
         return Err(PyValueError::new_err(e));
     }
 

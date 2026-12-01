@@ -98,8 +98,8 @@ async def main(view=False):
     positions = next(d for d in lab.devices if d.device_name == "pf400").named_positions
     if view:
         lab.view()
-    wait_for_port(50052)
-    wait_for_port(50054)
+    wait_for_port("127.0.0.1", 50052)
+    wait_for_port("127.0.0.1", 50054)
     async with (
         HTTPTransport(http_version=HTTPVersion.HTTP2) as transport,
         Pf400Client(

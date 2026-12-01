@@ -50,11 +50,19 @@ async def move_joints(
 async def main() -> None:
     lab = create_lab(
         [
-            STARlet(device_name="starlet", port=50053, pos=(0, 0, 0)),
-            PF400(device_name="pf400", port=50052, pos=(-0.22, -0.57, 0)),
-        ]
+            STARlet(
+                device_name="starlet", port=50053, server_url="127.0.0.1", pos=(0, 0, 0)
+            ),
+            PF400(
+                device_name="pf400",
+                port=50052,
+                server_url="127.0.0.1",
+                pos=(-0.22, -0.57, 0),
+            ),
+        ],
+        sim_url="http://127.0.0.1:50051",
     )
-    wait_for_port(50052)
+    wait_for_port("127.0.0.1", 50052)
     async with (
         HTTPTransport(http_version=HTTPVersion.HTTP2) as transport,
         Pf400Client(

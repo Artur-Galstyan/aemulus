@@ -1,10 +1,12 @@
 # A PF400 in the middle of a plate fridge, 2 shakers, and a CytoFLEX. Run it with examples/fridge_demo.py.
 # The fridge door faces the PF400. The slots differ only in z, so the PF400 enters every slot from fridge_out.
 # Labware paths are relative to this file.
+sim_url: http://127.0.0.1:50051
 devices:
   - model: precise-pf400
     device_name: pf400
     port: 50052
+    server_url: 127.0.0.1
     pos: [0, 0, 0]
     named_positions:
       home:          { z: 0.27,   shoulder: 0.0,       elbow: 3.14159265, wrist: 3.14159265 }
@@ -19,18 +21,22 @@ devices:
   - model: plate-fridge
     device_name: fridge
     port: 50055
+    server_url: 127.0.0.1
     pos: [-0.0495, -0.42, 0]
   - model: bioshake-3000-elm
     device_name: shaker_1
     port: 50056
+    server_url: 127.0.0.1
     pos: [0.36, -0.13, 0]
   - model: bioshake-3000-elm
     device_name: shaker_2
     port: 50057
+    server_url: 127.0.0.1
     pos: [0.36, 0.13, 0]
   - model: beckman-cytoflex
     device_name: cytoflex
     port: 50054
+    server_url: 127.0.0.1
     pos: [-0.208, 0.34, 0.061]
 
 labware:

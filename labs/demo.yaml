@@ -1,13 +1,16 @@
 # The STARlet demo lab from examples/starlet_demo.py.
 # Labware paths are relative to this file.
+sim_url: http://127.0.0.1:50051
 devices:
   - model: hamilton-starlet
     device_name: starlet
     port: 50053
+    server_url: 127.0.0.1
     pos: [0, 0, 0]
   - model: precise-pf400
     device_name: pf400
     port: 50052
+    server_url: 127.0.0.1
     pos: [-0.22, -0.57, 0]
     named_positions:  # from examples/starlet_demo.py
       home:   { z: 0.27,    shoulder: 0.0,         elbow: 3.14159265, wrist: 3.14159265 }
@@ -17,6 +20,7 @@ devices:
   - model: beckman-cytoflex
     device_name: cytoflex
     port: 50054
+    server_url: 127.0.0.1
     pos: [-0.87, -0.51, 0]  # behind the PF400; the open tray is 0.34 m from the PF400 base
 
 labware:
