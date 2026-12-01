@@ -6,7 +6,7 @@ devices:
     device_name: pf400
     port: 50052
     pos: [-0.22, -0.57, 0]
-    positions:
+    named_positions:
       home:          { z: 0.27,  shoulder: 0.0,         elbow: 3.14159265, wrist: 3.14159265 }
       nest:          { z: 0.242, shoulder: 1.17581065,  elbow: 4.9665503,  wrist: -1.42997196 }
       cytoflex_tray: { z: 0.051, shoulder: -1.00562263, elbow: 5.72848055, wrist: -1.58126526 }

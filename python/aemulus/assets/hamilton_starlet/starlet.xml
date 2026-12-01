@@ -37,6 +37,9 @@
          plunger travel (60 mm), tip eject travel (10 mm), CO-RE paddle dimensions (36 x 4 x 60 mm),
          and actuator gains/force limits. -->
 <mujoco model="hamilton_starlet">
+  <custom>
+    <text name="tools" data="paddle0 paddle1 paddle2 paddle3 paddle4 paddle5 paddle6 paddle7"/>
+  </custom>
   <compiler angle="degree" autolimits="true"/>
 
   <default>

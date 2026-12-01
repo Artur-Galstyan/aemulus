@@ -1,0 +1,21 @@
+<!-- A simple linear conveyor: a 1 m rail with a carriage that carries one plate.
+     Origin: center of the footprint on the mount surface. x is the travel direction.
+     belt = 0 is the left end (x = -0.4), belt = 0.8 is the right end (x = 0.4).
+     The force limit keeps the acceleration low, so the plate does not slide on the carriage. -->
+<mujoco model="conveyor">
+  <custom>
+    <text name="tools" data="carriage"/>
+  </custom>
+  <worldbody>
+    <body name="conveyor">
+      <geom name="rail" type="box" size="0.5 0.06 0.015" pos="0 0 0.015" rgba="0.3 0.3 0.32 1"/>
+      <body name="carriage" pos="-0.4 0 0.03">
+        <joint name="belt" type="slide" axis="1 0 0" range="0 0.8" damping="10"/>
+        <geom name="carriage" type="box" size="0.065 0.045 0.005" pos="0 0 0.005" mass="0.2" rgba="0.2 0.5 0.8 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="belt" joint="belt" kp="200" ctrlrange="0 0.8" forcerange="-1 1"/>
+  </actuator>
+</mujoco>

@@ -141,7 +141,7 @@ async def main(view=False):
     if view and sys.platform == "darwin" and mujoco.viewer._MJPYTHON is None:  # ty: ignore[missing-attribute]
         raise SystemExit("On macOS use: uv run mjpython examples/fridge_demo.py --view")
     lab = load_lab(LAB)
-    positions = next(d for d in lab.devices if d.device_name == "pf400").positions
+    positions = next(d for d in lab.devices if d.device_name == "pf400").named_positions
     if view:
         lab.view()
     for port in (50052, 50054, 50055, 50056):

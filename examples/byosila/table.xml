@@ -1,0 +1,16 @@
+<!-- A plain lab table, 1200 x 600 mm, top surface 750 mm above the floor.
+     Origin: center of the footprint on the floor. -->
+<mujoco model="table">
+  <default>
+    <geom type="box" rgba="0.6 0.5 0.4 1"/>
+  </default>
+  <worldbody>
+    <body name="table">
+      <geom name="top" size="0.6 0.3 0.02" pos="0 0 0.73"/>
+      <geom name="leg_1" size="0.02 0.02 0.355" pos="0.56 0.26 0.355"/>
+      <geom name="leg_2" size="0.02 0.02 0.355" pos="-0.56 0.26 0.355"/>
+      <geom name="leg_3" size="0.02 0.02 0.355" pos="0.56 -0.26 0.355"/>
+      <geom name="leg_4" size="0.02 0.02 0.355" pos="-0.56 -0.26 0.355"/>
+    </body>
+  </worldbody>
+</mujoco>

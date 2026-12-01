@@ -30,7 +30,7 @@ from mujoco import (
     mjtState,
 )
 
-from aemulus.device import Device
+from aemulus.device import Device, PredefinedDevice
 from aemulus.labware import Labware
 from aemulus.models import MODELS
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
@@ -174,7 +174,14 @@ def load_lab(lab_file_path: Path) -> Lab:
     with open(lab_file_path, "r") as f:
         lab = yaml.safe_load(f)
 
-    devices: list[Device] = [MODELS[d.pop("model")](**d) for d in lab["devices"]]
+    devices: list[Device] = []
+    for d in lab.get("devices", []):
+        if "model" in d:
+            device = MODELS[d.pop("model")](**d)
+        else:
+            device = Device(**d | {"mjcf": str(lab_file_path.parent / d["mjcf"])})
+        devices.append(device)
+
     labware = [
         replace(Labware(**l), mjcf=str(lab_file_path.parent / l["mjcf"]))
         for l in lab.get("labware", [])
@@ -183,6 +190,10 @@ def load_lab(lab_file_path: Path) -> Lab:
 
 
 def create_lab(devices: list[Device], labware: list[Labware] | None = None) -> Lab:
+    for device in devices:
+        if device.address is None and isinstance(device, PredefinedDevice):
+            device.start_sim_server()
+
     lab = Lab(devices, labware)
     if labware or any(device.address is None for device in devices):
         lab.sim = SimServer(lab)
@@ -213,7 +224,6 @@ class Lab:
                 prefix = f"{device.device_name}/"
                 _collect_meshes(child, device.device_name, self.meshes)
                 spec.attach(child, prefix=prefix, frame=frame)
-                device.start_sim_server()
 
         for item in labware or []:
             child = MjSpec.from_file(item.mjcf)
@@ -231,7 +241,9 @@ class Lab:
         self.model = spec.compile()
         self.xml = spec.to_xml()
         self.tools_by_owner = {
-            device.device_name: device.tool_bodies for device in devices
+            t.name.removesuffix("/tools"): frozenset(t.data.split())
+            for t in spec.texts
+            if t.name.endswith("/tools")
         }
 
     def labware_pos(self, name: str) -> Float[np.ndarray, "3"]:

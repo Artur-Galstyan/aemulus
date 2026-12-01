@@ -8,6 +8,9 @@
      Estimates, not vendor values: the masses, the height of the housing, the ELM travel (1.5 mm), and the ELM force.
      The meshes are for the display only. Boxes and cylinders are the collision shapes. -->
 <mujoco model="bioshake">
+  <custom>
+    <text name="tools" data="shaker_plate elm_a elm_b"/>
+  </custom>
   <compiler angle="degree" autolimits="true" meshdir="meshes"/>
 
   <default>

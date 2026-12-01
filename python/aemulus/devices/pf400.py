@@ -1,12 +1,13 @@
 import typing
+from dataclasses import dataclass
 from importlib.resources import files
 
 from aemulus._rust._native import ModelIdentifier
-from aemulus.device import Device
+from aemulus.device import PredefinedDevice
 
 
 @typing.final
-class PF400(Device):
-    mjcf = str(files("aemulus") / "assets/pf400/pf400.xml")
+@dataclass(frozen=True)
+class PF400(PredefinedDevice):
+    mjcf: str = str(files("aemulus") / "assets/pf400/pf400.xml")
     device_id = ModelIdentifier.PrecisePf400
-    tool_bodies = frozenset({"gripper", "finger_left", "finger_right"})

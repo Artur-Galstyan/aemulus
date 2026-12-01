@@ -6,7 +6,7 @@ devices:
     device_name: pf400
     port: 50052
     pos: [0, 0, 0]
-    positions:
+    named_positions:
       home:          { z: 0.27,   shoulder: 0.0,       elbow: 3.14159265, wrist: 3.14159265 }
       fridge_out:    { z: 0.0035, shoulder: -0.414688, elbow: 3.753492,   wrist: 1.373584 }
       slot_1:        { z: 0.0005, shoulder: -0.796035, elbow: 4.661097,   wrist: 0.847327 }

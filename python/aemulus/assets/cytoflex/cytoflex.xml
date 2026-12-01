@@ -7,6 +7,9 @@
      Estimates from photos, not vendor values: the slot, the tray, the drawer travel, and the sample station.
      The meshes are for the display only. Boxes are the collision shapes. -->
 <mujoco model="cytoflex">
+  <custom>
+    <text name="tools" data="tray"/>
+  </custom>
   <compiler angle="degree" autolimits="true" meshdir="meshes"/>
 
   <default>

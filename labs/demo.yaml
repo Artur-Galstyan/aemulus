@@ -9,7 +9,7 @@ devices:
     device_name: pf400
     port: 50052
     pos: [-0.22, -0.57, 0]
-    positions:  # from examples/starlet_demo.py
+    named_positions:  # from examples/starlet_demo.py
       home:   { z: 0.27,    shoulder: 0.0,         elbow: 3.14159265, wrist: 3.14159265 }
       nest:   { z: 0.242,   shoulder: -0.64065778, elbow: 1.63695580, wrist: 6.85768362 }
       site_a: { z: 0.24815, shoulder: 0.25391750,  elbow: 2.00449014, wrist: 5.59557399 }

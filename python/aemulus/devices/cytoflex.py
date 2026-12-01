@@ -1,12 +1,13 @@
 import typing
+from dataclasses import dataclass
 from importlib.resources import files
 
 from aemulus._rust._native import ModelIdentifier
-from aemulus.device import Device
+from aemulus.device import PredefinedDevice
 
 
 @typing.final
-class CytoFLEX(Device):
-    mjcf = str(files("aemulus") / "assets/cytoflex/cytoflex.xml")
+@dataclass(frozen=True)
+class CytoFLEX(PredefinedDevice):
+    mjcf: str = str(files("aemulus") / "assets/cytoflex/cytoflex.xml")
     device_id = ModelIdentifier.BeckmanCytoflex
-    tool_bodies = frozenset({"tray"})

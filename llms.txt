@@ -1,0 +1,35 @@
+# aemulus
+
+> aemulus simulates lab devices in MuJoCo. A lab yaml lists devices and labware.
+> aemulus attaches each MJCF to one scene and serves it through SimService (port 50051).
+> Built-in devices come with their own SiLA servers. You can also bring your own device:
+> give it an MJCF, and your own SiLA server drives it through SimService.
+
+## Writing a device MJCF
+
+- Units are meters and kilograms. z points up.
+- Origin: the center of the footprint, on the mount surface.
+- aemulus adds the prefix `<device_name>/` to every name. Your SiLA server uses the prefixed
+  names in SimService, for example `SetActuator("conveyor/belt", 0.8)` and `GetJoint("conveyor/belt")`.
+- Give every joint that your server moves an actuator, and give both clear names.
+- Use simple boxes and cylinders as collision geoms. Meshes are for display only
+  (`contype="0" conaffinity="0"`).
+- Geoms of different devices and labware must not overlap at the start. Touching is allowed.
+- List the moving bodies that may touch labware (grippers, carriages, trays) in a custom text
+  named `tools`, separated by spaces. Contact between labware and any other moving body is a
+  collision, and the simulation stops:
+
+  ```xml
+  <custom>
+    <text name="tools" data="carriage"/>
+  </custom>
+  ```
+
+- Limit actuator forces (`forcerange`) so that a carried plate does not slide.
+- Write a comment at the top: what the device is, the origin, the meaning of joint values,
+  and which values are estimates.
+
+## Example
+
+- examples/byosila/conveyor.yaml: a table and a conveyor with no built-in server.
+- examples/byosila/conveyor.xml: the conveyor MJCF.
