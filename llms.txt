@@ -31,5 +31,5 @@
 
 ## Example
 
-- examples/byosila/conveyor.yaml: a table and a conveyor with no built-in server.
+- examples/byosila/conveyor.json: a table and a conveyor with no built-in server.
 - examples/byosila/conveyor.xml: the conveyor MJCF.

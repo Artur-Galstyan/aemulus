@@ -14,7 +14,7 @@ dependencies = [
     "jaxtyping>=0.3.11",
     "loguru>=0.8.0",
     "protobuf-py>=0.7.0",
-    "pyyaml>=6.0.4",
+    "pydantic>=2.14.4",
     "typed-mujoco",
 ]
 

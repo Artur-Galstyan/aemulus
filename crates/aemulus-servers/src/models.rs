@@ -52,7 +52,6 @@ pub enum Kind {
     PlateHotel(HotelSpec),
 }
 
-#[cfg_attr(feature = "python", pyo3::pyclass(eq, eq_int, from_py_object))]
 #[derive(Clone, Copy, PartialEq, clap::ValueEnum)]
 pub enum ModelIdentifier {
     PrecisePf400,

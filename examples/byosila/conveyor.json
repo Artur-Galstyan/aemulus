@@ -1,0 +1,24 @@
+{
+  "sim_url": "http://127.0.0.1:50051",
+  "simulated": [
+    {
+      "name": "conveyor",
+      "mjcf": "conveyor.xml",
+      "pos": [0, 0, 0.75],
+      "server": {"url": "127.0.0.1", "port": 50058}
+    }
+  ],
+  "labware": [
+    {
+      "name": "table",
+      "mjcf": "table.xml",
+      "pos": [0, 0, 0]
+    },
+    {
+      "name": "plate_1",
+      "mjcf": "../../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
+      "pos": [-0.4, 0, 0.79],
+      "free": true
+    }
+  ]
+}

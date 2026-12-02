@@ -7,12 +7,11 @@ from collections.abc import AsyncIterator
 from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal, Union
 from urllib.parse import urlsplit
 
 import mujoco.viewer
 import numpy as np
-import yaml
 from connectrpc.code import Code
 from connectrpc.errors import ConnectError
 from hypercorn import Config
@@ -30,8 +29,10 @@ from mujoco import (
     mj_step,
     mjtState,
 )
+from pydantic import BaseModel, Field
 
-from aemulus.device import Device, PredefinedDevice
+from aemulus._rust._native import start_sim_server
+from aemulus.device import BuiltinDevice, Device, Server, SimulatedDevice
 from aemulus.labware import Labware
 from aemulus.models import MODELS
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
@@ -172,69 +173,53 @@ def check_contact(
 
 
 def load_lab(lab_file_path: Path) -> Lab:
-    with open(lab_file_path, "r") as f:
-        lab = yaml.safe_load(f)
-
-    devices: list[Device] = []
-    for d in lab.get("devices", []):
-        if "model" in d:
-            device = MODELS[d.pop("model")](**d)
-        else:
-            device = Device(**d | {"mjcf": str(lab_file_path.parent / d["mjcf"])})
-        devices.append(device)
-
-    labware = [
-        replace(Labware(**l), mjcf=str(lab_file_path.parent / l["mjcf"]))
-        for l in lab.get("labware", [])
-    ] or None
-    return create_lab(devices, labware, lab.get("sim_url", None))
+    lab_setup = LabSetup.model_validate_json(lab_file_path.read_text())
+    return create_lab(lab_setup)
 
 
 def create_lab(
-    devices: list[Device],
-    labware: list[Labware] | None = None,
-    sim_url: str | None = None,
+    lab_setup: LabSetup,
 ) -> Lab:
-    for device in devices:
-        if device.address is None and isinstance(device, PredefinedDevice):
-            if sim_url is None:
-                raise ValueError("sim_url is None, but device is a PredefinedDevice")
-            device.start_sim_server(sim_url)
-
-    lab = Lab(devices, labware)
-    if labware or any(device.address is None for device in devices):
-        if sim_url is None:
-            raise ValueError("sim_url is None, but trying to run a simulation")
-        lab.sim = SimServer(lab)
-        run_sim(lab.sim, sim_url)
+    lab = Lab(lab_setup)
+    lab.sim = SimServer(lab)
+    run_sim(lab.sim, lab_setup.sim_url)
     return lab
 
 
+class LabSetup(BaseModel):
+    sim_url: str
+    builtin: list[BuiltinDevice] = []
+    simulated: list[SimulatedDevice] = []
+    real: list[Device] = []
+    labware: list[Labware] = []
+
+
 class Lab:
-    devices: list[Device]
+    lab_setup: LabSetup
     model: MjModel
     sim: SimServer | None
     meshes: dict[str, bytes]
     labware_bodies: dict[str, str]
     tools_by_owner: dict[str, frozenset[str]]
 
-    def __init__(self, devices: list[Device], labware: list[Labware] | None = None):
-        self.devices = devices
+    def __init__(self, lab_setup: LabSetup):
+        self.lab_setup = lab_setup
         self.sim = None
         self.labware_bodies = {}
         self.meshes = {}
         spec = MjSpec.from_file(str(files("aemulus") / "assets/lab.xml"))
-        for device in self.devices:
-            if device.address is None:
-                if device.pos is None:
-                    raise ValueError(f"Device {device.device_name} has no position")
-                child = MjSpec.from_file(device.mjcf)
-                frame = spec.worldbody.add_frame(pos=device.pos)
-                prefix = f"{device.device_name}/"
-                _collect_meshes(child, device.device_name, self.meshes)
-                spec.attach(child, prefix=prefix, frame=frame)
 
-        for item in labware or []:
+        for device in self.lab_setup.builtin:
+            device.start_sim_server(self.lab_setup.sim_url)
+
+        for device in [*self.lab_setup.builtin, *self.lab_setup.simulated]:
+            child = MjSpec.from_file(device.mjcf)
+            frame = spec.worldbody.add_frame(pos=device.pos)
+            prefix = f"{device.name}/"
+            _collect_meshes(child, device.name, self.meshes)
+            spec.attach(child, prefix=prefix, frame=frame)
+
+        for item in self.lab_setup.labware or []:
             child = MjSpec.from_file(item.mjcf)
             root_body = child.worldbody.bodies[0]
             root_name = root_body.name
@@ -300,7 +285,7 @@ class SimServer(SimService):
 
     def __init__(self, lab: Lab):
         self.lab = lab
-        self.devices = [device for device in lab.devices if device.address is None]
+        self.devices = [*lab.lab_setup.builtin, *lab.lab_setup.simulated]
         self.data = MjData(self.lab.model)
         self.state = self.reset_sim()
         joints = self.lab.model.actuator_trnid[:, 0]
@@ -374,8 +359,8 @@ class SimServer(SimService):
         self, request: ListDevicesRequest, ctx, /
     ) -> ListDevicesResponse:
         devices = []
-        for d in self.lab.devices:
-            devices.append(DeviceProto(name=d.device_name, port=d.port))
+        for d in [*self.lab.lab_setup.builtin, *self.lab.lab_setup.simulated]:
+            devices.append(DeviceProto(name=d.name, port=d.server.port))
         return ListDevicesResponse(devices=devices)
 
     async def reset(self, request: ResetRequest, ctx, /) -> ResetResponse:
@@ -417,7 +402,7 @@ def run_sim(sim_server: SimServer, sim_url: str) -> None:
     MuJoCo simulation itself in a thread.
     """
     url = urlsplit(sim_url)
-    if not url.port:
+    if url.port is None:
         raise ValueError("sim_url must include a port")
     if not url.hostname:
         raise ValueError("sim_url must include a hostname")

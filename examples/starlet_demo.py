@@ -8,9 +8,10 @@ from importlib.resources import files
 
 import mujoco.viewer
 import numpy as np
+from aemulus.device import Server
 from aemulus.devices.pf400 import PF400
 from aemulus.devices.starlet import TIP_50UL_LENGTH, STARlet
-from aemulus.lab import create_lab, wait_for_port
+from aemulus.lab import LabSetup, create_lab, wait_for_port
 from aemulus.labware import Labware, well_xy
 from aemulus.sila2.Pf400_connect import Pf400Client
 from aemulus.sila2.Pf400_pb import (
@@ -129,10 +130,14 @@ async def main(view=False):
         )
     assets = files("aemulus") / "assets"
     starlet = STARlet(
-        device_name="starlet", port=50053, server_url="127.0.0.1", pos=(0, 0, 0)
+        name="starlet",
+        server=Server(url="127.0.0.1", port=50053),
+        pos=(0, 0, 0),
     )
     pf400 = PF400(
-        device_name="pf400", port=50052, server_url="127.0.0.1", pos=(-0.22, -0.57, 0)
+        name="pf400",
+        server=Server(url="127.0.0.1", port=50052),
+        pos=(-0.22, -0.57, 0),
     )
     # Carriers stand on the deck tracks, front edge on the deck front (y = -0.3345 m).
     # Track n has its left edge at x = -0.3375 + (n - 1) * 0.0225 m; each carrier is 6 tracks wide.
@@ -143,47 +148,49 @@ async def main(view=False):
     carrier_b = (0.1125, -0.086, 0.20)  # tracks 18 to 23
     tip_carrier = (0.270, -0.086, 0.20)  # tracks 25 to 30
     lab = create_lab(
-        [starlet, pf400],
-        labware=[
-            Labware(
-                "tip_carrier",
-                str(assets / "hamilton_carriers/tip_car_480.xml"),
-                tip_carrier,
-            ),
-            Labware(
-                "carrier_a",
-                str(assets / "hamilton_carriers/plt_car_l5ac.xml"),
-                carrier_a,
-            ),
-            Labware(
-                "reservoir_carrier",
-                str(assets / "hamilton_carriers/plt_car_l5ac.xml"),
-                reservoir_carrier,
-            ),
-            Labware(
-                "carrier_b",
-                str(assets / "hamilton_carriers/plt_car_l5ac.xml"),
-                carrier_b,
-            ),
-            Labware("nest", str(assets / "plate_nest/plate_nest.xml"), NEST),
-            Labware(
-                "plate",
-                str(assets / "nunc_96_plate/nunc_96_plate.xml"),
-                (NEST[0], NEST[1], NEST_Z),
-                free=True,
-            ),
-            Labware(
-                "tips_50",
-                str(assets / "hamilton_tip_rack/tip_rack_50ul.xml"),
-                (tip_carrier[0], SITE_0_Y, TIP_SITE_Z),
-            ),
-            Labware(
-                "reservoir",
-                str(assets / "reservoir/reservoir.xml"),
-                (reservoir_carrier[0], SITE_0_Y + 0.096, PLATE_SITE_Z),
-            ),
-        ],
-        sim_url="http://127.0.0.1:50051",
+        LabSetup(
+            sim_url="http://127.0.0.1:50051",
+            builtin=[starlet, pf400],
+            labware=[
+                Labware(
+                    "tip_carrier",
+                    str(assets / "hamilton_carriers/tip_car_480.xml"),
+                    tip_carrier,
+                ),
+                Labware(
+                    "carrier_a",
+                    str(assets / "hamilton_carriers/plt_car_l5ac.xml"),
+                    carrier_a,
+                ),
+                Labware(
+                    "reservoir_carrier",
+                    str(assets / "hamilton_carriers/plt_car_l5ac.xml"),
+                    reservoir_carrier,
+                ),
+                Labware(
+                    "carrier_b",
+                    str(assets / "hamilton_carriers/plt_car_l5ac.xml"),
+                    carrier_b,
+                ),
+                Labware("nest", str(assets / "plate_nest/plate_nest.xml"), NEST),
+                Labware(
+                    "plate",
+                    str(assets / "nunc_96_plate/nunc_96_plate.xml"),
+                    (NEST[0], NEST[1], NEST_Z),
+                    free=True,
+                ),
+                Labware(
+                    "tips_50",
+                    str(assets / "hamilton_tip_rack/tip_rack_50ul.xml"),
+                    (tip_carrier[0], SITE_0_Y, TIP_SITE_Z),
+                ),
+                Labware(
+                    "reservoir",
+                    str(assets / "reservoir/reservoir.xml"),
+                    (reservoir_carrier[0], SITE_0_Y + 0.096, PLATE_SITE_Z),
+                ),
+            ],
+        )
     )
     starlet.set_liquid("reservoir", 1000.0)
     if view:

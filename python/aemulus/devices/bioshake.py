@@ -1,13 +1,8 @@
 import typing
-from dataclasses import dataclass
-from importlib.resources import files
 
-from aemulus._rust._native import ModelIdentifier
-from aemulus.device import PredefinedDevice
+from aemulus.device import BuiltinDevice
 
 
 @typing.final
-@dataclass(frozen=True)
-class BioShake(PredefinedDevice):
-    mjcf: str = str(files("aemulus") / "assets/bioshake/bioshake.xml")
-    device_id = ModelIdentifier.QInstrumentsBioshake3000Elm
+class BioShake(BuiltinDevice):
+    model: str = "q-instruments-bioshake3000-elm"

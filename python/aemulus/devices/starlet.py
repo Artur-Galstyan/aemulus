@@ -1,13 +1,10 @@
 import math
 import threading
 import typing
-from dataclasses import dataclass, field
-from importlib.resources import files
-
-from aemulus._rust._native import ModelIdentifier
-from aemulus.device import Device, PredefinedDevice
+from aemulus.device import BuiltinDevice
 from aemulus.labware import sbs_96_offset
 from mujoco import MjData, MjModel, mjtGeom
+from pydantic import PrivateAttr
 
 TIP_50UL_LENGTH = 0.0504
 PLUNGER_UL_PER_M = 1000.0
@@ -34,13 +31,9 @@ class _StarletState:
 
 
 @typing.final
-@dataclass(frozen=True)
-class STARlet(PredefinedDevice):
-    mjcf: str = str(files("aemulus") / "assets/hamilton_starlet/starlet.xml")
-    device_id = ModelIdentifier.HamiltonStarlet
-    _state: _StarletState = field(
-        default_factory=_StarletState, init=False, repr=False, compare=False
-    )
+class STARlet(BuiltinDevice):
+    model: str = "hamilton-starlet"
+    _state: _StarletState = PrivateAttr(default_factory=_StarletState)
 
     def set_liquid(self, labware: str, volume_ul: float, well: str = "") -> None:
         with self._state.lock:
@@ -61,7 +54,7 @@ class STARlet(PredefinedDevice):
 
     def _init_indices(self, model: MjModel, data: MjData) -> None:
         state = self._state
-        prefix = f"{self.device_name}/"
+        prefix = f"{self.name}/"
         state.channels = [
             (
                 model.body(f"{prefix}pipette{ch}").id,

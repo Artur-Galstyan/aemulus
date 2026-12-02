@@ -21,7 +21,7 @@ from aemulus.sila2.SiLAFramework_pb import ExecutionInfo, Real
 from connectrpc.protocol import ProtocolType
 from pyqwest import Client, HTTPTransport, HTTPVersion
 
-LAB = Path(__file__).parent.parent / "labs/cytoflex.yaml"
+LAB = Path(__file__).parent.parent / "labs/cytoflex.json"
 SAFE_Z = 0.27
 GRIPPER_OPEN = 0.030
 READ_SECONDS = 5.0
@@ -95,7 +95,7 @@ async def main(view=False):
             "On macOS use: uv run mjpython examples/cytoflex_demo.py --view"
         )
     lab = load_lab(LAB)
-    positions = next(d for d in lab.devices if d.device_name == "pf400").named_positions
+    positions = next(d for d in lab.devices if d.name == "pf400").named_positions
     if view:
         lab.view()
     wait_for_port("127.0.0.1", 50052)

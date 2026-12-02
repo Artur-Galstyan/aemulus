@@ -33,7 +33,7 @@ from aemulus.sila2.SiLAFramework_pb import ExecutionInfo, Integer, Real
 from connectrpc.protocol import ProtocolType
 from pyqwest import Client, HTTPTransport, HTTPVersion
 
-LAB = Path(__file__).parent.parent / "labs/fridge.yaml"
+LAB = Path(__file__).parent.parent / "labs/fridge.json"
 SAFE_Z = 0.38  # the plate bottom is then 17 mm above the CytoFLEX top (0.401 m)
 GRIPPER_OPEN = 0.030
 # The PF400 carries a plate this much above a fridge shelf, so the plate does not rub on the shelf.
@@ -141,7 +141,7 @@ async def main(view=False):
     if view and sys.platform == "darwin" and mujoco.viewer._MJPYTHON is None:  # ty: ignore[missing-attribute]
         raise SystemExit("On macOS use: uv run mjpython examples/fridge_demo.py --view")
     lab = load_lab(LAB)
-    positions = next(d for d in lab.devices if d.device_name == "pf400").named_positions
+    positions = next(d for d in lab.devices if d.name == "pf400").named_positions
     if view:
         lab.view()
     for port in (50052, 50054, 50055, 50056):

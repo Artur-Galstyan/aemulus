@@ -1,36 +1,46 @@
-import abc
-from dataclasses import dataclass, field
-from typing import ClassVar
+from dataclasses import field
+from importlib.resources import files
 
 from mujoco import MjData, MjModel
+from pydantic import BaseModel, ConfigDict
 
-from aemulus._rust._native import ModelIdentifier, start_sim_server
+from aemulus._rust._native import start_sim_server
 
 
-@dataclass(frozen=True, kw_only=True)
-class Device:
-    device_name: str
-    mjcf: str
+class Device(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    name: str
+    server: Server
 
-    port: int
-    server_url: str
-
-    address: str | None = None
-    pos: tuple[float, float, float] | None = None
     named_positions: dict[str, dict[str, float]] = field(default_factory=dict)
+
+
+class SimulatedDevice(Device):
+    mjcf: str
+    pos: tuple[float, float, float]
 
     def on_step(self, model: MjModel, data: MjData) -> None:
         pass
 
 
-@dataclass(frozen=True)
-class PredefinedDevice(Device):
-    device_id: ClassVar[ModelIdentifier]
+class BuiltinDevice(Device):
+    model: str
+    pos: tuple[float, float, float]
+
+    def on_step(self, model: MjModel, data: MjData) -> None:
+        pass
 
     def start_sim_server(self, sim_url: str) -> None:
-        if self.address is not None:
-            raise ValueError("address is not None, sim mode is disabled")
-
         start_sim_server(
-            self.device_name, self.device_id, sim_url, self.server_url, self.port
+            self.name, self.model, sim_url, self.server.url, self.server.port
         )
+
+    @property
+    def mjcf(self) -> str:
+        return str(files("aemulus") / f"assets/{self.model}/{self.model}.xml")
+
+
+class Server(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    url: str
+    port: int

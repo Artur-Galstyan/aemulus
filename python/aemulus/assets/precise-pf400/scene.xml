@@ -1,6 +1,6 @@
 <!-- PF400 on a floor with lights, for the viewer. -->
 <mujoco model="pf400_scene">
-  <include file="pf400.xml"/>
+  <include file="precise-pf400.xml"/>
 
   <statistic center="0.1 0 0.35" extent="0.9"/>
   <visual>

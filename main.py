@@ -15,8 +15,8 @@ def main():
     #     ]
     # )
 
-    lab = load_lab(Path("labs/demo.yaml"))
-    print(lab.devices)
+    lab = load_lab(Path("labs/demo.json"))
+    # print(lab.devices)
     # lab.keep_alive()
     # lab.view()
     lab.keep_alive()

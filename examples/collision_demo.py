@@ -3,9 +3,10 @@
 import asyncio
 
 import numpy as np
+from aemulus.device import Server
 from aemulus.devices.pf400 import PF400
 from aemulus.devices.starlet import STARlet
-from aemulus.lab import create_lab, wait_for_port
+from aemulus.lab import LabSetup, create_lab, wait_for_port
 from aemulus.sila2.Pf400_connect import Pf400Client
 from aemulus.sila2.Pf400_pb import MoveJoints_Parameters
 from aemulus.sila2.SiLAFramework_pb import ExecutionInfo, Real
@@ -49,18 +50,21 @@ async def move_joints(
 
 async def main() -> None:
     lab = create_lab(
-        [
-            STARlet(
-                device_name="starlet", port=50053, server_url="127.0.0.1", pos=(0, 0, 0)
-            ),
-            PF400(
-                device_name="pf400",
-                port=50052,
-                server_url="127.0.0.1",
-                pos=(-0.22, -0.57, 0),
-            ),
-        ],
-        sim_url="http://127.0.0.1:50051",
+        LabSetup(
+            sim_url="http://127.0.0.1:50051",
+            builtin=[
+                STARlet(
+                    name="starlet",
+                    server=Server(url="127.0.0.1", port=50053),
+                    pos=(0, 0, 0),
+                ),
+                PF400(
+                    name="pf400",
+                    server=Server(url="127.0.0.1", port=50052),
+                    pos=(-0.22, -0.57, 0),
+                ),
+            ],
+        )
     )
     wait_for_port("127.0.0.1", 50052)
     async with (
