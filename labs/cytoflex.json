@@ -22,17 +22,17 @@
   "labware": [
     {
       "name": "riser",
-      "mjcf": "../python/aemulus/assets/riser/riser.xml",
+      "mjcf": "python/aemulus/assets/riser/riser.xml",
       "pos": [-0.428, -0.91, 0]
     },
     {
       "name": "nest",
-      "mjcf": "../python/aemulus/assets/plate_nest/plate_nest.xml",
+      "mjcf": "python/aemulus/assets/plate_nest/plate_nest.xml",
       "pos": [0.12, -0.46, 0]
     },
     {
       "name": "plate",
-      "mjcf": "../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
+      "mjcf": "python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
       "pos": [0.12, -0.46, 0.28],
       "free": true
     }

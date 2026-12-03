@@ -95,7 +95,9 @@ async def main(view=False):
             "On macOS use: uv run mjpython examples/cytoflex_demo.py --view"
         )
     lab = load_lab(LAB)
-    positions = next(d for d in lab.devices if d.name == "pf400").named_positions
+    positions = next(
+        d for d in lab.lab_setup.builtin if d.name == "pf400"
+    ).named_positions
     if view:
         lab.view()
     wait_for_port("127.0.0.1", 50052)

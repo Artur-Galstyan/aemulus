@@ -29,43 +29,43 @@
   "labware": [
     {
       "name": "reservoir_carrier",
-      "mjcf": "../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml",
+      "mjcf": "python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml",
       "pos": [-0.27, -0.086, 0.2]
     },
     {
       "name": "carrier_a",
-      "mjcf": "../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml",
+      "mjcf": "python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml",
       "pos": [-0.09, -0.086, 0.2]
     },
     {
       "name": "carrier_b",
-      "mjcf": "../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml",
+      "mjcf": "python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml",
       "pos": [0.1125, -0.086, 0.2]
     },
     {
       "name": "tip_carrier",
-      "mjcf": "../python/aemulus/assets/hamilton_carriers/tip_car_480.xml",
+      "mjcf": "python/aemulus/assets/hamilton_carriers/tip_car_480.xml",
       "pos": [0.27, -0.086, 0.2]
     },
     {
       "name": "nest",
-      "mjcf": "../python/aemulus/assets/plate_nest/plate_nest.xml",
+      "mjcf": "python/aemulus/assets/plate_nest/plate_nest.xml",
       "pos": [0.12, -0.46, 0.0]
     },
     {
       "name": "plate",
-      "mjcf": "../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
+      "mjcf": "python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
       "pos": [0.12, -0.46, 0.28],
       "free": true
     },
     {
       "name": "tips_50",
-      "mjcf": "../python/aemulus/assets/hamilton_tip_rack/tip_rack_50ul.xml",
+      "mjcf": "python/aemulus/assets/hamilton_tip_rack/tip_rack_50ul.xml",
       "pos": [0.27, -0.283, 0.31495]
     },
     {
       "name": "reservoir",
-      "mjcf": "../python/aemulus/assets/reservoir/reservoir.xml",
+      "mjcf": "python/aemulus/assets/reservoir/reservoir.xml",
       "pos": [-0.27, -0.187, 0.28615]
     }
   ]

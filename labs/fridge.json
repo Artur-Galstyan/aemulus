@@ -46,24 +46,24 @@
   "labware": [
     {
       "name": "riser",
-      "mjcf": "../python/aemulus/assets/riser/riser.xml",
+      "mjcf": "python/aemulus/assets/riser/riser.xml",
       "pos": [-0.208, 0.34, 0]
     },
     {
       "name": "plate_1",
-      "mjcf": "../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
+      "mjcf": "python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
       "pos": [0.0455, -0.368, 0.0385],
       "free": true
     },
     {
       "name": "plate_2",
-      "mjcf": "../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
+      "mjcf": "python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
       "pos": [0.0455, -0.368, 0.1495],
       "free": true
     },
     {
       "name": "plate_3",
-      "mjcf": "../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
+      "mjcf": "python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml",
       "pos": [0.0455, -0.368, 0.2605],
       "free": true
     }
