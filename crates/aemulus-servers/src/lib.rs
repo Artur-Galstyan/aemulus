@@ -95,7 +95,8 @@ pub async fn serve_sim(
             .map_or_else(String::new, |v| v.get_name().to_string()),
         uuid: uuid::Uuid::new_v4().to_string(),
         features,
-    });
+    })
+    .accept_compressed(CompressionEncoding::Gzip);
 
     let router = match model.kind() {
         Kind::PlateHotel(spec) => server.add_service(

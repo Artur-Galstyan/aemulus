@@ -9,6 +9,13 @@ from urllib.parse import urlsplit
 
 import mujoco
 import numpy as np
+from aemulus.fdl import feature_service
+from aemulus.sila2.SiLAFramework_pb import Real, String
+from aemulus.sila2.SiLAService_connect import SiLAServiceClient
+from aemulus.sila2.SiLAService_pb import (
+    Get_ImplementedFeatures_Parameters,
+    GetFeatureDefinition_Parameters,
+)
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
 from aemulus.sim.v1.sim_pb import (
     AddModelRequest,
@@ -46,6 +53,8 @@ from aemulus.sim.v1.sim_pb import (
 )
 from connectrpc.code import Code
 from connectrpc.errors import ConnectError
+from connectrpc.method import IdempotencyLevel, MethodInfo, StreamType
+from connectrpc.protocol import ProtocolType
 from hypercorn import Config
 from hypercorn.asyncio import serve
 from jaxtyping import Float
@@ -61,6 +70,7 @@ from mujoco import (
     mj_step,
     mjtState,
 )
+from pyqwest import Client, HTTPTransport, HTTPVersion
 
 AEMULUS = "AEMULUS/"
 
@@ -439,8 +449,8 @@ def run_sim(sim_server: SimServer, sim_url: str) -> None:
 
     threading.Thread(target=_run_server, daemon=True).start()
     wait_for_port(url.hostname, url.port)
-    # threading.Thread(target=_loop, daemon=True).start()
-    _loop()
+    threading.Thread(target=_loop, daemon=True).start()
+    # _loop()
 
 
 async def main():
@@ -449,6 +459,39 @@ async def main():
     await sim_server.add_model(AddModelRequest(mjcf_path="lab.xml"), None)
 
     run_sim(sim_server, "http://localhost:50051")
+    http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
+    sila = SiLAServiceClient(
+        "http://127.0.0.1:50052", protocol=ProtocolType.GRPC, http_client=http
+    )
+
+    res = await sila.get_implemented_features(Get_ImplementedFeatures_Parameters())
+    print(f"{res.ImplementedFeatures=}")
+
+    res = await sila.get_feature_definition(
+        GetFeatureDefinition_Parameters(
+            FeatureIdentifier=String(value="dev.arturgalstyan/robots/Pf400/v1")
+        )
+    )
+    assert res.FeatureDefinition is not None
+    service = feature_service(res.FeatureDefinition.value)
+    method = next(m for m in service.methods if m.name == "MoveZ")
+
+    t = True
+    while True:
+        res = await sila.execute_unary(
+            request=method.input.type(Height=Real(value=(0.2 if t else 0.0))),
+            method=MethodInfo(
+                name=method.name,
+                service_name=service.type_name,
+                input=method.input.type,
+                output=method.output.type,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+        )
+        print(f"{res=}")
+        t = not t
+        await asyncio.sleep(1)
 
 
 if __name__ == "__main__":

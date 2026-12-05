@@ -3,6 +3,8 @@ inputs:
   - directory: proto
     paths:
       - proto/sim
+      - proto/sila2/SiLAFramework.proto
+      - proto/sila2/SiLAService.proto
 plugins:
   - local: protoc-gen-py
     out: python/aemulus
