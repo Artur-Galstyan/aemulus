@@ -23,6 +23,12 @@ def _kid(node: ET.Element | None, tag: str) -> ET.Element | None:
     return None if node is None else node.find(NS + tag)
 
 
+def _data_type(node: ET.Element) -> ET.Element:
+    dt = node.find(NS + "DataType")
+    assert dt is not None
+    return dt
+
+
 def _text(node: ET.Element, tag: str) -> str:
     return (node.findtext(NS + tag) or "").strip()
 
@@ -42,14 +48,14 @@ def feature_service(fdl: str) -> DescService:
         constrained = _kid(dt, "Constrained")
         if _kid(dt, "List") is not None:
             return True
-        return constrained is not None and is_list(_kid(constrained, "DataType"))
+        return constrained is not None and is_list(_data_type(constrained))
 
     def type_name(dt: ET.Element, parent: str, name: str) -> str:
         if _kid(dt, "Basic") is not None:
             return SILA + _text(dt, "Basic")
         for wrapper in ("Constrained", "List"):
             if (inner := _kid(dt, wrapper)) is not None:
-                return type_name(_kid(inner, "DataType"), parent, name)
+                return type_name(_data_type(inner), parent, name)
         if _kid(dt, "DataTypeIdentifier") is not None:
             return f".{pkg}.DataType_{_text(dt, 'DataTypeIdentifier')}"
         return f".{parent}.{name}_Struct"
@@ -57,7 +63,7 @@ def feature_service(fdl: str) -> DescService:
     def message(name: str, nodes: list[ET.Element], full: str) -> DescriptorProto:
         nested, fields = [], []
         for i, node in enumerate(nodes):
-            dt = _kid(node, "DataType")
+            dt = _data_type(node)
             n = _text(node, "Identifier")
             struct = _kid(dt, "Structure")
             if struct is None:
@@ -132,4 +138,6 @@ def feature_service(fdl: str) -> DescService:
     registry = create_file_registry(
         file, lambda name: framework if name == framework.name else None
     )
-    return registry.service(f"{pkg}.{id}")
+    service = registry.service(f"{pkg}.{id}")
+    assert service is not None
+    return service

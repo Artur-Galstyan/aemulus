@@ -453,44 +453,82 @@ def run_sim(sim_server: SimServer, sim_url: str) -> None:
     # _loop()
 
 
+async def run_cmd(
+    sila_url: str,
+    originator: str,
+    category: str,
+    identifier: str,
+    feature_version: str,
+    command_identifier: str,
+    params: dict,
+):
+    http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
+    sila = SiLAServiceClient(sila_url, protocol=ProtocolType.GRPC, http_client=http)
+    ids = (
+        await sila.get_implemented_features(Get_ImplementedFeatures_Parameters())
+    ).ImplementedFeatures
+    print(f"{ids=}")
+    fid = next(
+        i.value
+        for i in ids
+        if i.value == f"{originator}/{category}/{identifier}/{feature_version}"
+    )
+    fdl = await sila.get_feature_definition(
+        GetFeatureDefinition_Parameters(FeatureIdentifier=String(value=fid))
+    )
+    if not fdl.FeatureDefinition:
+        raise ValueError("Feature not found")
+    service = feature_service(fdl.FeatureDefinition.value)
+    methods = {x.name: x for x in service.methods}
+
+    def info(name, stream=StreamType.UNARY):
+        return MethodInfo(
+            name=name,
+            service_name=service.type_name,
+            input=methods[name].input.type,
+            output=methods[name].output.type,
+            idempotency_level=IdempotencyLevel.UNKNOWN,
+            stream_type=stream,
+        )
+
+    res = await sila.execute_unary(
+        request=methods[command_identifier].input.type(**params),
+        method=info(command_identifier),
+    )
+
+    if f"{command_identifier}_Result" not in methods:
+        return res
+    uuid = res.commandExecutionUUID
+    async for s in sila.execute_server_stream(
+        request=uuid,
+        method=info(f"{command_identifier}_Info", StreamType.SERVER_STREAM),
+    ):
+        if s.commandStatus >= 2:
+            break
+    return await sila.execute_unary(
+        request=uuid, method=info(f"{command_identifier}_Result")
+    )
+
+
 async def main():
     sim_server = SimServer()
 
     await sim_server.add_model(AddModelRequest(mjcf_path="lab.xml"), None)
 
     run_sim(sim_server, "http://localhost:50051")
-    http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
-    sila = SiLAServiceClient(
-        "http://127.0.0.1:50052", protocol=ProtocolType.GRPC, http_client=http
-    )
 
-    res = await sila.get_implemented_features(Get_ImplementedFeatures_Parameters())
-    print(f"{res.ImplementedFeatures=}")
-
-    res = await sila.get_feature_definition(
-        GetFeatureDefinition_Parameters(
-            FeatureIdentifier=String(value="dev.arturgalstyan/robots/Pf400/v1")
-        )
-    )
-    assert res.FeatureDefinition is not None
-    service = feature_service(res.FeatureDefinition.value)
-    method = next(m for m in service.methods if m.name == "MoveZ")
-
-    t = True
+    up = True
     while True:
-        res = await sila.execute_unary(
-            request=method.input.type(Height=Real(value=(0.2 if t else 0.0))),
-            method=MethodInfo(
-                name=method.name,
-                service_name=service.type_name,
-                input=method.input.type,
-                output=method.output.type,
-                idempotency_level=IdempotencyLevel.UNKNOWN,
-                stream_type=StreamType.UNARY,
-            ),
+        await run_cmd(
+            "http://127.0.0.1:50052",
+            "dev.arturgalstyan",
+            "robots",
+            "Pf400",
+            "v1",
+            "MoveZ",
+            {"Height": Real(value=0.2) if up else Real(value=0.0)},
         )
-        print(f"{res=}")
-        t = not t
+        up = not up
         await asyncio.sleep(1)
 
 
