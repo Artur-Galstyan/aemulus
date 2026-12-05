@@ -1,163 +1,763 @@
 {
   "mjcf_path": "../lab.xml",
-  "name": "both arms visit the nest",
+  "name": "arms take turns at the nest",
   "devices": {
     "pf400_a": "http://127.0.0.1:50052",
     "pf400_b": "http://127.0.0.1:50053"
   },
-  "steps": [
+  "tasks": [
     {
       "id": "a_start",
-      "device": "pf400_a",
-      "feature": "dev.arturgalstyan/robots/Pf400/v1",
-      "command": "MoveJoints",
-      "params": {
-        "Z": {
-          "value": 0.27
-        },
-        "Shoulder": {
-          "value": 0
-        },
-        "Elbow": {
-          "value": 3.14159265
-        },
-        "Wrist": {
-          "value": 3.14159265
-        }
-      },
-      "duration": 5,
-      "after": [],
-      "uses": []
-    },
-    {
-      "id": "a_to_nest",
-      "device": "pf400_a",
-      "feature": "dev.arturgalstyan/robots/Pf400/v1",
-      "command": "MoveJoints",
-      "params": {
-        "Z": {
-          "value": 0.242
-        },
-        "Shoulder": {
-          "value": -0.64065778
-        },
-        "Elbow": {
-          "value": 1.6369558
-        },
-        "Wrist": {
-          "value": 6.85768362
-        }
-      },
-      "duration": 5,
-      "after": [
-        "a_start"
+      "resources": [
+        "pf400_a"
       ],
-      "uses": [
-        "nest"
+      "after": [],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
       ]
     },
     {
-      "id": "a_home",
-      "device": "pf400_a",
-      "feature": "dev.arturgalstyan/robots/Pf400/v1",
-      "command": "MoveJoints",
-      "params": {
-        "Z": {
-          "value": 0.27
-        },
-        "Shoulder": {
-          "value": 0
-        },
-        "Elbow": {
-          "value": 3.14159265
-        },
-        "Wrist": {
-          "value": 3.14159265
-        }
-      },
-      "duration": 5,
-      "after": [
-        "a_to_nest"
-      ],
-      "uses": [
+      "id": "a_visit_1",
+      "resources": [
+        "pf400_a",
         "nest"
+      ],
+      "after": [
+        "a_start"
+      ],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.242
+            },
+            "Shoulder": {
+              "value": -0.64065778
+            },
+            "Elbow": {
+              "value": 1.6369558
+            },
+            "Wrist": {
+              "value": 6.85768362
+            }
+          },
+          "duration": 6
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.0
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": -0.448
+            },
+            "Elbow": {
+              "value": 2.088
+            },
+            "Wrist": {
+              "value": 5.743
+            }
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "a_retreat_1",
+      "resources": [
+        "pf400_a"
+      ],
+      "after": [
+        "a_visit_1"
+      ],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "id": "a_visit_2",
+      "resources": [
+        "pf400_a",
+        "nest"
+      ],
+      "after": [
+        "a_retreat_1"
+      ],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.242
+            },
+            "Shoulder": {
+              "value": -0.64065778
+            },
+            "Elbow": {
+              "value": 1.6369558
+            },
+            "Wrist": {
+              "value": 6.85768362
+            }
+          },
+          "duration": 6
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.0
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": -0.448
+            },
+            "Elbow": {
+              "value": 2.088
+            },
+            "Wrist": {
+              "value": 5.743
+            }
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "a_retreat_2",
+      "resources": [
+        "pf400_a"
+      ],
+      "after": [
+        "a_visit_2"
+      ],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "id": "a_visit_3",
+      "resources": [
+        "pf400_a",
+        "nest"
+      ],
+      "after": [
+        "a_retreat_2"
+      ],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.242
+            },
+            "Shoulder": {
+              "value": -0.64065778
+            },
+            "Elbow": {
+              "value": 1.6369558
+            },
+            "Wrist": {
+              "value": 6.85768362
+            }
+          },
+          "duration": 6
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.0
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": -0.448
+            },
+            "Elbow": {
+              "value": 2.088
+            },
+            "Wrist": {
+              "value": 5.743
+            }
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "a_retreat_3",
+      "resources": [
+        "pf400_a"
+      ],
+      "after": [
+        "a_visit_3"
+      ],
+      "steps": [
+        {
+          "device": "pf400_a",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
       ]
     },
     {
       "id": "b_start",
-      "device": "pf400_b",
-      "feature": "dev.arturgalstyan/robots/Pf400/v1",
-      "command": "MoveJoints",
-      "params": {
-        "Z": {
-          "value": 0.27
-        },
-        "Shoulder": {
-          "value": 0
-        },
-        "Elbow": {
-          "value": 3.14159265
-        },
-        "Wrist": {
-          "value": 3.14159265
-        }
-      },
-      "duration": 5,
-      "after": [],
-      "uses": []
-    },
-    {
-      "id": "b_to_nest",
-      "device": "pf400_b",
-      "feature": "dev.arturgalstyan/robots/Pf400/v1",
-      "command": "MoveJoints",
-      "params": {
-        "Z": {
-          "value": 0.242
-        },
-        "Shoulder": {
-          "value": -0.64065778
-        },
-        "Elbow": {
-          "value": 1.6369558
-        },
-        "Wrist": {
-          "value": 6.85768362
-        }
-      },
-      "duration": 5,
-      "after": [
-        "b_start"
+      "resources": [
+        "pf400_b"
       ],
-      "uses": [
-        "nest"
+      "after": [],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
       ]
     },
     {
-      "id": "b_home",
-      "device": "pf400_b",
-      "feature": "dev.arturgalstyan/robots/Pf400/v1",
-      "command": "MoveJoints",
-      "params": {
-        "Z": {
-          "value": 0.27
-        },
-        "Shoulder": {
-          "value": 0
-        },
-        "Elbow": {
-          "value": 3.14159265
-        },
-        "Wrist": {
-          "value": 3.14159265
-        }
-      },
-      "duration": 5,
-      "after": [
-        "b_to_nest"
-      ],
-      "uses": [
+      "id": "b_visit_1",
+      "resources": [
+        "pf400_b",
         "nest"
+      ],
+      "after": [
+        "b_start"
+      ],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.242
+            },
+            "Shoulder": {
+              "value": -0.64065778
+            },
+            "Elbow": {
+              "value": 1.6369558
+            },
+            "Wrist": {
+              "value": 6.85768362
+            }
+          },
+          "duration": 6
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.0
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": -0.448
+            },
+            "Elbow": {
+              "value": 2.088
+            },
+            "Wrist": {
+              "value": 5.743
+            }
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "b_retreat_1",
+      "resources": [
+        "pf400_b"
+      ],
+      "after": [
+        "b_visit_1"
+      ],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "id": "b_visit_2",
+      "resources": [
+        "pf400_b",
+        "nest"
+      ],
+      "after": [
+        "b_retreat_1"
+      ],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.242
+            },
+            "Shoulder": {
+              "value": -0.64065778
+            },
+            "Elbow": {
+              "value": 1.6369558
+            },
+            "Wrist": {
+              "value": 6.85768362
+            }
+          },
+          "duration": 6
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.0
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": -0.448
+            },
+            "Elbow": {
+              "value": 2.088
+            },
+            "Wrist": {
+              "value": 5.743
+            }
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "b_retreat_2",
+      "resources": [
+        "pf400_b"
+      ],
+      "after": [
+        "b_visit_2"
+      ],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "id": "b_visit_3",
+      "resources": [
+        "pf400_b",
+        "nest"
+      ],
+      "after": [
+        "b_retreat_2"
+      ],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.242
+            },
+            "Shoulder": {
+              "value": -0.64065778
+            },
+            "Elbow": {
+              "value": 1.6369558
+            },
+            "Wrist": {
+              "value": 6.85768362
+            }
+          },
+          "duration": 6
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.0
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveGripper",
+          "params": {
+            "Position": {
+              "value": 0.03
+            }
+          },
+          "duration": 1
+        },
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": -0.448
+            },
+            "Elbow": {
+              "value": 2.088
+            },
+            "Wrist": {
+              "value": 5.743
+            }
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "b_retreat_3",
+      "resources": [
+        "pf400_b"
+      ],
+      "after": [
+        "b_visit_3"
+      ],
+      "steps": [
+        {
+          "device": "pf400_b",
+          "feature": "dev.arturgalstyan/robots/Pf400/v1",
+          "command": "MoveJoints",
+          "params": {
+            "Z": {
+              "value": 0.27
+            },
+            "Shoulder": {
+              "value": 0
+            },
+            "Elbow": {
+              "value": 3.14159265
+            },
+            "Wrist": {
+              "value": 3.14159265
+            }
+          },
+          "duration": 4
+        }
       ]
     }
   ]

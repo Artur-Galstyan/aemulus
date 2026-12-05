@@ -72,6 +72,8 @@ from mujoco import (
     mj_step,
     mjtState,
 )
+from ortools.sat.python import cp_model
+from ortools.sat.python.cp_model import CpSolver
 from protobuf import message_from_json_value
 from pydantic import BaseModel
 from pyqwest import Client, HTTPTransport, HTTPVersion
@@ -456,18 +458,22 @@ class WorkflowProtocol(BaseModel):
     mjcf_path: str
     name: str
     devices: dict[str, str]
+    tasks: list[Task]
+
+
+class Task(BaseModel):
+    id: str
+    resources: list[str]
+    after: list[str]
     steps: list[Step]
 
 
 class Step(BaseModel):
-    id: str
     device: str
     feature: str
     command: str
     params: dict[str, Any]
     duration: int
-    after: list[str]
-    uses: list[str]
 
 
 async def run_cmd(
@@ -517,29 +523,71 @@ async def run_cmd(
     )
 
 
+def tasks_to_schedule(tasks: list[Task]) -> dict[str, int]:
+    m = cp_model.CpModel()
+    horizon = sum(s.duration for t in tasks for s in t.steps)
+    start, end, interval = {}, {}, {}
+    for t in tasks:
+        start[t.id] = m.new_int_var(0, horizon, f"{t.id}_start")
+        end[t.id] = m.new_int_var(0, horizon, f"{t.id}_end")
+        duration = sum(s.duration for s in t.steps)
+        interval[t.id] = m.new_interval_var(start[t.id], duration, end[t.id], t.id)
+
+    for t in tasks:
+        for a in t.after:
+            m.add(start[t.id] >= end[a])
+
+    for r in {r for t in tasks for r in t.resources}:
+        m.add_no_overlap([interval[t.id] for t in tasks if r in t.resources])
+
+    makespan = m.new_int_var(0, horizon, "makespan")
+    m.add_max_equality(makespan, list(end.values()))
+    m.minimize(makespan)
+
+    solver = cp_model.CpSolver()
+    solver.solve(m)
+    return {t.id: solver.value(start[t.id]) for t in tasks}
+
+
+async def run_task(task: Task, devices: dict[str, str]):
+    for step in task.steps:
+        try:
+            await run_cmd(devices[step.device], step.feature, step.command, step.params)
+        except Exception as e:
+            logger.error(f"{task.id} failed: {e}")
+            return
+
+
 async def main():
 
     path = Path("protocols/demo.json")
     workflow = WorkflowProtocol.model_validate_json(path.read_text())
+
+    schedule = tasks_to_schedule(workflow.tasks)
+    print(schedule)
+
     sim_server = SimServer()
 
     mjcf_path = str(path.parent / workflow.mjcf_path)
     await sim_server.add_model(AddModelRequest(mjcf_path=mjcf_path), None)
     run_sim(sim_server, "http://localhost:50051")
 
-    # up = True
+    running = set()
+
+    current_time = 0
     while True:
-        for step in workflow.steps:
-            try:
-                await run_cmd(
-                    workflow.devices[step.device],
-                    step.feature,
-                    step.command,
-                    step.params,
-                )
-            except Exception as e:
-                logger.error(f"Failed to move: {e}")
-            await asyncio.sleep(1)
+        tasks_to_perform = set()
+
+        for task, start_time in schedule.items():
+            if current_time >= start_time:
+                tasks_to_perform.add(task)
+
+        for task in tasks_to_perform:
+            t: Task = next(filter(lambda t: t.id == task, workflow.tasks))
+            running.add(asyncio.create_task(run_task(t, workflow.devices)))
+            del schedule[task]
+        await asyncio.sleep(1)
+        current_time += 1
 
 
 if __name__ == "__main__":
