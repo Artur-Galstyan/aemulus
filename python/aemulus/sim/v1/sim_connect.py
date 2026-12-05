@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, ListDevicesRequest, ListDevicesResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -59,6 +59,21 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def get_sensor(self, request: GetSensorRequest, ctx: RequestContext[GetSensorRequest, GetSensorResponse], /) -> GetSensorResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def add_model(self, request: AddModelRequest, ctx: RequestContext[AddModelRequest, AddModelResponse], /) -> AddModelResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def get_bodies(self, request: GetBodiesRequest, ctx: RequestContext[GetBodiesRequest, GetBodiesResponse], /) -> GetBodiesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def set_body_pose(self, request: SetBodyPoseRequest, ctx: RequestContext[SetBodyPoseRequest, SetBodyPoseResponse], /) -> SetBodyPoseResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def set_equality(self, request: SetEqualityRequest, ctx: RequestContext[SetEqualityRequest, SetEqualityResponse], /) -> SetEqualityResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def set_gravcomp(self, request: SetGravcompRequest, ctx: RequestContext[SetGravcompRequest, SetGravcompResponse], /) -> SetGravcompResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -188,6 +203,61 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.get_sensor,
+                ),
+                "/aemulus.sim.v1.SimService/AddModel": Endpoint.unary(
+                    method=MethodInfo(
+                        name="AddModel",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=AddModelRequest,
+                        output=AddModelResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.add_model,
+                ),
+                "/aemulus.sim.v1.SimService/GetBodies": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetBodies",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetBodiesRequest,
+                        output=GetBodiesResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.get_bodies,
+                ),
+                "/aemulus.sim.v1.SimService/SetBodyPose": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SetBodyPose",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetBodyPoseRequest,
+                        output=SetBodyPoseResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.set_body_pose,
+                ),
+                "/aemulus.sim.v1.SimService/SetEquality": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SetEquality",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetEqualityRequest,
+                        output=SetEqualityResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.set_equality,
+                ),
+                "/aemulus.sim.v1.SimService/SetGravcomp": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SetGravcomp",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetGravcompRequest,
+                        output=SetGravcompResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.set_gravcomp,
                 ),
             },
             interceptors=interceptors,
@@ -403,6 +473,106 @@ class SimServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    async def add_model(
+        self,
+        request: AddModelRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AddModelResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="AddModel",
+                service_name="aemulus.sim.v1.SimService",
+                input=AddModelRequest,
+                output=AddModelResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    async def get_bodies(
+        self,
+        request: GetBodiesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetBodiesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetBodies",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetBodiesRequest,
+                output=GetBodiesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    async def set_body_pose(
+        self,
+        request: SetBodyPoseRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetBodyPoseResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetBodyPose",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetBodyPoseRequest,
+                output=SetBodyPoseResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    async def set_equality(
+        self,
+        request: SetEqualityRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetEqualityResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetEquality",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetEqualityRequest,
+                output=SetEqualityResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    async def set_gravcomp(
+        self,
+        request: SetGravcompRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetGravcompResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetGravcomp",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetGravcompRequest,
+                output=SetGravcompResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
@@ -433,6 +603,21 @@ class SimServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def get_sensor(self, request: GetSensorRequest, ctx: RequestContext[GetSensorRequest, GetSensorResponse], /) -> GetSensorResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def add_model(self, request: AddModelRequest, ctx: RequestContext[AddModelRequest, AddModelResponse], /) -> AddModelResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def get_bodies(self, request: GetBodiesRequest, ctx: RequestContext[GetBodiesRequest, GetBodiesResponse], /) -> GetBodiesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def set_body_pose(self, request: SetBodyPoseRequest, ctx: RequestContext[SetBodyPoseRequest, SetBodyPoseResponse], /) -> SetBodyPoseResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def set_equality(self, request: SetEqualityRequest, ctx: RequestContext[SetEqualityRequest, SetEqualityResponse], /) -> SetEqualityResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def set_gravcomp(self, request: SetGravcompRequest, ctx: RequestContext[SetGravcompRequest, SetGravcompResponse], /) -> SetGravcompResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -560,6 +745,61 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.get_sensor,
+                ),
+                "/aemulus.sim.v1.SimService/AddModel": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="AddModel",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=AddModelRequest,
+                        output=AddModelResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.add_model,
+                ),
+                "/aemulus.sim.v1.SimService/GetBodies": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetBodies",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=GetBodiesRequest,
+                        output=GetBodiesResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.get_bodies,
+                ),
+                "/aemulus.sim.v1.SimService/SetBodyPose": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SetBodyPose",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetBodyPoseRequest,
+                        output=SetBodyPoseResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.set_body_pose,
+                ),
+                "/aemulus.sim.v1.SimService/SetEquality": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SetEquality",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetEqualityRequest,
+                        output=SetEqualityResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.set_equality,
+                ),
+                "/aemulus.sim.v1.SimService/SetGravcomp": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SetGravcomp",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SetGravcompRequest,
+                        output=SetGravcompResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.set_gravcomp,
                 ),
             },
             interceptors=interceptors,
@@ -769,6 +1009,106 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=GetSensorRequest,
                 output=GetSensorResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def add_model(
+        self,
+        request: AddModelRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AddModelResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="AddModel",
+                service_name="aemulus.sim.v1.SimService",
+                input=AddModelRequest,
+                output=AddModelResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def get_bodies(
+        self,
+        request: GetBodiesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> GetBodiesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetBodies",
+                service_name="aemulus.sim.v1.SimService",
+                input=GetBodiesRequest,
+                output=GetBodiesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def set_body_pose(
+        self,
+        request: SetBodyPoseRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetBodyPoseResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetBodyPose",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetBodyPoseRequest,
+                output=SetBodyPoseResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def set_equality(
+        self,
+        request: SetEqualityRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetEqualityResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetEquality",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetEqualityRequest,
+                output=SetEqualityResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def set_gravcomp(
+        self,
+        request: SetGravcompRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SetGravcompResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SetGravcomp",
+                service_name="aemulus.sim.v1.SimService",
+                input=SetGravcompRequest,
+                output=SetGravcompResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
             ),

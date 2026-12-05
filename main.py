@@ -1,26 +1,455 @@
-from pathlib import Path
+import asyncio
+import socket
+import sys
+import threading
+import time
+from collections.abc import AsyncIterator
+from typing import Literal, Protocol
+from urllib.parse import urlsplit
 
-from aemulus.devices.bioshake import BioShake
-from aemulus.devices.pf400 import PF400
-from aemulus.devices.starlet import STARlet
-from aemulus.lab import create_lab, load_lab
+import mujoco
+import numpy as np
+from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
+from aemulus.sim.v1.sim_pb import (
+    AddModelRequest,
+    AddModelResponse,
+    Body,
+    Collision,
+    GetBodiesRequest,
+    GetBodiesResponse,
+    GetEqualityRequest,
+    GetEqualityResponse,
+    GetJointRequest,
+    GetJointResponse,
+    GetModelRequest,
+    GetModelResponse,
+    GetSensorRequest,
+    GetSensorResponse,
+    GetTimeRequest,
+    GetTimeResponse,
+    ListDevicesRequest,
+    ListDevicesResponse,
+    ResetRequest,
+    ResetResponse,
+    SetActuatorRequest,
+    SetActuatorResponse,
+    SetBodyPoseRequest,
+    SetBodyPoseResponse,
+    SetEqualityRequest,
+    SetEqualityResponse,
+    SetGravcompRequest,
+    SetGravcompResponse,
+    SetSpeedRequest,
+    SetSpeedResponse,
+    StreamStateRequest,
+    StreamStateResponse,
+)
+from connectrpc.code import Code
+from connectrpc.errors import ConnectError
+from hypercorn import Config
+from hypercorn.asyncio import serve
+from jaxtyping import Float
+from mujoco import (
+    MjData,
+    MjModel,
+    MjSpec,
+    mj_forward,
+    mj_getState,
+    mj_resetData,
+    mj_setState,
+    mj_stateSize,
+    mj_step,
+    mjtState,
+)
+
+AEMULUS = "AEMULUS/"
 
 
-def main():
-    # lab = create_lab(
-    #     devices=[
-    #         PF400(pos=(0, 0, 0), device_name="pf400", port=50052),
-    #         # BioShake(pos=(0.25, 0.25, 0), device_name="bioshake", port=50053),
-    #         # STARlet(pos=(1.5, 1.0, 0), device_name="starlet", port=50054),
-    #     ]
-    # )
+def wait_for_port(url: str, port: int, timeout: float = 10.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            socket.create_connection((url, port), timeout=0.2).close()
+            return
+        except OSError:
+            time.sleep(0.05)
+    raise TimeoutError(f"port {port} did not open")
 
-    lab = load_lab(Path("labs/demo.json"))
-    # print(lab.devices)
-    # lab.keep_alive()
-    # lab.view()
-    lab.keep_alive()
+
+def check_contact(
+    model: MjModel,
+    data: MjData,
+    labware_owners: dict[str, str],
+    tools_by_owner: dict[str, frozenset[str]],
+) -> Collision | None:
+    Kind = Literal["labware", "static", "moving", "tool"]
+    Contact = tuple[tuple[str, Kind, str], tuple[str, Kind, str], np.ndarray]
+
+    def part(model: MjModel, g: int) -> tuple[str, Kind, str]:
+        body = model.body(model.geom_bodyid[g]).name
+        body_id = model.geom_bodyid[g]
+        owner, _, local = body.removeprefix(AEMULUS).partition("/")
+        if owner in labware_owners:
+            kind = "labware"
+        elif local in tools_by_owner.get(owner, frozenset()):
+            kind = "tool"
+        elif not local or model.body_weldid[body_id] == 0:
+            kind = "static"
+        else:
+            kind = "moving"
+
+        return (owner, kind, model.geom(g).name)
+
+    def find_collision(contacts: list[Contact]) -> Contact | None:
+        for a, b, pos in contacts:
+            a_owner, a_kind, _ = a
+            b_owner, b_kind, _ = b
+
+            if a_owner == b_owner:
+                continue
+            if a_kind == "labware" and b_kind in ["labware", "static", "tool"]:
+                continue
+            if b_kind == "labware" and a_kind in ["labware", "static", "tool"]:
+                continue
+
+            return (a, b, pos)
+
+        return None
+
+    contacts = [
+        (part(model, g1), part(model, g2), data.contact.pos[i])
+        for i, (g1, g2) in enumerate(
+            zip(data.contact.geom1.tolist(), data.contact.geom2.tolist())
+        )
+    ]
+
+    collision = find_collision(contacts)
+    if collision is not None:
+        a, b, pos = collision
+        return Collision(geom1=a[2], geom2=b[2], pos=pos.tolist())
+    return None
+
+
+def assert_no_overlap(model: MjModel, data: MjData) -> None:
+    Box = tuple[str, Float[np.ndarray, "3"], Float[np.ndarray, "3"]]
+    mj_forward(model, data)
+
+    def geom_box(model: MjModel, data: MjData, g: int) -> tuple[np.ndarray, np.ndarray]:
+        rot = data.geom_xmat[g].reshape(3, 3)
+        center = data.geom_xpos[g] + rot @ model.geom_aabb[g, :3]
+        half = np.abs(rot) @ model.geom_aabb[g, 3:]
+        return center - half, center + half
+
+    def boxes_overlap(a: Box, b: Box) -> bool:
+        _, a_lo, a_hi = a
+        _, b_lo, b_hi = b
+
+        a_lo_x, a_lo_y, a_lo_z = a_lo
+        a_hi_x, a_hi_y, a_hi_z = a_hi
+        b_lo_x, b_lo_y, b_lo_z = b_lo
+        b_hi_x, b_hi_y, b_hi_z = b_hi
+
+        def _axis_overlaps(a_lo, a_hi, b_lo, b_hi) -> bool:
+            return a_lo < b_hi - 1e-3 and b_lo < a_hi - 1e-3
+
+        return (
+            _axis_overlaps(a_lo_x, a_hi_x, b_lo_x, b_hi_x)
+            and _axis_overlaps(a_lo_y, a_hi_y, b_lo_y, b_hi_y)
+            and _axis_overlaps(a_lo_z, a_hi_z, b_lo_z, b_hi_z)
+        )
+
+    def find_overlap(boxes: list[Box]) -> bool:
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1 :]:
+                if a[0] != b[0] and boxes_overlap(a, b):
+                    return True
+        return False
+
+    geoms = [geom_box(model, data, g) for g in range(model.ngeom)]
+    boxes = []
+    for g, (lo, hi) in enumerate(geoms):
+        body = model.body(model.geom_bodyid[g]).name.removeprefix(AEMULUS)
+        if "/" in body and (model.geom_contype[g] or model.geom_conaffinity[g]):
+            boxes.append((body.split("/")[0], lo, hi))
+    if find_overlap(boxes):
+        raise ValueError("geoms overlap")
+
+
+def get_lab_xml():
+    return """
+    <!-- Empty lab: floor, sky, and light. The Lab attaches the devices to this scene. -->
+    <mujoco model="lab">
+      <statistic center="0 0 0.35" extent="1.5"/>
+      <!-- Elliptic friction cones with a high impratio stop a gripped plate from creeping out of the fingers. -->
+      <option cone="elliptic" impratio="10"/>
+      <visual>
+        <headlight diffuse="0.5 0.5 0.5" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+        <rgba haze="0.82 0.86 0.9 1"/>
+        <global azimuth="130" elevation="-20" offwidth="1280" offheight="960"/>
+        <quality shadowsize="4096"/>
+      </visual>
+
+      <asset>
+        <texture type="skybox" builtin="gradient" rgb1="0.82 0.86 0.9" rgb2="0.45 0.55 0.68" width="512" height="3072"/>
+        <texture name="floor" type="2d" builtin="checker" mark="edge" rgb1="0.78 0.8 0.82" rgb2="0.72 0.74 0.76" markrgb="0.9 0.9 0.9" width="300" height="300"/>
+        <material name="floor" texture="floor" texuniform="true" texrepeat="4 4" reflectance="0.15"/>
+      </asset>
+
+      <worldbody>
+        <light pos="0.6 -0.6 1.6" dir="-0.4 0.4 -1" directional="true" diffuse="0.6 0.6 0.6"/>
+        <geom name="floor" type="plane" size="0 0 0.05" material="floor"/>
+      </worldbody>
+    </mujoco>
+    """
+
+
+class Device(Protocol):
+    mjcf_path: str
+    name: str
+
+
+class SimServer(SimService):
+    spec: MjSpec
+    model: MjModel
+    data: MjData
+    mjb: bytes
+    state: Float[np.ndarray, "nstate"]
+    ctrl: Float[np.ndarray, "nu"]
+
+    xml: str
+    collision: Collision | None
+    speed: float
+    tools_by_owner: dict[str, frozenset[str]]
+    labware_bodies: dict[str, str]
+
+    def __init__(self):
+        self.xml = get_lab_xml()
+        self.spec = mujoco.MjSpec.from_string(self.xml)
+        self.collision = None
+        self.speed = 1.0
+        self.labware_bodies = {}
+        self.lock = threading.Lock()
+
+        self.recompile()
+
+        assert_no_overlap(self.model, self.data)
+
+    def recompile(self):
+        self.model = self.spec.compile()
+        buf = np.empty(mujoco.mj_sizeModel(self.model), np.uint8)
+        mujoco.mj_saveModel(self.model, None, buf)
+        self.mjb = buf.tobytes()
+
+        self.data = MjData(self.model)
+        self.tools_by_owner = {
+            t.name.removeprefix(AEMULUS).removesuffix("/tools"): frozenset(
+                t.data.split()
+            )
+            for t in self.spec.texts
+            if t.name.startswith(AEMULUS) and t.name.endswith("/tools")
+        }
+        self.state = self.reset_sim()
+        self.reset_ctrl()
+
+    def reset_ctrl(self):
+        joints = self.model.actuator_trnid[:, 0]
+        self.ctrl = self.state[1 + self.model.jnt_qposadr[joints]]
+
+    def reset_sim(self) -> Float[np.ndarray, "nstate"]:
+        spec = mjtState.mjSTATE_INTEGRATION
+        mj_resetData(self.model, self.data)
+        state = np.empty(mj_stateSize(self.model, spec))
+        mj_getState(self.model, self.data, state, spec)
+        return state
+
+    def step(self) -> None:
+        with self.lock:
+            if self.collision is not None:
+                return
+            mj_setState(self.model, self.data, self.state, mjtState.mjSTATE_INTEGRATION)
+            self.data.ctrl[:] = self.ctrl
+            mj_step(self.model, self.data)
+            next_state = np.empty_like(self.state)
+            mj_getState(self.model, self.data, next_state, mjtState.mjSTATE_INTEGRATION)
+
+            self.collision = check_contact(
+                self.model, self.data, self.labware_bodies, self.tools_by_owner
+            )
+
+            self.state = next_state
+
+    async def get_joint(self, request: GetJointRequest, ctx, /) -> GetJointResponse:
+        self._raise_on_collision()
+        joint_name = f"{AEMULUS}{request.joint}"
+        joint = self.model.joint(joint_name)
+        position = self.state[1 + joint.qposadr[0]]
+        velocity = self.state[1 + self.model.nq + joint.dofadr[0]]
+        return GetJointResponse(position=position, velocity=velocity)
+
+    async def set_actuator(
+        self, request: SetActuatorRequest, ctx, /
+    ) -> SetActuatorResponse:
+        self._raise_on_collision()
+        actuator_name = f"{AEMULUS}{request.actuator}"
+        self.ctrl[self.model.actuator(actuator_name).id] = request.value
+        return SetActuatorResponse()
+
+    async def get_model(self, _request: GetModelRequest, ctx, /) -> GetModelResponse:
+        return GetModelResponse(mjb=self.mjb)
+
+    async def stream_state(
+        self, request: StreamStateRequest, ctx, /
+    ) -> AsyncIterator[StreamStateResponse]:
+        while True:
+            qpos = self.state[1 : 1 + self.model.nq]
+            yield StreamStateResponse(qpos=qpos.tolist(), collision=self.collision)
+            await asyncio.sleep(1 / 60)
+
+    async def get_equality(
+        self, request: GetEqualityRequest, ctx, /
+    ) -> GetEqualityResponse:
+        self._raise_on_collision()
+        eq_name = f"{AEMULUS}{request.equality}"
+        eq = self.model.equality(eq_name)
+        return GetEqualityResponse(active=bool(self.data.eq_active[eq.id]))
+
+    async def list_devices(
+        self, request: ListDevicesRequest, ctx, /
+    ) -> ListDevicesResponse:
+        devices = []
+        return ListDevicesResponse(devices=devices)
+
+    def _raise_on_collision(self) -> None:
+        if self.collision is not None:
+            error_msg = f"Collision: {self.collision.geom1} hit {self.collision.geom2}"
+            raise ConnectError(Code.ABORTED, error_msg)
+
+    async def reset(self, request: ResetRequest, ctx, /) -> ResetResponse:
+        with self.lock:
+            self.recompile()
+            self.collision = None
+        return ResetResponse()
+
+    async def get_time(self, request: GetTimeRequest, ctx, /) -> GetTimeResponse:
+        return GetTimeResponse(time=self.data.time, speed=self.speed)
+
+    async def set_speed(self, request: SetSpeedRequest, ctx, /) -> SetSpeedResponse:
+        if not request.speed > 0:
+            raise ConnectError(Code.INVALID_ARGUMENT, "speed must be more than 0")
+
+        self.speed = request.speed
+        return SetSpeedResponse()
+
+    async def get_sensor(self, request: GetSensorRequest, ctx, /) -> GetSensorResponse:
+        self._raise_on_collision()
+        sensor_name = f"{AEMULUS}{request.sensor}"
+        return GetSensorResponse(values=self.data.sensor(sensor_name).data.tolist())
+
+    async def add_model(self, request: AddModelRequest, ctx, /) -> AddModelResponse:
+        child = MjSpec.from_file(request.mjcf_path)
+        self.spec.attach(child, prefix=AEMULUS, frame=self.spec.worldbody.add_frame())
+        self.recompile()
+        return AddModelResponse()
+
+    async def get_bodies(self, request: GetBodiesRequest, ctx, /) -> GetBodiesResponse:
+        with self.lock:
+            bodies = [
+                Body(
+                    name=self.model.body(i).name.removeprefix(AEMULUS),
+                    pos=self.data.xpos[i].tolist(),
+                    quat=self.data.xquat[i].tolist(),
+                )
+                for i in range(self.model.nbody)
+                if self.model.body(i).name.startswith(AEMULUS)
+                and request.contains in self.model.body(i).name
+            ]
+        return GetBodiesResponse(bodies=bodies)
+
+    async def set_body_pose(
+        self, request: SetBodyPoseRequest, ctx, /
+    ) -> SetBodyPoseResponse:
+        with self.lock:
+            body = self.model.body(f"{AEMULUS}{request.body}")
+            jnt = self.model.body_jntadr[body.id]
+            if jnt < 0 or self.model.jnt_type[jnt] != mujoco.mjtJoint.mjJNT_FREE:
+                raise ConnectError(Code.INVALID_ARGUMENT, "body has no free joint")
+            qadr = 1 + self.model.jnt_qposadr[jnt]
+            vadr = 1 + self.model.nq + self.model.jnt_dofadr[jnt]
+            POS_SIZE = 3
+            QUAT_SIZE = 4
+            VEL_SIZE = 6
+            self.state[qadr : qadr + POS_SIZE] = request.pos
+            self.state[qadr + POS_SIZE : qadr + POS_SIZE + QUAT_SIZE] = request.quat
+            self.state[vadr : vadr + VEL_SIZE] = 0.0
+        return SetBodyPoseResponse()
+
+    async def set_equality(
+        self, request: SetEqualityRequest, ctx, /
+    ) -> SetEqualityResponse:
+        with self.lock:
+            eq = self.model.equality(f"{AEMULUS}{request.equality}").id
+            if request.body2:
+                self.model.eq_obj2id[eq] = self.model.body(
+                    f"{AEMULUS}{request.body2}"
+                ).id
+                self.model.eq_data[eq, 0:3] = 0.0
+                self.model.eq_data[eq, 3:6] = 0.0
+                self.model.eq_data[eq, 6:10] = (1.0, 0.0, 0.0, 0.0)
+            spec = mjtState.mjSTATE_INTEGRATION
+            mj_setState(self.model, self.data, self.state, spec)
+            self.data.eq_active[eq] = request.active
+            mj_getState(self.model, self.data, self.state, spec)
+        return SetEqualityResponse()
+
+    async def set_gravcomp(
+        self, request: SetGravcompRequest, ctx, /
+    ) -> SetGravcompResponse:
+        with self.lock:
+            body = self.model.body(f"{AEMULUS}{request.body}")
+            self.model.body_gravcomp[body.id] = request.value
+        return SetGravcompResponse()
+
+
+def run_sim(sim_server: SimServer, sim_url: str) -> None:
+    url = urlsplit(sim_url)
+    if url.port is None:
+        raise ValueError("sim_url must include a port")
+    if not url.hostname:
+        raise ValueError("sim_url must include a hostname")
+
+    def _run_server():
+        config = Config()
+        config.bind = [f"{url.hostname}:{url.port}"]
+        config.keep_alive_max_requests = sys.maxsize
+
+        async def main():
+            app = SimServiceASGIApplication(sim_server)
+            await serve(app, config, shutdown_trigger=asyncio.Event().wait)
+
+        asyncio.run(main())
+
+    def _loop():
+        next_step = time.monotonic()
+        while True:
+            sim_server.step()
+            next_step += sim_server.model.opt.timestep / sim_server.speed
+            remaining = next_step - time.monotonic()
+            if remaining > 0:
+                time.sleep(remaining)
+
+    threading.Thread(target=_run_server, daemon=True).start()
+    wait_for_port(url.hostname, url.port)
+    # threading.Thread(target=_loop, daemon=True).start()
+    _loop()
+
+
+async def main():
+    sim_server = SimServer()
+
+    await sim_server.add_model(AddModelRequest(mjcf_path="lab.xml"), None)
+
+    run_sim(sim_server, "http://localhost:50051")
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

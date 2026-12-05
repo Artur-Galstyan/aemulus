@@ -9,16 +9,14 @@ use aemulus_proto::{
         },
         org::silastandard::Boolean,
     },
-    sim::v1::{
-        GetJointRequest, GetSensorRequest, SetActuatorRequest, sim_service_client::SimServiceClient,
-    },
+    sim::v1::{GetJointRequest, GetSensorRequest, sim_service_client::SimServiceClient},
 };
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status, codegen::BoxStream, transport::Channel};
 
 use crate::{
-    devices::{TICK, move_and_wait, position},
-    models::{HotelSpec, ShakerSpec},
+    devices::{TICK, move_and_wait},
+    models::HotelSpec,
 };
 
 pub(crate) struct HotelSim {
@@ -54,7 +52,7 @@ impl PlateHotel for HotelSim {
 
     async fn subscribe_door_open(
         &self,
-        request: Request<(SubscribeDoorOpenParameters)>,
+        _request: Request<SubscribeDoorOpenParameters>,
     ) -> Result<Response<Self::Subscribe_DoorOpenStream>, Status> {
         let (tx, rx) = tokio::sync::mpsc::channel(16);
         let mut sim = self.sim.clone();

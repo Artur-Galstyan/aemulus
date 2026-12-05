@@ -1,0 +1,20 @@
+<!-- PF400 with the named positions of one lab. -->
+<mujoco model="pf400_scene">
+  <include file="precise-pf400.xml"/>
+
+  <statistic center="0.1 0 0.35" extent="0.9"/>
+  <visual>
+    <headlight diffuse="0.5 0.5 0.5" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <rgba haze="0.82 0.86 0.9 1"/>
+    <global azimuth="130" elevation="-20" offwidth="1280" offheight="960"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <!-- qpos order: j1_z, j2_shoulder, j3_elbow, j4_wrist, finger_left, finger_right. -->
+  <keyframe>
+    <key name="home" qpos="0.27 0 3.14159265 3.14159265 0 0"/>
+    <key name="nest" qpos="0.242 -0.64065778 1.6369558 6.85768362 0 0"/>
+    <key name="site_a" qpos="0.24815 0.2539175 2.00449014 5.59557399 0 0"/>
+    <key name="site_b" qpos="0.24815 0.08184838 1.18548687 6.58664639 0 0"/>
+  </keyframe>
+</mujoco>

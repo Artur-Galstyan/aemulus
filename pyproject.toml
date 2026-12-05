@@ -20,13 +20,11 @@ dependencies = [
 
 
 [build-system]
-requires = ["maturin>=1.0,<2.0"]
-build-backend = "maturin"
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
 
-[tool.maturin]
-manifest-path = "crates/aemulus/Cargo.toml"
-python-source = "python"
-module-name = "aemulus._rust._native"
+[tool.uv.build-backend]
+module-root = "python"
 
 
 [dependency-groups]

@@ -1,4 +1,4 @@
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
 use aemulus_proto::{
     sila2::{
@@ -15,7 +15,7 @@ use aemulus_proto::{
         },
         org::silastandard::core::silaservice::v1::si_la_service_server::SiLaServiceServer,
     },
-    sim::v1::{GetTimeRequest, sim_service_client::SimServiceClient},
+    sim::v1::sim_service_client::SimServiceClient,
 };
 use clap::ValueEnum;
 use tonic::{
@@ -137,6 +137,7 @@ pub async fn serve_sim(
             let starlet = Arc::new(StarletSim {
                 sim,
                 moves: Arc::default(),
+                tips: Arc::default(),
                 device_name,
                 gantry_spec,
                 pipetting_spec,
@@ -162,25 +163,5 @@ pub async fn serve_sim(
         .add_service(sila_service)
         .serve(format!("{server_url}:{port}").parse()?)
         .await?;
-    Ok(())
-}
-
-pub fn start_sim_server(
-    device_name: String,
-    model: models::ModelIdentifier,
-    sim_url: String,
-    server_url: String,
-    port: u16,
-) -> std::io::Result<()> {
-    let runtime = tokio::runtime::Runtime::new()?;
-
-    std::thread::spawn(move || {
-        let result: Result<(), Box<dyn std::error::Error>> = runtime
-            .block_on(async { serve_sim(device_name, model, sim_url, server_url, port).await });
-        if let Err(e) = result {
-            tracing::error!("sim server error: {e}");
-        }
-    });
-
     Ok(())
 }

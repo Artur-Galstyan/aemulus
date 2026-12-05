@@ -1,3 +1,0 @@
-def start_sim_server(
-    device_name: str, model: str, sim_url: str, server_url: str, port: int
-) -> None: ...

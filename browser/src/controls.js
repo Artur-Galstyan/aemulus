@@ -1,15 +1,8 @@
 import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, createGrpcWebTransport } from "@connectrpc/connect-web";
-import { Pf400 } from "./gen/sila2/Pf400_pb.js";
-import { Pipetting } from "./gen/sila2/Pipetting_pb.js";
-import { PlateReader } from "./gen/sila2/PlateReader_pb.js";
-import { ShakerController } from "./gen/sila2/ShakerController_pb.js";
-import { Starlet } from "./gen/sila2/Starlet_pb.js";
 import { SiLAService } from "./gen/sila2/SiLAService_pb.js";
-import { TipHandling } from "./gen/sila2/TipHandling_pb.js";
 import { SimService } from "./gen/sim/v1/sim_pb.js";
-
-export const services = [Pf400, Starlet, Pipetting, TipHandling, ShakerController, PlateReader];
+import { featureService } from "./fdl.js";
 
 const SILA = "sila2.org.silastandard.";
 const FINISHED = 2; // ExecutionInfo.CommandStatus: finishedSuccessfully = 2, finishedWithError = 3
@@ -29,9 +22,9 @@ export async function controls(root, baseUrl, overrides = {}) {
     const sila = createClient(SiLAService, transport);
     const { ImplementedFeatures } = await sila.get_ImplementedFeatures({});
     for (const { value: id } of ImplementedFeatures) {
-      const service = services.find((s) => s.name === id.split("/")[2]);
-      if (!service) continue;
+      if (id.split("/")[2] === "SiLAService") continue;
       const { FeatureDefinition } = await sila.getFeatureDefinition({ FeatureIdentifier: { value: id } });
+      const service = featureService(FeatureDefinition.value);
       const client = createClient(service, transport);
       root.append(panel(service, client, { name, limits: limits(FeatureDefinition.value), overrides }));
       if (TEACH[service.name]) root.append(teach(sim, client, service, name));

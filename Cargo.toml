@@ -1,11 +1,9 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/aemulus",
     "crates/aemulus-proto",
     "crates/aemulus-servers",
     "crates/aemulus-sila",
-    "crates/aemulus-clients",
 ]
 
 [workspace.package]

@@ -23,8 +23,7 @@ message StreamStateRequest {}
 message GetModelRequest {}
 
 message GetModelResponse {
-  string xml = 1;
-  map<string, bytes> meshes = 2;
+  bytes mjb = 1;
 }
 
 message GetEqualityRequest {
@@ -86,6 +85,52 @@ message GetSensorResponse {
   repeated double values = 1;  // a touch sensor has one value: the normal force in N, 0 when nothing touches
 }
 
+
+message AddModelRequest {
+  string mjcf_path = 1;
+}
+
+message AddModelResponse {
+
+}
+
+message Body {
+  string name = 1;
+  repeated double pos = 2;
+  repeated double quat = 3;
+}
+
+message GetBodiesRequest {
+  string contains = 1;  // every body whose name contains this text
+}
+
+message GetBodiesResponse {
+  repeated Body bodies = 1;
+}
+
+message SetBodyPoseRequest {
+  string body = 1;  // must have a free joint; the velocity is set to 0
+  repeated double pos = 2;
+  repeated double quat = 3;
+}
+
+message SetBodyPoseResponse {}
+
+message SetEqualityRequest {
+  string equality = 1;
+  bool active = 2;
+  string body2 = 3;  // empty keeps the current body2
+}
+
+message SetEqualityResponse {}
+
+message SetGravcompRequest {
+  string body = 1;
+  double value = 2;
+}
+
+message SetGravcompResponse {}
+
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
   rpc SetActuator(SetActuatorRequest) returns (SetActuatorResponse);
@@ -97,4 +142,10 @@ service SimService {
   rpc GetTime(GetTimeRequest) returns (GetTimeResponse);
   rpc SetSpeed(SetSpeedRequest) returns (SetSpeedResponse);
   rpc GetSensor(GetSensorRequest) returns (GetSensorResponse);
+  rpc AddModel(AddModelRequest) returns (AddModelResponse);
+  rpc GetBodies(GetBodiesRequest) returns (GetBodiesResponse);
+  rpc SetBodyPose(SetBodyPoseRequest) returns (SetBodyPoseResponse);
+  rpc SetEquality(SetEqualityRequest) returns (SetEqualityResponse);
+  rpc SetGravcomp(SetGravcompRequest) returns (SetGravcompResponse);
+
 }

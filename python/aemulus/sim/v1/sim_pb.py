@@ -168,7 +168,7 @@ class GetModelRequest(Message[_GetModelRequestFields]):
         ) -> None:
             pass
 
-_GetModelResponseFields: TypeAlias = Literal["xml", "meshes"]
+_GetModelResponseFields: TypeAlias = Literal["mjb"]
 
 class GetModelResponse(Message[_GetModelResponseFields]):
     """
@@ -177,30 +177,24 @@ class GetModelResponse(Message[_GetModelResponseFields]):
     ```
 
     Attributes:
-        xml:
+        mjb:
             ```proto
-            string xml = 1;
-            ```
-        meshes:
-            ```proto
-            map<string, bytes> meshes = 2;
+            bytes mjb = 1;
             ```
     """
 
-    __slots__ = ("xml", "meshes")
+    __slots__ = ("mjb",)
 
     if TYPE_CHECKING:
 
         def __init__(
             self,
             *,
-            xml: str = "",
-            meshes: dict[str, bytes] | None = None,
+            mjb: bytes = b"",
         ) -> None:
             pass
 
-        xml: str
-        meshes: dict[str, bytes]
+        mjb: bytes
 
 _GetEqualityRequestFields: TypeAlias = Literal["equality"]
 
@@ -615,9 +609,325 @@ class GetSensorResponse(Message[_GetSensorResponseFields]):
 
         values: list[float]
 
+_AddModelRequestFields: TypeAlias = Literal["mjcf_path"]
+
+class AddModelRequest(Message[_AddModelRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.AddModelRequest
+    ```
+
+    Attributes:
+        mjcf_path:
+            ```proto
+            string mjcf_path = 1;
+            ```
+    """
+
+    __slots__ = ("mjcf_path",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            mjcf_path: str = "",
+        ) -> None:
+            pass
+
+        mjcf_path: str
+
+_AddModelResponseFields: TypeAlias = NoReturn
+
+class AddModelResponse(Message[_AddModelResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.AddModelResponse
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_BodyFields: TypeAlias = Literal["name", "pos", "quat"]
+
+class Body(Message[_BodyFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.Body
+    ```
+
+    Attributes:
+        name:
+            ```proto
+            string name = 1;
+            ```
+        pos:
+            ```proto
+            repeated double pos = 2 [packed = true];
+            ```
+        quat:
+            ```proto
+            repeated double quat = 3 [packed = true];
+            ```
+    """
+
+    __slots__ = ("name", "pos", "quat")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            name: str = "",
+            pos: list[float] | None = None,
+            quat: list[float] | None = None,
+        ) -> None:
+            pass
+
+        name: str
+        pos: list[float]
+        quat: list[float]
+
+_GetBodiesRequestFields: TypeAlias = Literal["contains"]
+
+class GetBodiesRequest(Message[_GetBodiesRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.GetBodiesRequest
+    ```
+
+    Attributes:
+        contains:
+            every body whose name contains this text
+
+            ```proto
+            string contains = 1;
+            ```
+    """
+
+    __slots__ = ("contains",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            contains: str = "",
+        ) -> None:
+            pass
+
+        contains: str
+
+_GetBodiesResponseFields: TypeAlias = Literal["bodies"]
+
+class GetBodiesResponse(Message[_GetBodiesResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.GetBodiesResponse
+    ```
+
+    Attributes:
+        bodies:
+            ```proto
+            repeated aemulus.sim.v1.Body bodies = 1;
+            ```
+    """
+
+    __slots__ = ("bodies",)
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            bodies: list[Body] | None = None,
+        ) -> None:
+            pass
+
+        bodies: list[Body]
+
+_SetBodyPoseRequestFields: TypeAlias = Literal["body", "pos", "quat"]
+
+class SetBodyPoseRequest(Message[_SetBodyPoseRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetBodyPoseRequest
+    ```
+
+    Attributes:
+        body:
+            must have a free joint; the velocity is set to 0
+
+            ```proto
+            string body = 1;
+            ```
+        pos:
+            ```proto
+            repeated double pos = 2 [packed = true];
+            ```
+        quat:
+            ```proto
+            repeated double quat = 3 [packed = true];
+            ```
+    """
+
+    __slots__ = ("body", "pos", "quat")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            body: str = "",
+            pos: list[float] | None = None,
+            quat: list[float] | None = None,
+        ) -> None:
+            pass
+
+        body: str
+        pos: list[float]
+        quat: list[float]
+
+_SetBodyPoseResponseFields: TypeAlias = NoReturn
+
+class SetBodyPoseResponse(Message[_SetBodyPoseResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetBodyPoseResponse
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_SetEqualityRequestFields: TypeAlias = Literal["equality", "active", "body2"]
+
+class SetEqualityRequest(Message[_SetEqualityRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetEqualityRequest
+    ```
+
+    Attributes:
+        equality:
+            ```proto
+            string equality = 1;
+            ```
+        active:
+            ```proto
+            bool active = 2;
+            ```
+        body2:
+            empty keeps the current body2
+
+            ```proto
+            string body2 = 3;
+            ```
+    """
+
+    __slots__ = ("equality", "active", "body2")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            equality: str = "",
+            active: bool = False,
+            body2: str = "",
+        ) -> None:
+            pass
+
+        equality: str
+        active: bool
+        body2: str
+
+_SetEqualityResponseFields: TypeAlias = NoReturn
+
+class SetEqualityResponse(Message[_SetEqualityResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetEqualityResponse
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
+_SetGravcompRequestFields: TypeAlias = Literal["body", "value"]
+
+class SetGravcompRequest(Message[_SetGravcompRequestFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetGravcompRequest
+    ```
+
+    Attributes:
+        body:
+            ```proto
+            string body = 1;
+            ```
+        value:
+            ```proto
+            double value = 2;
+            ```
+    """
+
+    __slots__ = ("body", "value")
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+            *,
+            body: str = "",
+            value: float = 0,
+        ) -> None:
+            pass
+
+        body: str
+        value: float
+
+_SetGravcompResponseFields: TypeAlias = NoReturn
+
+class SetGravcompResponse(Message[_SetGravcompResponseFields]):
+    """
+    ```proto
+    message aemulus.sim.v1.SetGravcompResponse
+    ```
+    """
+
+    __slots__ = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(
+            self,
+        ) -> None:
+            pass
+
 
 _DESC = file_desc(
-    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"\xa5\x01\n\x10GetModelResponse\x12\x10\n\x03xml\x18\x01 \x01(\tR\x03xml\x12D\n\x06meshes\x18\x02 \x03(\x0b2,.aemulus.sim.v1.GetModelResponse.MeshesEntryR\x06meshes\x1a9\n\x0bMeshesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\x0cR\x05value:\x028\x01"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision"\x14\n\x12ListDevicesRequest"0\n\x06Device\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n\x04port\x18\x02 \x01(\rR\x04port"G\n\x13ListDevicesResponse\x120\n\x07devices\x18\x01 \x03(\x0b2\x16.aemulus.sim.v1.DeviceR\x07devices"\x0e\n\x0cResetRequest"\x0f\n\rResetResponse"\x10\n\x0eGetTimeRequest";\n\x0fGetTimeResponse\x12\x12\n\x04time\x18\x01 \x01(\x01R\x04time\x12\x14\n\x05speed\x18\x02 \x01(\x01R\x05speed"\'\n\x0fSetSpeedRequest\x12\x14\n\x05speed\x18\x01 \x01(\x01R\x05speed"\x12\n\x10SetSpeedResponse"*\n\x10GetSensorRequest\x12\x16\n\x06sensor\x18\x01 \x01(\tR\x06sensor"+\n\x11GetSensorResponse\x12\x16\n\x06values\x18\x01 \x03(\x01R\x06values2\xbf\x06\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponse\x12V\n\x0bListDevices\x12".aemulus.sim.v1.ListDevicesRequest\x1a#.aemulus.sim.v1.ListDevicesResponse\x12D\n\x05Reset\x12\x1c.aemulus.sim.v1.ResetRequest\x1a\x1d.aemulus.sim.v1.ResetResponse\x12J\n\x07GetTime\x12\x1e.aemulus.sim.v1.GetTimeRequest\x1a\x1f.aemulus.sim.v1.GetTimeResponse\x12M\n\x08SetSpeed\x12\x1f.aemulus.sim.v1.SetSpeedRequest\x1a .aemulus.sim.v1.SetSpeedResponse\x12P\n\tGetSensor\x12 .aemulus.sim.v1.GetSensorRequest\x1a!.aemulus.sim.v1.GetSensorResponseb\x06proto3',
+    b'\n\x10sim/v1/sim.proto\x12\x0eaemulus.sim.v1"\'\n\x0fGetJointRequest\x12\x14\n\x05joint\x18\x01 \x01(\tR\x05joint"J\n\x10GetJointResponse\x12\x1a\n\x08position\x18\x01 \x01(\x01R\x08position\x12\x1a\n\x08velocity\x18\x02 \x01(\x01R\x08velocity"F\n\x12SetActuatorRequest\x12\x1a\n\x08actuator\x18\x01 \x01(\tR\x08actuator\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetActuatorResponse"\x14\n\x12StreamStateRequest"\x11\n\x0fGetModelRequest"$\n\x10GetModelResponse\x12\x10\n\x03mjb\x18\x01 \x01(\x0cR\x03mjb"0\n\x12GetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality"-\n\x13GetEqualityResponse\x12\x16\n\x06active\x18\x01 \x01(\x08R\x06active"I\n\tCollision\x12\x14\n\x05geom1\x18\x01 \x01(\tR\x05geom1\x12\x14\n\x05geom2\x18\x02 \x01(\tR\x05geom2\x12\x10\n\x03pos\x18\x03 \x03(\x01R\x03pos"b\n\x13StreamStateResponse\x12\x12\n\x04qpos\x18\x01 \x03(\x01R\x04qpos\x127\n\tcollision\x18\x02 \x01(\x0b2\x19.aemulus.sim.v1.CollisionR\tcollision"\x14\n\x12ListDevicesRequest"0\n\x06Device\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n\x04port\x18\x02 \x01(\rR\x04port"G\n\x13ListDevicesResponse\x120\n\x07devices\x18\x01 \x03(\x0b2\x16.aemulus.sim.v1.DeviceR\x07devices"\x0e\n\x0cResetRequest"\x0f\n\rResetResponse"\x10\n\x0eGetTimeRequest";\n\x0fGetTimeResponse\x12\x12\n\x04time\x18\x01 \x01(\x01R\x04time\x12\x14\n\x05speed\x18\x02 \x01(\x01R\x05speed"\'\n\x0fSetSpeedRequest\x12\x14\n\x05speed\x18\x01 \x01(\x01R\x05speed"\x12\n\x10SetSpeedResponse"*\n\x10GetSensorRequest\x12\x16\n\x06sensor\x18\x01 \x01(\tR\x06sensor"+\n\x11GetSensorResponse\x12\x16\n\x06values\x18\x01 \x03(\x01R\x06values".\n\x0fAddModelRequest\x12\x1b\n\tmjcf_path\x18\x01 \x01(\tR\x08mjcfPath"\x12\n\x10AddModelResponse"@\n\x04Body\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n\x03pos\x18\x02 \x03(\x01R\x03pos\x12\x12\n\x04quat\x18\x03 \x03(\x01R\x04quat".\n\x10GetBodiesRequest\x12\x1a\n\x08contains\x18\x01 \x01(\tR\x08contains"A\n\x11GetBodiesResponse\x12,\n\x06bodies\x18\x01 \x03(\x0b2\x14.aemulus.sim.v1.BodyR\x06bodies"N\n\x12SetBodyPoseRequest\x12\x12\n\x04body\x18\x01 \x01(\tR\x04body\x12\x10\n\x03pos\x18\x02 \x03(\x01R\x03pos\x12\x12\n\x04quat\x18\x03 \x03(\x01R\x04quat"\x15\n\x13SetBodyPoseResponse"^\n\x12SetEqualityRequest\x12\x1a\n\x08equality\x18\x01 \x01(\tR\x08equality\x12\x16\n\x06active\x18\x02 \x01(\x08R\x06active\x12\x14\n\x05body2\x18\x03 \x01(\tR\x05body2"\x15\n\x13SetEqualityResponse">\n\x12SetGravcompRequest\x12\x12\n\x04body\x18\x01 \x01(\tR\x04body\x12\x14\n\x05value\x18\x02 \x01(\x01R\x05value"\x15\n\x13SetGravcompResponse2\xe8\t\n\nSimService\x12M\n\x08GetJoint\x12\x1f.aemulus.sim.v1.GetJointRequest\x1a .aemulus.sim.v1.GetJointResponse\x12V\n\x0bSetActuator\x12".aemulus.sim.v1.SetActuatorRequest\x1a#.aemulus.sim.v1.SetActuatorResponse\x12X\n\x0bStreamState\x12".aemulus.sim.v1.StreamStateRequest\x1a#.aemulus.sim.v1.StreamStateResponse0\x01\x12M\n\x08GetModel\x12\x1f.aemulus.sim.v1.GetModelRequest\x1a .aemulus.sim.v1.GetModelResponse\x12V\n\x0bGetEquality\x12".aemulus.sim.v1.GetEqualityRequest\x1a#.aemulus.sim.v1.GetEqualityResponse\x12V\n\x0bListDevices\x12".aemulus.sim.v1.ListDevicesRequest\x1a#.aemulus.sim.v1.ListDevicesResponse\x12D\n\x05Reset\x12\x1c.aemulus.sim.v1.ResetRequest\x1a\x1d.aemulus.sim.v1.ResetResponse\x12J\n\x07GetTime\x12\x1e.aemulus.sim.v1.GetTimeRequest\x1a\x1f.aemulus.sim.v1.GetTimeResponse\x12M\n\x08SetSpeed\x12\x1f.aemulus.sim.v1.SetSpeedRequest\x1a .aemulus.sim.v1.SetSpeedResponse\x12P\n\tGetSensor\x12 .aemulus.sim.v1.GetSensorRequest\x1a!.aemulus.sim.v1.GetSensorResponse\x12M\n\x08AddModel\x12\x1f.aemulus.sim.v1.AddModelRequest\x1a .aemulus.sim.v1.AddModelResponse\x12P\n\tGetBodies\x12 .aemulus.sim.v1.GetBodiesRequest\x1a!.aemulus.sim.v1.GetBodiesResponse\x12V\n\x0bSetBodyPose\x12".aemulus.sim.v1.SetBodyPoseRequest\x1a#.aemulus.sim.v1.SetBodyPoseResponse\x12V\n\x0bSetEquality\x12".aemulus.sim.v1.SetEqualityRequest\x1a#.aemulus.sim.v1.SetEqualityResponse\x12V\n\x0bSetGravcomp\x12".aemulus.sim.v1.SetGravcompRequest\x1a#.aemulus.sim.v1.SetGravcompResponseb\x06proto3',
     [],
     {
         "GetJointRequest": GetJointRequest,
@@ -642,6 +952,17 @@ _DESC = file_desc(
         "SetSpeedResponse": SetSpeedResponse,
         "GetSensorRequest": GetSensorRequest,
         "GetSensorResponse": GetSensorResponse,
+        "AddModelRequest": AddModelRequest,
+        "AddModelResponse": AddModelResponse,
+        "Body": Body,
+        "GetBodiesRequest": GetBodiesRequest,
+        "GetBodiesResponse": GetBodiesResponse,
+        "SetBodyPoseRequest": SetBodyPoseRequest,
+        "SetBodyPoseResponse": SetBodyPoseResponse,
+        "SetEqualityRequest": SetEqualityRequest,
+        "SetEqualityResponse": SetEqualityResponse,
+        "SetGravcompRequest": SetGravcompRequest,
+        "SetGravcompResponse": SetGravcompResponse,
     },
 )
 

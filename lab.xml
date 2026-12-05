@@ -1,0 +1,28 @@
+<!-- Two PF400s that face each other, with one plate nest between them.
+     Arm b is turned 180 degrees, so both arms reach the nest with the same joint values. -->
+<mujoco model="lab">
+  <asset>
+    <model name="pf400" file="precise-pf400/precise-pf400.xml"/>
+    <model name="plate_nest" file="plate_nest/plate_nest.xml"/>
+  </asset>
+
+  <worldbody>
+    <frame pos="-0.34 -0.11 0">
+      <attach model="pf400" body="pf400_base" prefix="pf400_a/"/>
+    </frame>
+    <frame pos="0.34 0.11 0" euler="0 0 180">
+      <attach model="pf400" body="pf400_base" prefix="pf400_b/"/>
+    </frame>
+    <frame pos="0 0 0">
+      <attach model="plate_nest" body="plate_nest" prefix="nest/"/>
+    </frame>
+  </worldbody>
+
+  <!-- Named positions: j1_z, j2_shoulder, j3_elbow, j4_wrist. -->
+  <custom>
+    <numeric name="pf400_a/home" data="0.27 0 3.14159265 3.14159265"/>
+    <numeric name="pf400_a/nest" data="0.242 -0.64065778 1.6369558 6.85768362"/>
+    <numeric name="pf400_b/home" data="0.27 0 3.14159265 3.14159265"/>
+    <numeric name="pf400_b/nest" data="0.242 -0.64065778 1.6369558 6.85768362"/>
+  </custom>
+</mujoco>

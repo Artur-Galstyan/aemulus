@@ -5,11 +5,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const PLANE = 0, SPHERE = 2, CAPSULE = 3, ELLIPSOID = 4, CYLINDER = 5, BOX = 6, MESH = 7;
 const COLLISION_GROUP = 3;
 
-export async function createViewer(canvas, { xml, meshes }) {
+export async function createViewer(canvas, { mjb }) {
   const mj = await loadMujoco();
   const vfs = new mj.MjVFS();
-  for (const [name, bytes] of Object.entries(meshes)) vfs.addBuffer(name, bytes);
-  const model = mj.MjModel.from_xml_string(xml, vfs);
+  vfs.addBuffer("model.mjb", mjb);
+  const model = mj.MjModel.from_binary_path("model.mjb", vfs);
   vfs.delete();
   const data = new mj.MjData(model);
   mj.mj_kinematics(model, data);
@@ -185,7 +185,7 @@ function frame(scene, camera, controls, objects) {
     box.expandByObject(obj);
   }
   const center = box.getCenter(new THREE.Vector3());
-  const size = box.getSize(new THREE.Vector3()).length();
+  const size = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
   controls.target.copy(center);
   camera.position.copy(center).add(new THREE.Vector3(size, -size, size * 0.7));
 }
