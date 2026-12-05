@@ -91,9 +91,4 @@
     <position name="j4_wrist" joint="j4_wrist" kp="50" kv="5"/>
     <position name="gripper" joint="finger_left" kp="500" kv="20"/>
   </actuator>
-
-  <!-- Folded arm, gripper to the front. This is also the default pose. With J4 = 0 the folded gripper hits the column. -->
-  <keyframe>
-    <key name="home" qpos="0 0 3.14159 3.14159 0 0" ctrl="0 0 3.14159 3.14159 0"/>
-  </keyframe>
 </mujoco>

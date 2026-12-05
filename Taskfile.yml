@@ -30,6 +30,18 @@ tasks:
       - buf generate --template buf.gen.browser.yaml
       - mkdir -p crates/aemulus-proto/src/gen/features && cp features/*.sila.xml crates/aemulus-proto/src/gen/features/
 
+  build:
+    desc: Rebuild the aemulus package with the aemulus-servers binary into .venv
+    cmds:
+      - uv sync --reinstall-package aemulus
+
+  device:
+    desc: "Run a device server, e.g. task device NAME=pf400_a MODEL=precise-pf400 PORT=50052"
+    requires:
+      vars: [NAME, MODEL, PORT]
+    cmds:
+      - cargo run -- --device-name {{.NAME}} -i {{.MODEL}} -p {{.PORT}} -s {{.SIM | default "http://127.0.0.1:50051"}} --server-url {{.HOST | default "127.0.0.1"}}
+
   sync-version:
     desc: Sync the version file into pyproject.toml, Cargo.toml files, and browser/package.json
     cmds:

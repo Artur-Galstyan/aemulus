@@ -85,7 +85,7 @@ impl PlateHotel for HotelSim {
 
     async fn subscribe_occupied(
         &self,
-        _request: Request<(SubscribeOccupiedParameters)>,
+        _request: Request<SubscribeOccupiedParameters>,
     ) -> Result<Response<Self::Subscribe_OccupiedStream>, Status> {
         async fn occupied(
             sim: &mut SimServiceClient<Channel>,

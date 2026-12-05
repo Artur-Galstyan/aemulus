@@ -2,8 +2,8 @@
      Arm b is turned 180 degrees, so both arms reach the nest with the same joint values. -->
 <mujoco model="lab">
   <asset>
-    <model name="pf400" file="precise-pf400/precise-pf400.xml"/>
-    <model name="plate_nest" file="plate_nest/plate_nest.xml"/>
+    <model name="pf400" file="python/aemulus/assets/precise-pf400/precise-pf400.xml"/>
+    <model name="plate_nest" file="python/aemulus/assets/plate_nest/plate_nest.xml"/>
   </asset>
 
   <worldbody>

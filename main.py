@@ -4,7 +4,8 @@ import sys
 import threading
 import time
 from collections.abc import AsyncIterator
-from typing import Literal, Protocol
+from pathlib import Path
+from typing import Any, Literal, Protocol
 from urllib.parse import urlsplit
 
 import mujoco
@@ -58,6 +59,7 @@ from connectrpc.protocol import ProtocolType
 from hypercorn import Config
 from hypercorn.asyncio import serve
 from jaxtyping import Float
+from loguru import logger
 from mujoco import (
     MjData,
     MjModel,
@@ -70,6 +72,8 @@ from mujoco import (
     mj_step,
     mjtState,
 )
+from protobuf import message_from_json_value
+from pydantic import BaseModel
 from pyqwest import Client, HTTPTransport, HTTPVersion
 
 AEMULUS = "AEMULUS/"
@@ -211,11 +215,6 @@ def get_lab_xml():
       </worldbody>
     </mujoco>
     """
-
-
-class Device(Protocol):
-    mjcf_path: str
-    name: str
 
 
 class SimServer(SimService):
@@ -453,28 +452,36 @@ def run_sim(sim_server: SimServer, sim_url: str) -> None:
     # _loop()
 
 
+class WorkflowProtocol(BaseModel):
+    mjcf_path: str
+    name: str
+    devices: dict[str, str]
+    steps: list[Step]
+
+
+class Step(BaseModel):
+    id: str
+    device: str
+    feature: str
+    command: str
+    params: dict[str, Any]
+    duration: int
+    after: list[str]
+    uses: list[str]
+
+
 async def run_cmd(
-    sila_url: str,
-    originator: str,
-    category: str,
-    identifier: str,
-    feature_version: str,
+    sila_server_url: str,
+    feature_id: str,
     command_identifier: str,
     params: dict,
 ):
     http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
-    sila = SiLAServiceClient(sila_url, protocol=ProtocolType.GRPC, http_client=http)
-    ids = (
-        await sila.get_implemented_features(Get_ImplementedFeatures_Parameters())
-    ).ImplementedFeatures
-    print(f"{ids=}")
-    fid = next(
-        i.value
-        for i in ids
-        if i.value == f"{originator}/{category}/{identifier}/{feature_version}"
+    sila = SiLAServiceClient(
+        sila_server_url, protocol=ProtocolType.GRPC, http_client=http
     )
     fdl = await sila.get_feature_definition(
-        GetFeatureDefinition_Parameters(FeatureIdentifier=String(value=fid))
+        GetFeatureDefinition_Parameters(FeatureIdentifier=String(value=feature_id))
     )
     if not fdl.FeatureDefinition:
         raise ValueError("Feature not found")
@@ -492,7 +499,7 @@ async def run_cmd(
         )
 
     res = await sila.execute_unary(
-        request=methods[command_identifier].input.type(**params),
+        request=message_from_json_value(methods[command_identifier].input.type, params),
         method=info(command_identifier),
     )
 
@@ -511,25 +518,28 @@ async def run_cmd(
 
 
 async def main():
+
+    path = Path("protocols/demo.json")
+    workflow = WorkflowProtocol.model_validate_json(path.read_text())
     sim_server = SimServer()
 
-    await sim_server.add_model(AddModelRequest(mjcf_path="lab.xml"), None)
-
+    mjcf_path = str(path.parent / workflow.mjcf_path)
+    await sim_server.add_model(AddModelRequest(mjcf_path=mjcf_path), None)
     run_sim(sim_server, "http://localhost:50051")
 
-    up = True
+    # up = True
     while True:
-        await run_cmd(
-            "http://127.0.0.1:50052",
-            "dev.arturgalstyan",
-            "robots",
-            "Pf400",
-            "v1",
-            "MoveZ",
-            {"Height": Real(value=0.2) if up else Real(value=0.0)},
-        )
-        up = not up
-        await asyncio.sleep(1)
+        for step in workflow.steps:
+            try:
+                await run_cmd(
+                    workflow.devices[step.device],
+                    step.feature,
+                    step.command,
+                    step.params,
+                )
+            except Exception as e:
+                logger.error(f"Failed to move: {e}")
+            await asyncio.sleep(1)
 
 
 if __name__ == "__main__":

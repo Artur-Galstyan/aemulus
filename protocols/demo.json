@@ -1,0 +1,164 @@
+{
+  "mjcf_path": "../lab.xml",
+  "name": "both arms visit the nest",
+  "devices": {
+    "pf400_a": "http://127.0.0.1:50052",
+    "pf400_b": "http://127.0.0.1:50053"
+  },
+  "steps": [
+    {
+      "id": "a_start",
+      "device": "pf400_a",
+      "feature": "dev.arturgalstyan/robots/Pf400/v1",
+      "command": "MoveJoints",
+      "params": {
+        "Z": {
+          "value": 0.27
+        },
+        "Shoulder": {
+          "value": 0
+        },
+        "Elbow": {
+          "value": 3.14159265
+        },
+        "Wrist": {
+          "value": 3.14159265
+        }
+      },
+      "duration": 5,
+      "after": [],
+      "uses": []
+    },
+    {
+      "id": "a_to_nest",
+      "device": "pf400_a",
+      "feature": "dev.arturgalstyan/robots/Pf400/v1",
+      "command": "MoveJoints",
+      "params": {
+        "Z": {
+          "value": 0.242
+        },
+        "Shoulder": {
+          "value": -0.64065778
+        },
+        "Elbow": {
+          "value": 1.6369558
+        },
+        "Wrist": {
+          "value": 6.85768362
+        }
+      },
+      "duration": 5,
+      "after": [
+        "a_start"
+      ],
+      "uses": [
+        "nest"
+      ]
+    },
+    {
+      "id": "a_home",
+      "device": "pf400_a",
+      "feature": "dev.arturgalstyan/robots/Pf400/v1",
+      "command": "MoveJoints",
+      "params": {
+        "Z": {
+          "value": 0.27
+        },
+        "Shoulder": {
+          "value": 0
+        },
+        "Elbow": {
+          "value": 3.14159265
+        },
+        "Wrist": {
+          "value": 3.14159265
+        }
+      },
+      "duration": 5,
+      "after": [
+        "a_to_nest"
+      ],
+      "uses": [
+        "nest"
+      ]
+    },
+    {
+      "id": "b_start",
+      "device": "pf400_b",
+      "feature": "dev.arturgalstyan/robots/Pf400/v1",
+      "command": "MoveJoints",
+      "params": {
+        "Z": {
+          "value": 0.27
+        },
+        "Shoulder": {
+          "value": 0
+        },
+        "Elbow": {
+          "value": 3.14159265
+        },
+        "Wrist": {
+          "value": 3.14159265
+        }
+      },
+      "duration": 5,
+      "after": [],
+      "uses": []
+    },
+    {
+      "id": "b_to_nest",
+      "device": "pf400_b",
+      "feature": "dev.arturgalstyan/robots/Pf400/v1",
+      "command": "MoveJoints",
+      "params": {
+        "Z": {
+          "value": 0.242
+        },
+        "Shoulder": {
+          "value": -0.64065778
+        },
+        "Elbow": {
+          "value": 1.6369558
+        },
+        "Wrist": {
+          "value": 6.85768362
+        }
+      },
+      "duration": 5,
+      "after": [
+        "b_start"
+      ],
+      "uses": [
+        "nest"
+      ]
+    },
+    {
+      "id": "b_home",
+      "device": "pf400_b",
+      "feature": "dev.arturgalstyan/robots/Pf400/v1",
+      "command": "MoveJoints",
+      "params": {
+        "Z": {
+          "value": 0.27
+        },
+        "Shoulder": {
+          "value": 0
+        },
+        "Elbow": {
+          "value": 3.14159265
+        },
+        "Wrist": {
+          "value": 3.14159265
+        }
+      },
+      "duration": 5,
+      "after": [
+        "b_to_nest"
+      ],
+      "uses": [
+        "nest"
+      ]
+    }
+  ]
+}
