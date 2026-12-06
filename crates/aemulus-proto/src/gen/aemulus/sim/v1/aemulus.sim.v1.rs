@@ -60,21 +60,6 @@ pub struct StreamStateResponse {
     pub collision: ::core::option::Option<Collision>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListDevicesRequest {
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct Device {
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(uint32, tag="2")]
-    pub port: u32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListDevicesResponse {
-    #[prost(message, repeated, tag="1")]
-    pub devices: ::prost::alloc::vec::Vec<Device>,
-}
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ResetRequest {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]

@@ -5,16 +5,15 @@ import threading
 import time
 from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 import mujoco
 import numpy as np
 from aemulus.fdl import feature_service
-from aemulus.sila2.SiLAFramework_pb import Real, String
+from aemulus.sila2.SiLAFramework_pb import String
 from aemulus.sila2.SiLAService_connect import SiLAServiceClient
 from aemulus.sila2.SiLAService_pb import (
-    Get_ImplementedFeatures_Parameters,
     GetFeatureDefinition_Parameters,
 )
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
@@ -35,8 +34,6 @@ from aemulus.sim.v1.sim_pb import (
     GetSensorResponse,
     GetTimeRequest,
     GetTimeResponse,
-    ListDevicesRequest,
-    ListDevicesResponse,
     ResetRequest,
     ResetResponse,
     SetActuatorRequest,
@@ -73,7 +70,6 @@ from mujoco import (
     mjtState,
 )
 from ortools.sat.python import cp_model
-from ortools.sat.python.cp_model import CpSolver
 from protobuf import message_from_json_value
 from pydantic import BaseModel
 from pyqwest import Client, HTTPTransport, HTTPVersion
@@ -324,12 +320,6 @@ class SimServer(SimService):
         eq = self.model.equality(eq_name)
         return GetEqualityResponse(active=bool(self.data.eq_active[eq.id]))
 
-    async def list_devices(
-        self, request: ListDevicesRequest, ctx, /
-    ) -> ListDevicesResponse:
-        devices = []
-        return ListDevicesResponse(devices=devices)
-
     def _raise_on_collision(self) -> None:
         if self.collision is not None:
             error_msg = f"Collision: {self.collision.geom1} hit {self.collision.geom2}"
@@ -457,19 +447,19 @@ def run_sim(sim_server: SimServer, sim_url: str) -> None:
 class WorkflowProtocol(BaseModel):
     mjcf_path: str
     name: str
-    devices: dict[str, str]
-    tasks: list[Task]
+    resources: dict[str, str]
+    workflow_tasks: list[WorkflowTask]
 
 
-class Task(BaseModel):
+class WorkflowTask(BaseModel):
     id: str
     resources: list[str]
     after: list[str]
-    steps: list[Step]
+    workflow_steps: list[WorkflowStep]
 
 
-class Step(BaseModel):
-    device: str
+class WorkflowStep(BaseModel):
+    resource: str
     feature: str
     command: str
     params: dict[str, Any]
@@ -523,14 +513,14 @@ async def run_cmd(
     )
 
 
-def tasks_to_schedule(tasks: list[Task]) -> dict[str, int]:
+def tasks_to_schedule(tasks: list[WorkflowTask]) -> dict[str, int]:
     m = cp_model.CpModel()
-    horizon = sum(s.duration for t in tasks for s in t.steps)
+    horizon = sum(s.duration for t in tasks for s in t.workflow_steps)
     start, end, interval = {}, {}, {}
     for t in tasks:
         start[t.id] = m.new_int_var(0, horizon, f"{t.id}_start")
         end[t.id] = m.new_int_var(0, horizon, f"{t.id}_end")
-        duration = sum(s.duration for s in t.steps)
+        duration = sum(s.duration for s in t.workflow_steps)
         interval[t.id] = m.new_interval_var(start[t.id], duration, end[t.id], t.id)
 
     for t in tasks:
@@ -549,45 +539,55 @@ def tasks_to_schedule(tasks: list[Task]) -> dict[str, int]:
     return {t.id: solver.value(start[t.id]) for t in tasks}
 
 
-async def run_task(task: Task, devices: dict[str, str]):
-    for step in task.steps:
-        try:
-            await run_cmd(devices[step.device], step.feature, step.command, step.params)
-        except Exception as e:
-            logger.error(f"{task.id} failed: {e}")
-            return
+async def run_workflow(workflow: WorkflowProtocol):
+
+    async def _run_task(task: WorkflowTask, devices: dict[str, str]):
+        for step in task.workflow_steps:
+            try:
+                await run_cmd(
+                    devices[step.resource], step.feature, step.command, step.params
+                )
+            except Exception as e:
+                logger.error(f"{task.id} failed: {e}")
+                raise
+
+    schedule = tasks_to_schedule(workflow.workflow_tasks)
+    running: dict[str, tuple[asyncio.Task, WorkflowTask]] = {}
+
+    while schedule:
+        for a, _ in running.values():
+            if a.done() and (e := a.exception()) is not None:
+                raise e
+
+        for task_id in sorted(schedule, key=lambda t: schedule[t]):
+            task = next(t for t in workflow.workflow_tasks if t.id == task_id)
+            busy = {r for a, t in running.values() if not a.done() for r in t.resources}
+            waiting = any(
+                a not in running or not running[a][0].done() for a in task.after
+            )
+            if waiting or busy & set(task.resources):
+                continue
+            running[task_id] = (
+                asyncio.create_task(
+                    _run_task(task, workflow.resources), eager_start=True
+                ),
+                task,
+            )
+            del schedule[task_id]
+        await asyncio.sleep(0.1)
+
+    await asyncio.gather(*(a for a, _ in running.values()))
 
 
 async def main():
-
+    sim_server = SimServer()
     path = Path("protocols/demo.json")
     workflow = WorkflowProtocol.model_validate_json(path.read_text())
-
-    schedule = tasks_to_schedule(workflow.tasks)
-    print(schedule)
-
-    sim_server = SimServer()
-
     mjcf_path = str(path.parent / workflow.mjcf_path)
     await sim_server.add_model(AddModelRequest(mjcf_path=mjcf_path), None)
     run_sim(sim_server, "http://localhost:50051")
 
-    running = set()
-
-    current_time = 0
-    while True:
-        tasks_to_perform = set()
-
-        for task, start_time in schedule.items():
-            if current_time >= start_time:
-                tasks_to_perform.add(task)
-
-        for task in tasks_to_perform:
-            t: Task = next(filter(lambda t: t.id == task, workflow.tasks))
-            running.add(asyncio.create_task(run_task(t, workflow.devices)))
-            del schedule[task]
-        await asyncio.sleep(1)
-        current_time += 1
+    await run_workflow(workflow)
 
 
 if __name__ == "__main__":

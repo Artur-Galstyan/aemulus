@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "^2.17.0",
+    "bonjour-service": "^1.4.4",
     "vite": "^8.4.0"
   }
 }

@@ -1,20 +1,20 @@
 {
   "mjcf_path": "../lab.xml",
   "name": "arms take turns at the nest",
-  "devices": {
+  "resources": {
     "pf400_a": "http://127.0.0.1:50052",
     "pf400_b": "http://127.0.0.1:50053"
   },
-  "tasks": [
+  "workflow_tasks": [
     {
       "id": "a_start",
       "resources": [
         "pf400_a"
       ],
       "after": [],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -44,9 +44,9 @@
       "after": [
         "a_start"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -57,7 +57,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -77,7 +77,7 @@
           "duration": 6
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -88,7 +88,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -99,7 +99,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -128,9 +128,9 @@
       "after": [
         "a_visit_1"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -160,9 +160,9 @@
       "after": [
         "a_retreat_1"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -173,7 +173,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -193,7 +193,7 @@
           "duration": 6
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -204,7 +204,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -215,7 +215,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -244,9 +244,9 @@
       "after": [
         "a_visit_2"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -276,9 +276,9 @@
       "after": [
         "a_retreat_2"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -289,7 +289,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -309,7 +309,7 @@
           "duration": 6
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -320,7 +320,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -331,7 +331,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -360,9 +360,9 @@
       "after": [
         "a_visit_3"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_a",
+          "resource": "pf400_a",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -389,9 +389,9 @@
         "pf400_b"
       ],
       "after": [],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -421,9 +421,9 @@
       "after": [
         "b_start"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -434,7 +434,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -454,7 +454,7 @@
           "duration": 6
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -465,7 +465,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -476,7 +476,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -505,9 +505,9 @@
       "after": [
         "b_visit_1"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -537,9 +537,9 @@
       "after": [
         "b_retreat_1"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -550,7 +550,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -570,7 +570,7 @@
           "duration": 6
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -581,7 +581,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -592,7 +592,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -621,9 +621,9 @@
       "after": [
         "b_visit_2"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -653,9 +653,9 @@
       "after": [
         "b_retreat_2"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -666,7 +666,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -686,7 +686,7 @@
           "duration": 6
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -697,7 +697,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveGripper",
           "params": {
@@ -708,7 +708,7 @@
           "duration": 1
         },
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {
@@ -737,9 +737,9 @@
       "after": [
         "b_visit_3"
       ],
-      "steps": [
+      "workflow_steps": [
         {
-          "device": "pf400_b",
+          "resource": "pf400_b",
           "feature": "dev.arturgalstyan/robots/Pf400/v1",
           "command": "MoveJoints",
           "params": {

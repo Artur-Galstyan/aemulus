@@ -12,13 +12,13 @@ export const TEACH = {
   Pf400: { z: "j1_z", shoulder: "j2_shoulder", elbow: "j3_elbow", wrist: "j4_wrist" },
 };
 
-// Asks the sim server for the devices, then each device for its features and limits.
+// Gets the devices from /api/devices (mDNS, see vite.config.js), then each device's features and limits.
 export async function controls(root, baseUrl, overrides = {}) {
   const sim = createClient(SimService, createConnectTransport({ baseUrl, useBinaryFormat: true }));
   root.append(labBar(sim));
-  const { devices } = await sim.listDevices({});
-  for (const { name, port } of devices) {
-    const transport = createGrpcWebTransport({ baseUrl: `http://127.0.0.1:${port}`, useBinaryFormat: true });
+  const devices = await (await fetch(`${baseUrl}/api/devices`)).json();
+  for (const { name, url } of devices) {
+    const transport = createGrpcWebTransport({ baseUrl: url, useBinaryFormat: true });
     const sila = createClient(SiLAService, transport);
     const { ImplementedFeatures } = await sila.get_ImplementedFeatures({});
     for (const { value: id } of ImplementedFeatures) {
