@@ -30,4 +30,8 @@
       <geom name="reservoir_collision" class="reservoir_collision" size="0.06375 0.043 0.0095" pos="0 0 0.0095" mass="0.045"/>
     </body>
   </worldbody>
+  <!-- Marks this model as labware: the sim allows its contacts with tools, static parts, and other labware. -->
+  <custom>
+    <text name="labware" data="labware"/>
+  </custom>
 </mujoco>

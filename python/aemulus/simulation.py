@@ -31,7 +31,7 @@ from mujoco import (
     mjtState,
 )
 from ortools.sat.python import cp_model
-from protobuf import message_from_json_value
+from protobuf import DescService, message_from_json_value
 from pydantic import BaseModel
 from pyqwest import Client, HTTPTransport, HTTPVersion
 
@@ -39,6 +39,7 @@ from aemulus.fdl import feature_service
 from aemulus.sila2.SiLAFramework_pb import String
 from aemulus.sila2.SiLAService_connect import SiLAServiceClient
 from aemulus.sila2.SiLAService_pb import (
+    Get_ImplementedFeatures_Parameters,
     GetFeatureDefinition_Parameters,
 )
 from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
@@ -76,6 +77,8 @@ from aemulus.sim.v1.sim_pb import (
 )
 
 AEMULUS = "AEMULUS/"
+
+_SERVICES_CACHE: dict[tuple[str, str], DescService] = {}
 
 
 def _wait_for_port(url: str, port: int, timeout: float = 10.0) -> None:
@@ -290,6 +293,12 @@ class SimServer(SimService):
             for t in self.spec.texts
             if t.name.startswith(AEMULUS) and t.name.endswith("/tools")
         }
+        self.labware_bodies = {
+            owner: owner
+            for t in self.spec.texts
+            if t.name.startswith(AEMULUS) and t.name.endswith("/labware")
+            for owner in [t.name.removeprefix(AEMULUS).removesuffix("/labware")]
+        }
         self.state = self.reset_sim()
         self.reset_ctrl()
 
@@ -356,7 +365,8 @@ class SimServer(SimService):
         self._raise_on_collision()
         eq_name = f"{AEMULUS}{request.equality}"
         eq = self.model.equality(eq_name)
-        return GetEqualityResponse(active=bool(self.data.eq_active[eq.id]))
+        body2 = self.model.body(self.model.eq_obj2id[eq.id]).name.removeprefix(AEMULUS)
+        return GetEqualityResponse(active=bool(self.data.eq_active[eq.id]), body2=body2)
 
     def _raise_on_collision(self) -> None:
         if self.collision is not None:
@@ -400,6 +410,7 @@ class SimServer(SimService):
                     name=self.model.body(i).name.removeprefix(AEMULUS),
                     pos=self.data.xpos[i].tolist(),
                     quat=self.data.xquat[i].tolist(),
+                    gravcomp=float(self.model.body_gravcomp[i]),
                 )
                 for i in range(self.model.nbody)
                 if self.model.body(i).name.startswith(AEMULUS)
@@ -456,7 +467,14 @@ class WorkflowProtocol(BaseModel):
     mjcf_path: str
     name: str
     resources: dict[str, str]
+    named_steps: dict[str, dict[str, list[Command]]]  # resource -> name -> commands
     workflow_tasks: list[WorkflowTask]
+
+
+class Command(BaseModel):
+    command: str
+    params: dict[str, Any] = {}
+    duration: int
 
 
 class WorkflowTask(BaseModel):
@@ -467,16 +485,18 @@ class WorkflowTask(BaseModel):
 
 
 class WorkflowStep(BaseModel):
+    """Either a named_step of its resource, or one command."""
+
     resource: str
-    feature: str
-    command: str
-    params: dict[str, Any]
-    duration: int
+    named_step: str | None = None
+
+    command: str | None = None
+    params: dict[str, Any] = {}
+    duration: int | None = None
 
 
 async def run_cmd(
     sila_server_url: str,
-    feature_id: str,
     command_identifier: str,
     params: dict,
 ):
@@ -484,12 +504,29 @@ async def run_cmd(
     sila = SiLAServiceClient(
         sila_server_url, protocol=ProtocolType.GRPC, http_client=http
     )
-    fdl = await sila.get_feature_definition(
-        GetFeatureDefinition_Parameters(FeatureIdentifier=String(value=feature_id))
-    )
-    if not fdl.FeatureDefinition:
-        raise ValueError("Feature not found")
-    service = feature_service(fdl.FeatureDefinition.value)
+
+    key = (sila_server_url, command_identifier)
+    if key in _SERVICES_CACHE:
+        service = _SERVICES_CACHE[key]
+    else:
+        ids = (
+            await sila.get_implemented_features(Get_ImplementedFeatures_Parameters())
+        ).ImplementedFeatures
+
+        for i in ids:
+            fdl = await sila.get_feature_definition(
+                GetFeatureDefinition_Parameters(FeatureIdentifier=String(value=i.value))
+            )
+            if not fdl.FeatureDefinition:
+                continue
+            service = feature_service(fdl.FeatureDefinition.value)
+            if any(m.name == command_identifier for m in service.methods):
+                break
+        else:
+            raise ValueError(
+                f"no feature of {sila_server_url} has {command_identifier}"
+            )
+        _SERVICES_CACHE[key] = service
     methods = {x.name: x for x in service.methods}
 
     def info(name, stream=StreamType.UNARY):
@@ -521,22 +558,39 @@ async def run_cmd(
     )
 
 
-def _tasks_to_schedule(tasks: list[WorkflowTask]) -> dict[str, int]:
+def _commands(w: WorkflowProtocol, step: WorkflowStep) -> list[Command]:
+    if step.named_step is not None:
+        return w.named_steps[step.resource][step.named_step]
+    assert step.command is not None and step.duration is not None
+    return [Command(command=step.command, params=step.params, duration=step.duration)]
+
+
+def _tasks_to_schedule(protocol: WorkflowProtocol) -> dict[str, int]:
     m = cp_model.CpModel()
-    horizon = sum(s.duration for t in tasks for s in t.workflow_steps)
+    horizon = 0
+
+    for task in protocol.workflow_tasks:
+        for step in task.workflow_steps:
+            command = _commands(protocol, step)
+            horizon += sum(c.duration for c in command)
+
     start, end, interval = {}, {}, {}
-    for t in tasks:
+    for t in protocol.workflow_tasks:
         start[t.id] = m.new_int_var(0, horizon, f"{t.id}_start")
         end[t.id] = m.new_int_var(0, horizon, f"{t.id}_end")
-        duration = sum(s.duration for s in t.workflow_steps)
+        duration = sum(
+            c.duration for s in t.workflow_steps for c in _commands(protocol, s)
+        )
         interval[t.id] = m.new_interval_var(start[t.id], duration, end[t.id], t.id)
 
-    for t in tasks:
+    for t in protocol.workflow_tasks:
         for a in t.after:
             m.add(start[t.id] >= end[a])
 
-    for r in {r for t in tasks for r in t.resources}:
-        m.add_no_overlap([interval[t.id] for t in tasks if r in t.resources])
+    for r in {r for t in protocol.workflow_tasks for r in t.resources}:
+        m.add_no_overlap(
+            [interval[t.id] for t in protocol.workflow_tasks if r in t.resources]
+        )
 
     makespan = m.new_int_var(0, horizon, "makespan")
     m.add_max_equality(makespan, list(end.values()))
@@ -544,21 +598,23 @@ def _tasks_to_schedule(tasks: list[WorkflowTask]) -> dict[str, int]:
 
     solver = cp_model.CpSolver()
     solver.solve(m)
-    return {t.id: solver.value(start[t.id]) for t in tasks}
+    return {t.id: solver.value(start[t.id]) for t in protocol.workflow_tasks}
 
 
 async def run_workflow(workflow: WorkflowProtocol):
     async def _run_task(task: WorkflowTask, devices: dict[str, str]):
         for step in task.workflow_steps:
             try:
-                await run_cmd(
-                    devices[step.resource], step.feature, step.command, step.params
-                )
+                commands = _commands(workflow, step)
+                for command in commands:
+                    await run_cmd(
+                        devices[step.resource], command.command, command.params
+                    )
             except Exception as e:
                 logger.error(f"{task.id} failed: {e}")
                 raise
 
-    schedule = _tasks_to_schedule(workflow.workflow_tasks)
+    schedule = _tasks_to_schedule(workflow)
     running: dict[str, tuple[asyncio.Task, WorkflowTask]] = {}
 
     while schedule:

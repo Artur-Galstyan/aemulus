@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashMap,
     sync::{Arc, Mutex},
 };
 
@@ -48,16 +48,9 @@ use crate::{
 
 type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
 
-#[derive(Default)]
-pub(crate) struct Tips {
-    attached: HashMap<i64, String>,
-    ejected: HashSet<String>,
-}
-
 pub(crate) struct StarletSim {
     pub(crate) sim: SimServiceClient<Channel>,
     pub(crate) moves: Moves,
-    pub(crate) tips: Arc<Mutex<Tips>>,
     pub(crate) device_name: String,
     pub(crate) gantry_spec: GantrySpec,
     pub(crate) pipetting_spec: PipettingSpec,
@@ -131,12 +124,6 @@ impl StarletSim {
         Ok(response.into_inner().active)
     }
 
-    fn tips(&self) -> Result<std::sync::MutexGuard<'_, Tips>, Status> {
-        self.tips
-            .lock()
-            .map_err(|_| Status::internal("failed to lock tips"))
-    }
-
     async fn attach_tip(&self, channel: i64) -> Result<(), Status> {
         let mut sim = self.sim.clone();
         let pipette_name = format!("{}/pipette{channel}", self.device_name);
@@ -157,15 +144,12 @@ impl StarletSim {
             .await?
             .into_inner()
             .bodies;
-        let tip = {
-            let tips = self.tips()?;
-            candidates.into_iter().find(|tip| {
-                !tips.ejected.contains(&tip.name)
-                    && !tips.attached.values().any(|name| *name == tip.name)
-                    && (tip.pos[0] - pipette.pos[0]).hypot(tip.pos[1] - pipette.pos[1]) <= 0.003
-                    && (tip.pos[2] - pipette.pos[2]).abs() <= 0.004
-            })
-        };
+        // An ejected tip has gravcomp 0, a tip in the rack has 1.
+        let tip = candidates.into_iter().find(|tip| {
+            tip.gravcomp != 0.0
+                && (tip.pos[0] - pipette.pos[0]).hypot(tip.pos[1] - pipette.pos[1]) <= 0.003
+                && (tip.pos[2] - pipette.pos[2]).abs() <= 0.004
+        });
         let Some(tip) = tip else { return Ok(()) };
         sim.set_body_pose(SetBodyPoseRequest {
             body: tip.name.clone(),
@@ -176,30 +160,35 @@ impl StarletSim {
         sim.set_equality(SetEqualityRequest {
             equality: format!("{}/tip_weld_{channel}", self.device_name),
             active: true,
-            body2: tip.name.clone(),
+            body2: tip.name,
         })
         .await?;
-        self.tips()?.attached.insert(channel, tip.name);
         Ok(())
     }
 
     async fn release_tip(&self, channel: i64) -> Result<(), Status> {
         let mut sim = self.sim.clone();
+        let equality = format!("{}/tip_weld_{channel}", self.device_name);
+        let weld = sim
+            .get_equality(GetEqualityRequest {
+                equality: equality.clone(),
+            })
+            .await?
+            .into_inner();
+        if !weld.active {
+            return Ok(());
+        }
         sim.set_equality(SetEqualityRequest {
-            equality: format!("{}/tip_weld_{channel}", self.device_name),
+            equality,
             active: false,
             body2: String::new(),
         })
         .await?;
-        let tip = self.tips()?.attached.remove(&channel);
-        if let Some(tip) = tip {
-            sim.set_gravcomp(SetGravcompRequest {
-                body: tip.clone(),
-                value: 0.0,
-            })
-            .await?;
-            self.tips()?.ejected.insert(tip);
-        }
+        sim.set_gravcomp(SetGravcompRequest {
+            body: weld.body2,
+            value: 0.0,
+        })
+        .await?;
         Ok(())
     }
 

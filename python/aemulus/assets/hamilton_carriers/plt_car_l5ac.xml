@@ -35,4 +35,8 @@
       <geom name="site_4_pad" size="0.0635 0.043 0.0005" pos="0 0.187 0.08565" mass="0" material="hamilton_carrier_site"/>
     </body>
   </worldbody>
+  <!-- Marks this model as labware: the sim allows its contacts with tools, static parts, and other labware. -->
+  <custom>
+    <text name="labware" data="labware"/>
+  </custom>
 </mujoco>

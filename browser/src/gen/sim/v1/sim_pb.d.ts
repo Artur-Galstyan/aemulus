@@ -144,6 +144,13 @@ export declare type GetEqualityResponse = Message<"aemulus.sim.v1.GetEqualityRes
    * @generated from field: bool active = 1;
    */
   active: boolean;
+
+  /**
+   * the body that body1 is welded to
+   *
+   * @generated from field: string body2 = 2;
+   */
+  body2: string;
 };
 
 /**
@@ -375,6 +382,11 @@ export declare type Body = Message<"aemulus.sim.v1.Body"> & {
    * @generated from field: repeated double quat = 3;
    */
   quat: number[];
+
+  /**
+   * @generated from field: double gravcomp = 4;
+   */
+  gravcomp: number;
 };
 
 /**

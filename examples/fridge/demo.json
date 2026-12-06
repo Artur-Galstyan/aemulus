@@ -1,0 +1,318 @@
+{
+  "mjcf_path": "lab.xml",
+  "name": "plates flow fridge, shaker, reader, fridge",
+  "resources": {
+    "pf400": "http://127.0.0.1:50052",
+    "fridge": "http://127.0.0.1:50055",
+    "shaker_1": "http://127.0.0.1:50056",
+    "shaker_2": "http://127.0.0.1:50057",
+    "cytoflex": "http://127.0.0.1:50054"
+  },
+  "named_steps": {
+    "pf400": {
+      "home": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "open_gripper": [
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1}
+      ],
+      "pick_slot_1": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0005}}, "duration": 2},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.0005}, "Shoulder": {"value": -0.796035}, "Elbow": {"value": 4.661097}, "Wrist": {"value": 0.847327}}, "duration": 4},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0035}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.0035}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 2}
+      ],
+      "place_slot_1": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0035}}, "duration": 2},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.0035}, "Shoulder": {"value": -0.796035}, "Elbow": {"value": 4.661097}, "Wrist": {"value": 0.847327}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0005}}, "duration": 1},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.0005}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.27}}, "duration": 2}
+      ],
+      "pick_slot_2": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1115}}, "duration": 2},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1115}, "Shoulder": {"value": -0.796035}, "Elbow": {"value": 4.661097}, "Wrist": {"value": 0.847327}}, "duration": 4},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1145}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1145}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 2}
+      ],
+      "place_slot_2": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1145}}, "duration": 2},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1145}, "Shoulder": {"value": -0.796035}, "Elbow": {"value": 4.661097}, "Wrist": {"value": 0.847327}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1115}}, "duration": 1},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1115}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.27}}, "duration": 2}
+      ],
+      "pick_slot_3": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.2225}}, "duration": 2},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.2225}, "Shoulder": {"value": -0.796035}, "Elbow": {"value": 4.661097}, "Wrist": {"value": 0.847327}}, "duration": 4},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.2255}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.2255}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 2}
+      ],
+      "place_slot_3": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.2255}}, "duration": 2},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.2255}, "Shoulder": {"value": -0.796035}, "Elbow": {"value": 4.661097}, "Wrist": {"value": 0.847327}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.2225}}, "duration": 1},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.2225}, "Shoulder": {"value": -0.414688}, "Elbow": {"value": 3.753492}, "Wrist": {"value": 1.373584}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.27}}, "duration": 2}
+      ],
+      "place_shaker_1": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.519818}, "Elbow": {"value": 4.790527}, "Wrist": {"value": -0.597956}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0116}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "pick_shaker_1": [
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.519818}, "Elbow": {"value": 4.790527}, "Wrist": {"value": -0.597956}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0116}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0416}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "place_shaker_2": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": -0.519818}, "Elbow": {"value": 1.492659}, "Wrist": {"value": 0.597956}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0116}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "pick_shaker_2": [
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": -0.519818}, "Elbow": {"value": 1.492659}, "Wrist": {"value": 0.597956}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0116}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.0416}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "place_reader": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.3177}, "Elbow": {"value": 1.3057}, "Wrist": {"value": 1.5182}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.400605}, "Elbow": {"value": 1.584233}, "Wrist": {"value": 1.156755}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.051}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.3177}, "Elbow": {"value": 1.3057}, "Wrist": {"value": 1.5182}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "pick_reader": [
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.3177}, "Elbow": {"value": 1.3057}, "Wrist": {"value": 1.5182}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.400605}, "Elbow": {"value": 1.584233}, "Wrist": {"value": 1.156755}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.051}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.081}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.1}}, "duration": 1},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0.3177}, "Elbow": {"value": 1.3057}, "Wrist": {"value": 1.5182}}, "duration": 4},
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.1}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ]
+    }
+  },
+  "workflow_tasks": [
+    {
+      "id": "init",
+      "resources": ["pf400"],
+      "after": [],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "pf400", "named_step": "open_gripper"}
+      ]
+    },
+    {
+      "id": "open_fridge",
+      "resources": ["fridge"],
+      "after": [],
+      "workflow_steps": [
+        {"resource": "fridge", "command": "OpenDoor", "duration": 5}
+      ]
+    },
+    {
+      "id": "fetch_1",
+      "resources": ["pf400", "fridge", "shaker_1"],
+      "after": ["init", "open_fridge"],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "pick_slot_1"},
+        {"resource": "pf400", "named_step": "place_shaker_1"},
+        {"resource": "shaker_1", "command": "LockPlate", "duration": 1},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "shake_1",
+      "resources": ["shaker_1"],
+      "after": ["fetch_1"],
+      "workflow_steps": [
+        {"resource": "shaker_1", "command": "StartShaking", "params": {"Speed": {"value": 300}, "Duration": {"value": 20}}, "duration": 23}
+      ]
+    },
+    {
+      "id": "to_reader_1",
+      "resources": ["pf400", "shaker_1", "cytoflex"],
+      "after": ["shake_1"],
+      "workflow_steps": [
+        {"resource": "shaker_1", "command": "UnlockPlate", "duration": 1},
+        {"resource": "cytoflex", "command": "OpenDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "pick_shaker_1"},
+        {"resource": "pf400", "named_step": "place_reader"},
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "cytoflex", "command": "CloseDrawer", "duration": 5}
+      ]
+    },
+    {
+      "id": "read_1",
+      "resources": ["cytoflex"],
+      "after": ["to_reader_1"],
+      "workflow_steps": [
+        {"resource": "cytoflex", "command": "Read", "params": {"Duration": {"value": 5}}, "duration": 6}
+      ]
+    },
+    {
+      "id": "from_reader_1",
+      "resources": ["pf400", "cytoflex", "fridge"],
+      "after": ["read_1"],
+      "workflow_steps": [
+        {"resource": "cytoflex", "command": "OpenDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "pick_reader"},
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "cytoflex", "command": "CloseDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "place_slot_1"},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "fetch_2",
+      "resources": ["pf400", "fridge", "shaker_2"],
+      "after": ["init", "open_fridge", "fetch_1"],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "pick_slot_2"},
+        {"resource": "pf400", "named_step": "place_shaker_2"},
+        {"resource": "shaker_2", "command": "LockPlate", "duration": 1},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "shake_2",
+      "resources": ["shaker_2"],
+      "after": ["fetch_2"],
+      "workflow_steps": [
+        {"resource": "shaker_2", "command": "StartShaking", "params": {"Speed": {"value": 300}, "Duration": {"value": 20}}, "duration": 23}
+      ]
+    },
+    {
+      "id": "to_reader_2",
+      "resources": ["pf400", "shaker_2", "cytoflex"],
+      "after": ["shake_2", "from_reader_1"],
+      "workflow_steps": [
+        {"resource": "shaker_2", "command": "UnlockPlate", "duration": 1},
+        {"resource": "cytoflex", "command": "OpenDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "pick_shaker_2"},
+        {"resource": "pf400", "named_step": "place_reader"},
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "cytoflex", "command": "CloseDrawer", "duration": 5}
+      ]
+    },
+    {
+      "id": "read_2",
+      "resources": ["cytoflex"],
+      "after": ["to_reader_2"],
+      "workflow_steps": [
+        {"resource": "cytoflex", "command": "Read", "params": {"Duration": {"value": 5}}, "duration": 6}
+      ]
+    },
+    {
+      "id": "from_reader_2",
+      "resources": ["pf400", "cytoflex", "fridge"],
+      "after": ["read_2"],
+      "workflow_steps": [
+        {"resource": "cytoflex", "command": "OpenDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "pick_reader"},
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "cytoflex", "command": "CloseDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "place_slot_2"},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "fetch_3",
+      "resources": ["pf400", "fridge", "shaker_1"],
+      "after": ["init", "open_fridge", "to_reader_1", "fetch_2"],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "pick_slot_3"},
+        {"resource": "pf400", "named_step": "place_shaker_1"},
+        {"resource": "shaker_1", "command": "LockPlate", "duration": 1},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "shake_3",
+      "resources": ["shaker_1"],
+      "after": ["fetch_3"],
+      "workflow_steps": [
+        {"resource": "shaker_1", "command": "StartShaking", "params": {"Speed": {"value": 300}, "Duration": {"value": 20}}, "duration": 23}
+      ]
+    },
+    {
+      "id": "to_reader_3",
+      "resources": ["pf400", "shaker_1", "cytoflex"],
+      "after": ["shake_3", "from_reader_2"],
+      "workflow_steps": [
+        {"resource": "shaker_1", "command": "UnlockPlate", "duration": 1},
+        {"resource": "cytoflex", "command": "OpenDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "pick_shaker_1"},
+        {"resource": "pf400", "named_step": "place_reader"},
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "cytoflex", "command": "CloseDrawer", "duration": 5}
+      ]
+    },
+    {
+      "id": "read_3",
+      "resources": ["cytoflex"],
+      "after": ["to_reader_3"],
+      "workflow_steps": [
+        {"resource": "cytoflex", "command": "Read", "params": {"Duration": {"value": 5}}, "duration": 6}
+      ]
+    },
+    {
+      "id": "from_reader_3",
+      "resources": ["pf400", "cytoflex", "fridge"],
+      "after": ["read_3"],
+      "workflow_steps": [
+        {"resource": "cytoflex", "command": "OpenDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "pick_reader"},
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "cytoflex", "command": "CloseDrawer", "duration": 5},
+        {"resource": "pf400", "named_step": "place_slot_3"},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "close_fridge",
+      "resources": ["fridge"],
+      "after": ["from_reader_3"],
+      "workflow_steps": [
+        {"resource": "fridge", "command": "CloseDoor", "duration": 5}
+      ]
+    }
+  ]
+}

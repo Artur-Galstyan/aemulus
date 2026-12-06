@@ -11,3 +11,8 @@ plugins:
     opt: init_files=false
   - local: protoc-gen-connectrpc
     out: python/aemulus
+  - local: browser/node_modules/.bin/protoc-gen-es
+    out: browser/src/gen
+    opt:
+      - target=js+dts
+      - import_extension=js

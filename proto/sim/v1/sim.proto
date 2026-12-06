@@ -32,6 +32,7 @@ message GetEqualityRequest {
 
 message GetEqualityResponse {
   bool active = 1;
+  string body2 = 2; // the body that body1 is welded to
 }
 
 message Collision {
@@ -82,6 +83,7 @@ message Body {
   string name = 1;
   repeated double pos = 2;
   repeated double quat = 3;
+  double gravcomp = 4;
 }
 
 message GetBodiesRequest {

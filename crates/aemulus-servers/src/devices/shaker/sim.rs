@@ -15,7 +15,10 @@ use aemulus_proto::{
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Response, Status, transport::Channel};
 
-use crate::models::ShakerSpec;
+use crate::{
+    devices::{TICK, sim_time},
+    models::ShakerSpec,
+};
 
 const SPEED_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
@@ -56,9 +59,16 @@ impl ShakerController for ShakerSim {
         &self,
         request: tonic::Request<StartShakingParameters>,
     ) -> Result<Response<StartShakingResponses>, Status> {
-        let Some(target_rpm) = request.into_inner().speed else {
+        let request = request.into_inner();
+        let Some(target_rpm) = request.speed else {
             return Err(Status::invalid_argument("speed is required"));
         };
+        let duration = request.duration.map_or(0.0, |d| d.value);
+        if duration.is_nan() || duration < 0.0 {
+            return Err(Status::invalid_argument(format!(
+                "duration {duration} must be 0 or more"
+            )));
+        }
 
         if !(self.spec.min_rpm..=self.spec.max_rpm).contains(&target_rpm.value) {
             return Err(Status::invalid_argument(format!(
@@ -95,6 +105,19 @@ impl ShakerController for ShakerSim {
         tokio::time::timeout(SPEED_TIMEOUT, wait)
             .await
             .map_err(|_| Status::deadline_exceeded("shaker did not reach the target speed"))??;
+
+        if duration > 0.0 {
+            // Sim time, so the shake takes the same sim time at every sim speed.
+            let started = sim_time(&mut sim).await?;
+            while sim_time(&mut sim).await? - started < duration {
+                tokio::time::sleep(TICK).await;
+            }
+            sim.set_actuator(SetActuatorRequest {
+                actuator: format!("{}/shake", self.device_name),
+                value: 0.0,
+            })
+            .await?;
+        }
 
         Ok(Response::new(StartShakingResponses {}))
     }

@@ -1,0 +1,36 @@
+<!-- One PF400 moves a plate between a plate nest and the drawer of a CytoFLEX.
+     The CytoFLEX stands on a riser. -->
+<mujoco model="lab">
+  <asset>
+    <model name="pf400" file="../../python/aemulus/assets/precise-pf400/precise-pf400.xml"/>
+    <model name="cytoflex" file="../../python/aemulus/assets/beckman-cytoflex/beckman-cytoflex.xml"/>
+    <model name="riser" file="../../python/aemulus/assets/riser/riser.xml"/>
+    <model name="plate_nest" file="../../python/aemulus/assets/plate_nest/plate_nest.xml"/>
+    <model name="nunc_96_plate" file="../../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml"/>
+  </asset>
+
+  <worldbody>
+    <frame pos="-0.22 -0.57 0">
+      <attach model="pf400" body="pf400_base" prefix="pf400/"/>
+    </frame>
+    <frame pos="-0.428 -0.91 0.06">
+      <attach model="cytoflex" body="cytoflex_housing" prefix="cytoflex/"/>
+    </frame>
+    <frame pos="-0.428 -0.91 0">
+      <attach model="riser" body="riser" prefix="riser/"/>
+    </frame>
+    <frame pos="0.12 -0.46 0">
+      <attach model="plate_nest" body="plate_nest" prefix="nest/"/>
+    </frame>
+    <frame pos="0.12 -0.46 0.28">
+      <attach model="nunc_96_plate" body="nunc_96_plate" prefix="plate/"/>
+    </frame>
+  </worldbody>
+
+  <!-- Named positions: j1_z, j2_shoulder, j3_elbow, j4_wrist. -->
+  <custom>
+    <numeric name="pf400/home" data="0.27 0 3.14159265 3.14159265"/>
+    <numeric name="pf400/nest" data="0.242 1.17581065 4.9665503 -1.42997196"/>
+    <numeric name="pf400/cytoflex_tray" data="0.051 -1.00562263 5.72848055 -1.58126526"/>
+  </custom>
+</mujoco>

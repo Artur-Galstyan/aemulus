@@ -38,10 +38,13 @@ pub struct GetEqualityRequest {
     #[prost(string, tag="1")]
     pub equality: ::prost::alloc::string::String,
 }
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetEqualityResponse {
     #[prost(bool, tag="1")]
     pub active: bool,
+    /// the body that body1 is welded to
+    #[prost(string, tag="2")]
+    pub body2: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Collision {
@@ -116,6 +119,8 @@ pub struct Body {
     pub pos: ::prost::alloc::vec::Vec<f64>,
     #[prost(double, repeated, tag="3")]
     pub quat: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, tag="4")]
+    pub gravcomp: f64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetBodiesRequest {

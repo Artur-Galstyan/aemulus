@@ -138,7 +138,6 @@ pub async fn serve_sim(
             let starlet = Arc::new(StarletSim {
                 sim,
                 moves: Arc::default(),
-                tips: Arc::default(),
                 device_name,
                 gantry_spec,
                 pipetting_spec,

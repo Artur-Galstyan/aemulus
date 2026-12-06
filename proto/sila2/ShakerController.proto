@@ -6,7 +6,7 @@ package sila2.dev.arturgalstyan.shakers.shakercontroller.v1;
 
 /* Controls a microplate shaker with a plate lock. */
 service ShakerController {
-  /* Starts to shake and returns when the shaker reaches the target speed. The speed must be between MinSpeed and MaxSpeed. */
+  /* Starts to shake. With a Duration of 0, returns when the shaker reaches the target speed and keeps shaking until StopShaking. With a Duration of more than 0, shakes for that time, then stops and returns. The speed must be between MinSpeed and MaxSpeed. */
   rpc StartShaking (sila2.dev.arturgalstyan.shakers.shakercontroller.v1.StartShaking_Parameters) returns (sila2.dev.arturgalstyan.shakers.shakercontroller.v1.StartShaking_Responses) {}
   /* Stops the shaking. */
   rpc StopShaking (sila2.dev.arturgalstyan.shakers.shakercontroller.v1.StopShaking_Parameters) returns (sila2.dev.arturgalstyan.shakers.shakercontroller.v1.StopShaking_Responses) {}
@@ -27,6 +27,7 @@ service ShakerController {
 /* Parameters for StartShaking */
 message StartShaking_Parameters {
   sila2.org.silastandard.Integer Speed = 1;  /* The target speed in rpm. */
+  sila2.org.silastandard.Real Duration = 2;  /* The time to shake in seconds, counted from when the shaker reaches the target speed. 0 keeps shaking until StopShaking. */
 }
 
 /* Responses of StartShaking */

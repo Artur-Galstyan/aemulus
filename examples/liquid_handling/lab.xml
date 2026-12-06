@@ -1,0 +1,56 @@
+<!-- A STARlet with five labware carriers, a PF400 and a plate nest.
+     The PF400 moves a 96-well plate from the nest to a STARlet carrier site and back.
+     The STARlet picks up 50 ul tips, takes liquid from the reservoir and fills the plate. -->
+<mujoco model="lab">
+  <asset>
+    <model name="starlet" file="../../python/aemulus/assets/hamilton-starlet/hamilton-starlet.xml"/>
+    <model name="pf400" file="../../python/aemulus/assets/precise-pf400/precise-pf400.xml"/>
+    <model name="plt_car" file="../../python/aemulus/assets/hamilton_carriers/plt_car_l5ac.xml"/>
+    <model name="tip_car" file="../../python/aemulus/assets/hamilton_carriers/tip_car_480.xml"/>
+    <model name="tip_rack" file="../../python/aemulus/assets/hamilton_tip_rack/tip_rack_50ul.xml"/>
+    <model name="reservoir" file="../../python/aemulus/assets/reservoir/reservoir.xml"/>
+    <model name="plate_nest" file="../../python/aemulus/assets/plate_nest/plate_nest.xml"/>
+    <model name="nunc_96_plate" file="../../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml"/>
+  </asset>
+
+  <worldbody>
+    <frame pos="0 0 0">
+      <attach model="starlet" body="starlet_housing" prefix="starlet/"/>
+    </frame>
+    <frame pos="-0.22 -0.57 0">
+      <attach model="pf400" body="pf400_base" prefix="pf400/"/>
+    </frame>
+    <frame pos="-0.27 -0.086 0.2">
+      <attach model="plt_car" body="plt_car_l5ac" prefix="reservoir_carrier/"/>
+    </frame>
+    <frame pos="-0.09 -0.086 0.2">
+      <attach model="plt_car" body="plt_car_l5ac" prefix="carrier_a/"/>
+    </frame>
+    <frame pos="0.1125 -0.086 0.2">
+      <attach model="plt_car" body="plt_car_l5ac" prefix="carrier_b/"/>
+    </frame>
+    <frame pos="0.27 -0.086 0.2">
+      <attach model="tip_car" body="tip_car_480" prefix="tip_carrier/"/>
+    </frame>
+    <frame pos="0.27 -0.283 0.31495">
+      <attach model="tip_rack" prefix="tips_50/"/>
+    </frame>
+    <frame pos="-0.27 -0.187 0.28615">
+      <attach model="reservoir" body="reservoir" prefix="reservoir/"/>
+    </frame>
+    <frame pos="0.12 -0.46 0">
+      <attach model="plate_nest" body="plate_nest" prefix="nest/"/>
+    </frame>
+    <frame pos="0.12 -0.46 0.28">
+      <attach model="nunc_96_plate" body="nunc_96_plate" prefix="plate/"/>
+    </frame>
+  </worldbody>
+
+  <!-- Named positions: j1_z, j2_shoulder, j3_elbow, j4_wrist. -->
+  <custom>
+    <numeric name="pf400/home" data="0.27 0 3.14159265 3.14159265"/>
+    <numeric name="pf400/nest" data="0.242 -0.64065778 1.6369558 6.85768362"/>
+    <numeric name="pf400/site_a" data="0.24815 0.2539175 2.00449014 5.59557399"/>
+    <numeric name="pf400/site_b" data="0.24815 0.08184838 1.18548687 6.58664639"/>
+  </custom>
+</mujoco>

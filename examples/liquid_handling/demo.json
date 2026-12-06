@@ -1,0 +1,213 @@
+{
+  "mjcf_path": "lab.xml",
+  "name": "fill four wells with a STARlet while a PF400 moves the plate",
+  "resources": {
+    "starlet": "http://127.0.0.1:50052",
+    "pf400": "http://127.0.0.1:50053"
+  },
+  "named_steps": {
+    "starlet": {
+      "park_channels_4_to_7": [
+        {"command": "MoveY", "params": {"Channel": {"value": 7}, "Position": {"value": -0.32}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 6}, "Position": {"value": -0.31}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 5}, "Position": {"value": -0.3}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 4}, "Position": {"value": -0.29000000000000004}}, "duration": 2}
+      ],
+      "raise_channels": [
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.4}}, "duration": 1}
+      ],
+      "to_tip_rack": [
+        {"command": "MoveX", "params": {"Position": {"value": 0.2205}}, "duration": 3}
+      ],
+      "over_tip_column": [
+        {"command": "MoveY", "params": {"Channel": {"value": 3}, "Position": {"value": -0.27849999999999997}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 2}, "Position": {"value": -0.2695}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 1}, "Position": {"value": -0.2605}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 0}, "Position": {"value": -0.2515}}, "duration": 2}
+      ],
+      "pick_tips": [
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "PickUpTip", "params": {"Channel": {"value": 0}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "PickUpTip", "params": {"Channel": {"value": 1}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "PickUpTip", "params": {"Channel": {"value": 2}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "PickUpTip", "params": {"Channel": {"value": 3}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.4}}, "duration": 1}
+      ],
+      "over_reservoir": [
+        {"command": "MoveX", "params": {"Position": {"value": -0.27}}, "duration": 3},
+        {"command": "MoveY", "params": {"Channel": {"value": 0}, "Position": {"value": -0.1735}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 1}, "Position": {"value": -0.1825}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 2}, "Position": {"value": -0.19149999999999998}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 3}, "Position": {"value": -0.20049999999999998}}, "duration": 2}
+      ],
+      "aspirate_20ul": [
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.345}}, "duration": 1},
+        {"command": "Aspirate", "params": {"Channel": {"value": 0}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.345}}, "duration": 1},
+        {"command": "Aspirate", "params": {"Channel": {"value": 1}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.345}}, "duration": 1},
+        {"command": "Aspirate", "params": {"Channel": {"value": 2}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.345}}, "duration": 1},
+        {"command": "Aspirate", "params": {"Channel": {"value": 3}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.4}}, "duration": 1}
+      ],
+      "over_plate": [
+        {"command": "MoveX", "params": {"Position": {"value": -0.1395}}, "duration": 3},
+        {"command": "MoveY", "params": {"Channel": {"value": 3}, "Position": {"value": -0.27849999999999997}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 2}, "Position": {"value": -0.2695}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 1}, "Position": {"value": -0.2605}}, "duration": 2},
+        {"command": "MoveY", "params": {"Channel": {"value": 0}, "Position": {"value": -0.2515}}, "duration": 2}
+      ],
+      "dispense_20ul": [
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.355}}, "duration": 1},
+        {"command": "Dispense", "params": {"Channel": {"value": 0}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.355}}, "duration": 1},
+        {"command": "Dispense", "params": {"Channel": {"value": 1}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.355}}, "duration": 1},
+        {"command": "Dispense", "params": {"Channel": {"value": 2}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.355}}, "duration": 1},
+        {"command": "Dispense", "params": {"Channel": {"value": 3}, "Volume": {"value": 20}}, "duration": 2},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.4}}, "duration": 1}
+      ],
+      "drop_tips": [
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "DropTip", "params": {"Channel": {"value": 0}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 0}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "DropTip", "params": {"Channel": {"value": 1}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 1}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "DropTip", "params": {"Channel": {"value": 2}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 2}, "Position": {"value": 0.4}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.34795}}, "duration": 1},
+        {"command": "DropTip", "params": {"Channel": {"value": 3}}, "duration": 3},
+        {"command": "MoveZ", "params": {"Channel": {"value": 3}, "Position": {"value": 0.4}}, "duration": 1}
+      ]
+    },
+    "pf400": {
+      "home": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": 0}, "Elbow": {"value": 3.14159265}, "Wrist": {"value": 3.14159265}}, "duration": 4}
+      ],
+      "open_gripper": [
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1}
+      ],
+      "pick_nest": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": -0.64065778}, "Elbow": {"value": 1.6369558}, "Wrist": {"value": 6.85768362}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.242}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.3}}, "duration": 2}
+      ],
+      "place_nest": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.3}, "Shoulder": {"value": -0.64065778}, "Elbow": {"value": 1.6369558}, "Wrist": {"value": 6.85768362}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.242}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.27}}, "duration": 2}
+      ],
+      "pick_site_a": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.27}, "Shoulder": {"value": 0.2539175}, "Elbow": {"value": 2.00449014}, "Wrist": {"value": 5.59557399}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.24815}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.0}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.3}}, "duration": 2}
+      ],
+      "place_site_a": [
+        {"command": "MoveJoints", "params": {"Z": {"value": 0.3}, "Shoulder": {"value": 0.2539175}, "Elbow": {"value": 2.00449014}, "Wrist": {"value": 5.59557399}}, "duration": 4},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.24815}}, "duration": 2},
+        {"command": "MoveGripper", "params": {"Position": {"value": 0.03}}, "duration": 1},
+        {"command": "MoveZ", "params": {"Height": {"value": 0.3}}, "duration": 2}
+      ]
+    }
+  },
+  "workflow_tasks": [
+    {
+      "id": "starlet_home",
+      "resources": ["starlet"],
+      "after": [],
+      "workflow_steps": [
+        {"resource": "starlet", "named_step": "park_channels_4_to_7"},
+        {"resource": "starlet", "named_step": "raise_channels"},
+        {"resource": "starlet", "named_step": "to_tip_rack"}
+      ]
+    },
+    {
+      "id": "pf400_home",
+      "resources": ["pf400"],
+      "after": [],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "home"},
+        {"resource": "pf400", "named_step": "open_gripper"}
+      ]
+    },
+    {
+      "id": "plate_to_site",
+      "resources": ["pf400", "plate"],
+      "after": ["pf400_home"],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "pick_nest"},
+        {"resource": "pf400", "named_step": "place_site_a"},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    },
+    {
+      "id": "pick_tips",
+      "resources": ["starlet", "tips"],
+      "after": ["starlet_home"],
+      "workflow_steps": [
+        {"resource": "starlet", "named_step": "over_tip_column"},
+        {"resource": "starlet", "named_step": "pick_tips"}
+      ]
+    },
+    {
+      "id": "aspirate",
+      "resources": ["starlet", "reservoir"],
+      "after": ["pick_tips"],
+      "workflow_steps": [
+        {"resource": "starlet", "named_step": "over_reservoir"},
+        {"resource": "starlet", "named_step": "aspirate_20ul"}
+      ]
+    },
+    {
+      "id": "dispense",
+      "resources": ["starlet", "plate"],
+      "after": ["aspirate", "plate_to_site"],
+      "workflow_steps": [
+        {"resource": "starlet", "named_step": "over_plate"},
+        {"resource": "starlet", "named_step": "dispense_20ul"},
+        {"resource": "starlet", "named_step": "to_tip_rack"}
+      ]
+    },
+    {
+      "id": "eject_tips",
+      "resources": ["starlet", "tips"],
+      "after": ["dispense"],
+      "workflow_steps": [
+        {"resource": "starlet", "named_step": "over_tip_column"},
+        {"resource": "starlet", "named_step": "drop_tips"}
+      ]
+    },
+    {
+      "id": "plate_to_nest",
+      "resources": ["pf400", "plate"],
+      "after": ["dispense"],
+      "workflow_steps": [
+        {"resource": "pf400", "named_step": "pick_site_a"},
+        {"resource": "pf400", "named_step": "place_nest"},
+        {"resource": "pf400", "named_step": "home"}
+      ]
+    }
+  ]
+}
