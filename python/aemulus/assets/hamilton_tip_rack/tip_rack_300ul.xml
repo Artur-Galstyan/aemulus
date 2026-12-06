@@ -22,4 +22,8 @@
       <geom name="tips" size="0.053 0.035 0.02995" pos="0 0 -0.00195" mass="0" material="hamilton_tip"/>
     </body>
   </worldbody>
+  <!-- Marks this model as labware: the sim allows its contacts with tools, static parts, and other labware. -->
+  <custom>
+    <text name="labware" data="labware"/>
+  </custom>
 </mujoco>

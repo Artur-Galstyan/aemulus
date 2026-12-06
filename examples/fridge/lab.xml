@@ -1,0 +1,53 @@
+<!-- A PF400 moves three plates from a plate fridge to two shakers and a CytoFLEX reader, and back. -->
+<mujoco model="lab">
+  <asset>
+    <model name="pf400" file="../../python/aemulus/assets/precise-pf400/precise-pf400.xml"/>
+    <model name="fridge" file="../../python/aemulus/assets/plate-fridge/plate-fridge.xml"/>
+    <model name="shaker" file="../../python/aemulus/assets/q-instruments-bioshake3000-elm/q-instruments-bioshake3000-elm.xml"/>
+    <model name="cytoflex" file="../../python/aemulus/assets/beckman-cytoflex/beckman-cytoflex.xml"/>
+    <model name="riser" file="../../python/aemulus/assets/riser/riser.xml"/>
+    <model name="plate" file="../../python/aemulus/assets/nunc_96_plate/nunc_96_plate.xml"/>
+  </asset>
+
+  <worldbody>
+    <frame pos="0 0 0">
+      <attach model="pf400" body="pf400_base" prefix="pf400/"/>
+    </frame>
+    <frame pos="-0.0495 -0.42 0">
+      <attach model="fridge" body="fridge_housing" prefix="fridge/"/>
+    </frame>
+    <frame pos="0.36 -0.13 0">
+      <attach model="shaker" body="bioshake_housing" prefix="shaker_1/"/>
+    </frame>
+    <frame pos="0.36 0.13 0">
+      <attach model="shaker" body="bioshake_housing" prefix="shaker_2/"/>
+    </frame>
+    <frame pos="-0.208 0.34 0">
+      <attach model="riser" body="riser" prefix="riser/"/>
+    </frame>
+    <frame pos="-0.208 0.34 0.061">
+      <attach model="cytoflex" body="cytoflex_housing" prefix="cytoflex/"/>
+    </frame>
+    <frame pos="0.0455 -0.368 0.0385">
+      <attach model="plate" body="nunc_96_plate" prefix="plate_1/"/>
+    </frame>
+    <frame pos="0.0455 -0.368 0.1495">
+      <attach model="plate" body="nunc_96_plate" prefix="plate_2/"/>
+    </frame>
+    <frame pos="0.0455 -0.368 0.2605">
+      <attach model="plate" body="nunc_96_plate" prefix="plate_3/"/>
+    </frame>
+  </worldbody>
+
+  <!-- Named positions: j1_z, j2_shoulder, j3_elbow, j4_wrist. -->
+  <custom>
+    <numeric name="pf400/home" data="0.27 0 3.14159265 3.14159265"/>
+    <numeric name="pf400/fridge_out" data="0.0035 -0.414688 3.753492 1.373584"/>
+    <numeric name="pf400/slot_1" data="0.0005 -0.796035 4.661097 0.847327"/>
+    <numeric name="pf400/slot_2" data="0.1115 -0.796035 4.661097 0.847327"/>
+    <numeric name="pf400/slot_3" data="0.2225 -0.796035 4.661097 0.847327"/>
+    <numeric name="pf400/shaker_1" data="0.0116 0.519818 4.790527 -0.597956"/>
+    <numeric name="pf400/shaker_2" data="0.0116 -0.519818 1.492659 0.597956"/>
+    <numeric name="pf400/cytoflex_tray" data="0.051 0.400605 1.584233 1.156755"/>
+  </custom>
+</mujoco>

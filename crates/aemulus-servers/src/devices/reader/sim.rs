@@ -16,7 +16,7 @@ use aemulus_proto::{
             execution_info::CommandStatus,
         },
     },
-    sim::v1::{GetJointRequest, SetActuatorRequest, sim_service_client::SimServiceClient},
+    sim::v1::{GetJointRequest, sim_service_client::SimServiceClient},
 };
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status, codegen::BoxStream, transport::Channel};

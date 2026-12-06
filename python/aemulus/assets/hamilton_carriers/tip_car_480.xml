@@ -43,4 +43,8 @@
       <geom name="divider_3_4" size="0.0615 0.0067 0.007525" pos="0 0.1388 0.122475" mass="0.01"/>
     </body>
   </worldbody>
+  <!-- Marks this model as labware: the sim allows its contacts with tools, static parts, and other labware. -->
+  <custom>
+    <text name="labware" data="labware"/>
+  </custom>
 </mujoco>

@@ -28,22 +28,23 @@ pub struct StreamStateRequest {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetModelRequest {
 }
-#[derive(Clone, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetModelResponse {
-    #[prost(string, tag="1")]
-    pub xml: ::prost::alloc::string::String,
-    #[prost(map="string, bytes", tag="2")]
-    pub meshes: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::vec::Vec<u8>>,
+    #[prost(bytes="vec", tag="1")]
+    pub mjb: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetEqualityRequest {
     #[prost(string, tag="1")]
     pub equality: ::prost::alloc::string::String,
 }
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetEqualityResponse {
     #[prost(bool, tag="1")]
     pub active: bool,
+    /// the body that body1 is welded to
+    #[prost(string, tag="2")]
+    pub body2: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Collision {
@@ -60,21 +61,6 @@ pub struct StreamStateResponse {
     pub qpos: ::prost::alloc::vec::Vec<f64>,
     #[prost(message, optional, tag="2")]
     pub collision: ::core::option::Option<Collision>,
-}
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListDevicesRequest {
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct Device {
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(uint32, tag="2")]
-    pub port: u32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListDevicesResponse {
-    #[prost(message, repeated, tag="1")]
-    pub devices: ::prost::alloc::vec::Vec<Device>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ResetRequest {
@@ -116,6 +102,72 @@ pub struct GetSensorResponse {
     /// a touch sensor has one value: the normal force in N, 0 when nothing touches
     #[prost(double, repeated, tag="1")]
     pub values: ::prost::alloc::vec::Vec<f64>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddModelRequest {
+    #[prost(string, tag="1")]
+    pub mjcf_path: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AddModelResponse {
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Body {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(double, repeated, tag="2")]
+    pub pos: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag="3")]
+    pub quat: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, tag="4")]
+    pub gravcomp: f64,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBodiesRequest {
+    /// every body whose name contains this text
+    #[prost(string, tag="1")]
+    pub contains: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBodiesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub bodies: ::prost::alloc::vec::Vec<Body>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetBodyPoseRequest {
+    /// must have a free joint; the velocity is set to 0
+    #[prost(string, tag="1")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(double, repeated, tag="2")]
+    pub pos: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag="3")]
+    pub quat: ::prost::alloc::vec::Vec<f64>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetBodyPoseResponse {
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetEqualityRequest {
+    #[prost(string, tag="1")]
+    pub equality: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub active: bool,
+    /// empty keeps the current body2
+    #[prost(string, tag="3")]
+    pub body2: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetEqualityResponse {
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetGravcompRequest {
+    #[prost(string, tag="1")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(double, tag="2")]
+    pub value: f64,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetGravcompResponse {
 }
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

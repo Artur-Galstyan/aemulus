@@ -109,14 +109,9 @@ export declare const GetModelRequestSchema: GenMessage<GetModelRequest>;
  */
 export declare type GetModelResponse = Message<"aemulus.sim.v1.GetModelResponse"> & {
   /**
-   * @generated from field: string xml = 1;
+   * @generated from field: bytes mjb = 1;
    */
-  xml: string;
-
-  /**
-   * @generated from field: map<string, bytes> meshes = 2;
-   */
-  meshes: { [key: string]: Uint8Array };
+  mjb: Uint8Array;
 };
 
 /**
@@ -149,6 +144,13 @@ export declare type GetEqualityResponse = Message<"aemulus.sim.v1.GetEqualityRes
    * @generated from field: bool active = 1;
    */
   active: boolean;
+
+  /**
+   * the body that body1 is welded to
+   *
+   * @generated from field: string body2 = 2;
+   */
+  body2: string;
 };
 
 /**
@@ -203,55 +205,6 @@ export declare type StreamStateResponse = Message<"aemulus.sim.v1.StreamStateRes
  * Use `create(StreamStateResponseSchema)` to create a new message.
  */
 export declare const StreamStateResponseSchema: GenMessage<StreamStateResponse>;
-
-/**
- * @generated from message aemulus.sim.v1.ListDevicesRequest
- */
-export declare type ListDevicesRequest = Message<"aemulus.sim.v1.ListDevicesRequest"> & {
-};
-
-/**
- * Describes the message aemulus.sim.v1.ListDevicesRequest.
- * Use `create(ListDevicesRequestSchema)` to create a new message.
- */
-export declare const ListDevicesRequestSchema: GenMessage<ListDevicesRequest>;
-
-/**
- * @generated from message aemulus.sim.v1.Device
- */
-export declare type Device = Message<"aemulus.sim.v1.Device"> & {
-  /**
-   * @generated from field: string name = 1;
-   */
-  name: string;
-
-  /**
-   * @generated from field: uint32 port = 2;
-   */
-  port: number;
-};
-
-/**
- * Describes the message aemulus.sim.v1.Device.
- * Use `create(DeviceSchema)` to create a new message.
- */
-export declare const DeviceSchema: GenMessage<Device>;
-
-/**
- * @generated from message aemulus.sim.v1.ListDevicesResponse
- */
-export declare type ListDevicesResponse = Message<"aemulus.sim.v1.ListDevicesResponse"> & {
-  /**
-   * @generated from field: repeated aemulus.sim.v1.Device devices = 1;
-   */
-  devices: Device[];
-};
-
-/**
- * Describes the message aemulus.sim.v1.ListDevicesResponse.
- * Use `create(ListDevicesResponseSchema)` to create a new message.
- */
-export declare const ListDevicesResponseSchema: GenMessage<ListDevicesResponse>;
 
 /**
  * @generated from message aemulus.sim.v1.ResetRequest
@@ -384,6 +337,212 @@ export declare type GetSensorResponse = Message<"aemulus.sim.v1.GetSensorRespons
 export declare const GetSensorResponseSchema: GenMessage<GetSensorResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.AddModelRequest
+ */
+export declare type AddModelRequest = Message<"aemulus.sim.v1.AddModelRequest"> & {
+  /**
+   * @generated from field: string mjcf_path = 1;
+   */
+  mjcfPath: string;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.AddModelRequest.
+ * Use `create(AddModelRequestSchema)` to create a new message.
+ */
+export declare const AddModelRequestSchema: GenMessage<AddModelRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.AddModelResponse
+ */
+export declare type AddModelResponse = Message<"aemulus.sim.v1.AddModelResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.AddModelResponse.
+ * Use `create(AddModelResponseSchema)` to create a new message.
+ */
+export declare const AddModelResponseSchema: GenMessage<AddModelResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.Body
+ */
+export declare type Body = Message<"aemulus.sim.v1.Body"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: repeated double pos = 2;
+   */
+  pos: number[];
+
+  /**
+   * @generated from field: repeated double quat = 3;
+   */
+  quat: number[];
+
+  /**
+   * @generated from field: double gravcomp = 4;
+   */
+  gravcomp: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.Body.
+ * Use `create(BodySchema)` to create a new message.
+ */
+export declare const BodySchema: GenMessage<Body>;
+
+/**
+ * @generated from message aemulus.sim.v1.GetBodiesRequest
+ */
+export declare type GetBodiesRequest = Message<"aemulus.sim.v1.GetBodiesRequest"> & {
+  /**
+   * every body whose name contains this text
+   *
+   * @generated from field: string contains = 1;
+   */
+  contains: string;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetBodiesRequest.
+ * Use `create(GetBodiesRequestSchema)` to create a new message.
+ */
+export declare const GetBodiesRequestSchema: GenMessage<GetBodiesRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.GetBodiesResponse
+ */
+export declare type GetBodiesResponse = Message<"aemulus.sim.v1.GetBodiesResponse"> & {
+  /**
+   * @generated from field: repeated aemulus.sim.v1.Body bodies = 1;
+   */
+  bodies: Body[];
+};
+
+/**
+ * Describes the message aemulus.sim.v1.GetBodiesResponse.
+ * Use `create(GetBodiesResponseSchema)` to create a new message.
+ */
+export declare const GetBodiesResponseSchema: GenMessage<GetBodiesResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetBodyPoseRequest
+ */
+export declare type SetBodyPoseRequest = Message<"aemulus.sim.v1.SetBodyPoseRequest"> & {
+  /**
+   * must have a free joint; the velocity is set to 0
+   *
+   * @generated from field: string body = 1;
+   */
+  body: string;
+
+  /**
+   * @generated from field: repeated double pos = 2;
+   */
+  pos: number[];
+
+  /**
+   * @generated from field: repeated double quat = 3;
+   */
+  quat: number[];
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetBodyPoseRequest.
+ * Use `create(SetBodyPoseRequestSchema)` to create a new message.
+ */
+export declare const SetBodyPoseRequestSchema: GenMessage<SetBodyPoseRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetBodyPoseResponse
+ */
+export declare type SetBodyPoseResponse = Message<"aemulus.sim.v1.SetBodyPoseResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetBodyPoseResponse.
+ * Use `create(SetBodyPoseResponseSchema)` to create a new message.
+ */
+export declare const SetBodyPoseResponseSchema: GenMessage<SetBodyPoseResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetEqualityRequest
+ */
+export declare type SetEqualityRequest = Message<"aemulus.sim.v1.SetEqualityRequest"> & {
+  /**
+   * @generated from field: string equality = 1;
+   */
+  equality: string;
+
+  /**
+   * @generated from field: bool active = 2;
+   */
+  active: boolean;
+
+  /**
+   * empty keeps the current body2
+   *
+   * @generated from field: string body2 = 3;
+   */
+  body2: string;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetEqualityRequest.
+ * Use `create(SetEqualityRequestSchema)` to create a new message.
+ */
+export declare const SetEqualityRequestSchema: GenMessage<SetEqualityRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetEqualityResponse
+ */
+export declare type SetEqualityResponse = Message<"aemulus.sim.v1.SetEqualityResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetEqualityResponse.
+ * Use `create(SetEqualityResponseSchema)` to create a new message.
+ */
+export declare const SetEqualityResponseSchema: GenMessage<SetEqualityResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetGravcompRequest
+ */
+export declare type SetGravcompRequest = Message<"aemulus.sim.v1.SetGravcompRequest"> & {
+  /**
+   * @generated from field: string body = 1;
+   */
+  body: string;
+
+  /**
+   * @generated from field: double value = 2;
+   */
+  value: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetGravcompRequest.
+ * Use `create(SetGravcompRequestSchema)` to create a new message.
+ */
+export declare const SetGravcompRequestSchema: GenMessage<SetGravcompRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.SetGravcompResponse
+ */
+export declare type SetGravcompResponse = Message<"aemulus.sim.v1.SetGravcompResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SetGravcompResponse.
+ * Use `create(SetGravcompResponseSchema)` to create a new message.
+ */
+export declare const SetGravcompResponseSchema: GenMessage<SetGravcompResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -428,14 +587,6 @@ export declare const SimService: GenService<{
     output: typeof GetEqualityResponseSchema;
   },
   /**
-   * @generated from rpc aemulus.sim.v1.SimService.ListDevices
-   */
-  listDevices: {
-    methodKind: "unary";
-    input: typeof ListDevicesRequestSchema;
-    output: typeof ListDevicesResponseSchema;
-  },
-  /**
    * @generated from rpc aemulus.sim.v1.SimService.Reset
    */
   reset: {
@@ -466,6 +617,46 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof GetSensorRequestSchema;
     output: typeof GetSensorResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.AddModel
+   */
+  addModel: {
+    methodKind: "unary";
+    input: typeof AddModelRequestSchema;
+    output: typeof AddModelResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.GetBodies
+   */
+  getBodies: {
+    methodKind: "unary";
+    input: typeof GetBodiesRequestSchema;
+    output: typeof GetBodiesResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.SetBodyPose
+   */
+  setBodyPose: {
+    methodKind: "unary";
+    input: typeof SetBodyPoseRequestSchema;
+    output: typeof SetBodyPoseResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.SetEquality
+   */
+  setEquality: {
+    methodKind: "unary";
+    input: typeof SetEqualityRequestSchema;
+    output: typeof SetEqualityResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.SetGravcomp
+   */
+  setGravcomp: {
+    methodKind: "unary";
+    input: typeof SetGravcompRequestSchema;
+    output: typeof SetGravcompResponseSchema;
   },
 }>;
 

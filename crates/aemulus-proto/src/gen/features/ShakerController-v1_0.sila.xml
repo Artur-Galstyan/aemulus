@@ -9,7 +9,7 @@
   <Command>
     <Identifier>StartShaking</Identifier>
     <DisplayName>Start Shaking</DisplayName>
-    <Description>Starts to shake and returns when the shaker reaches the target speed. The speed must be between MinSpeed and MaxSpeed.</Description>
+    <Description>Starts to shake. With a Duration of 0, returns when the shaker reaches the target speed and keeps shaking until StopShaking. With a Duration of more than 0, shakes for that time, then stops and returns. The speed must be between MinSpeed and MaxSpeed.</Description>
     <Observable>No</Observable>
     <Parameter>
       <Identifier>Speed</Identifier>
@@ -17,6 +17,21 @@
       <Description>The target speed in rpm.</Description>
       <DataType>
         <Basic>Integer</Basic>
+      </DataType>
+    </Parameter>
+    <Parameter>
+      <Identifier>Duration</Identifier>
+      <DisplayName>Duration</DisplayName>
+      <Description>The time to shake in seconds, counted from when the shaker reaches the target speed. 0 keeps shaking until StopShaking.</Description>
+      <DataType>
+        <Constrained>
+          <DataType>
+            <Basic>Real</Basic>
+          </DataType>
+          <Constraints>
+            <MinimalInclusive>0</MinimalInclusive>
+          </Constraints>
+        </Constrained>
       </DataType>
     </Parameter>
   </Command>

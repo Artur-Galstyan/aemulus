@@ -26,13 +26,20 @@ tasks:
       - rm -rf crates/aemulus-proto/src/gen python/aemulus/sila2 python/aemulus/sim browser/src/gen
       - for f in features/*.sila.xml; do n=$(basename "$f"); xsltproc xslt/fdl2proto.xsl "$f" | sed 's|import "SiLAFramework.proto"|import "sila2/SiLAFramework.proto"|' > "proto/sila2/${n%%-*}.proto"; done
       - uv run --no-sync buf generate
-      - buf generate --template buf.gen.browser.yaml
+      - uv run --no-sync buf generate --template buf.gen.clients.yaml
       - mkdir -p crates/aemulus-proto/src/gen/features && cp features/*.sila.xml crates/aemulus-proto/src/gen/features/
 
   build:
-    desc: Rebuild the Rust Python extension and verify the import
+    desc: Rebuild the aemulus package with the aemulus-servers binary into .venv
     cmds:
       - uv sync --reinstall-package aemulus
+
+  device:
+    desc: "Run a device server, e.g. task device NAME=pf400_a MODEL=precise-pf400 PORT=50052"
+    requires:
+      vars: [NAME, MODEL, PORT]
+    cmds:
+      - cargo run -- --device-name {{.NAME}} -i {{.MODEL}} -p {{.PORT}} -s {{.SIM | default "http://127.0.0.1:50051"}} --server-url {{.HOST | default "127.0.0.1"}}
 
   sync-version:
     desc: Sync the version file into pyproject.toml, Cargo.toml files, and browser/package.json
@@ -52,8 +59,6 @@ tasks:
         for p, pat, rep in [
             ("pyproject.toml", r"(?m)^version = \"[^\"]+\"", f"version = \"{v}\""),
             ("Cargo.toml", r"(?m)^version = \"[^\"]+\"", f"version = \"{v}\""),
-            ("crates/aemulus/Cargo.toml", r"(aemulus-servers = \{ version = \")[^\"]+", rf"\g<1>{v}"),
-            ("crates/aemulus-clients/Cargo.toml", r"(aemulus-proto = \{ version = \")[^\"]+", rf"\g<1>{v}"),
             ("crates/aemulus-servers/Cargo.toml", r"(aemulus-proto = \{ version = \")[^\"]+", rf"\g<1>{v}"),
             ("browser/package.json", r"(\"version\": \")[^\"]+", rf"\g<1>{v}"),
         ]:
@@ -72,7 +77,7 @@ tasks:
       - uv build --clear
       - uv publish
       - pnpm --dir browser publish --no-git-checks
-      - '{{if eq OS "darwin"}}RUSTFLAGS="-C link-arg=-undefined -C link-arg=dynamic_lookup" {{end}}cargo publish --workspace --allow-dirty'
+      - cargo publish --workspace --allow-dirty
 
   patch-publish:
     desc: Bump patch version and publish all packages

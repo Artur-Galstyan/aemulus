@@ -31,7 +31,8 @@ use aemulus_proto::{
         },
     },
     sim::v1::{
-        GetEqualityRequest, GetJointRequest, SetActuatorRequest,
+        GetBodiesRequest, GetEqualityRequest, GetJointRequest, SetActuatorRequest,
+        SetBodyPoseRequest, SetEqualityRequest, SetGravcompRequest,
         sim_service_client::SimServiceClient,
     },
 };
@@ -46,6 +47,7 @@ use crate::{
 };
 
 type Moves = Arc<Mutex<HashMap<String, (CommandStatus, f64, Option<String>)>>>;
+
 pub(crate) struct StarletSim {
     pub(crate) sim: SimServiceClient<Channel>,
     pub(crate) moves: Moves,
@@ -120,6 +122,74 @@ impl StarletSim {
             .get_equality(GetEqualityRequest { equality })
             .await?;
         Ok(response.into_inner().active)
+    }
+
+    async fn attach_tip(&self, channel: i64) -> Result<(), Status> {
+        let mut sim = self.sim.clone();
+        let pipette_name = format!("{}/pipette{channel}", self.device_name);
+        let pipette = sim
+            .get_bodies(GetBodiesRequest {
+                contains: pipette_name.clone(),
+            })
+            .await?
+            .into_inner()
+            .bodies
+            .into_iter()
+            .find(|body| body.name == pipette_name)
+            .ok_or_else(|| Status::not_found("pipette body not found"))?;
+        let candidates = sim
+            .get_bodies(GetBodiesRequest {
+                contains: "/tip_".to_string(),
+            })
+            .await?
+            .into_inner()
+            .bodies;
+        // An ejected tip has gravcomp 0, a tip in the rack has 1.
+        let tip = candidates.into_iter().find(|tip| {
+            tip.gravcomp != 0.0
+                && (tip.pos[0] - pipette.pos[0]).hypot(tip.pos[1] - pipette.pos[1]) <= 0.003
+                && (tip.pos[2] - pipette.pos[2]).abs() <= 0.004
+        });
+        let Some(tip) = tip else { return Ok(()) };
+        sim.set_body_pose(SetBodyPoseRequest {
+            body: tip.name.clone(),
+            pos: pipette.pos,
+            quat: pipette.quat,
+        })
+        .await?;
+        sim.set_equality(SetEqualityRequest {
+            equality: format!("{}/tip_weld_{channel}", self.device_name),
+            active: true,
+            body2: tip.name,
+        })
+        .await?;
+        Ok(())
+    }
+
+    async fn release_tip(&self, channel: i64) -> Result<(), Status> {
+        let mut sim = self.sim.clone();
+        let equality = format!("{}/tip_weld_{channel}", self.device_name);
+        let weld = sim
+            .get_equality(GetEqualityRequest {
+                equality: equality.clone(),
+            })
+            .await?
+            .into_inner();
+        if !weld.active {
+            return Ok(());
+        }
+        sim.set_equality(SetEqualityRequest {
+            equality,
+            active: false,
+            body2: String::new(),
+        })
+        .await?;
+        sim.set_gravcomp(SetGravcompRequest {
+            body: weld.body2,
+            value: 0.0,
+        })
+        .await?;
+        Ok(())
     }
 
     async fn joint_position(&self, axis: &str) -> Result<f64, Status> {
@@ -601,6 +671,7 @@ impl TipHandling for StarletSim {
         let start = self.joint_position(&axis).await?;
         self.move_and_wait(&axis, start - self.tip_handling_spec.pickup_stroke_m)
             .await?;
+        self.attach_tip(channel).await?;
         self.move_and_wait(&axis, start).await?;
         if !self.has_tip(channel).await? {
             return Err(Status::not_found("no tip below the channel"));
@@ -623,6 +694,7 @@ impl TipHandling for StarletSim {
         let axis = format!("eject{channel}");
         self.move_and_wait(&axis, self.tip_handling_spec.eject_stroke_m)
             .await?;
+        self.release_tip(channel).await?;
         self.move_and_wait(&axis, 0.0).await?;
         if self.has_tip(channel).await? {
             return Err(Status::aborted("tip did not come off the channel"));

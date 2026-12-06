@@ -23,8 +23,7 @@ message StreamStateRequest {}
 message GetModelRequest {}
 
 message GetModelResponse {
-  string xml = 1;
-  map<string, bytes> meshes = 2;
+  bytes mjb = 1;
 }
 
 message GetEqualityRequest {
@@ -33,8 +32,8 @@ message GetEqualityRequest {
 
 message GetEqualityResponse {
   bool active = 1;
+  string body2 = 2; // the body that body1 is welded to
 }
-
 
 message Collision {
   string geom1 = 1;
@@ -47,18 +46,6 @@ message StreamStateResponse {
   Collision collision = 2;
 }
 
-message ListDevicesRequest {}
-
-message Device {
-  string name = 1;
-  uint32 port = 2;
-}
-
-message ListDevicesResponse {
-  repeated Device devices = 1;
-}
-
-
 message ResetRequest {}
 
 message ResetResponse {}
@@ -68,23 +55,67 @@ message GetTimeRequest {}
 // The sim clock. Device servers use it for trajectories, reads, and timeouts, so a protocol
 // behaves the same at every speed.
 message GetTimeResponse {
-  double time = 1;   // sim time in seconds since the start or the last reset
-  double speed = 2;  // sim seconds per real second
+  double time = 1; // sim time in seconds since the start or the last reset
+  double speed = 2; // sim seconds per real second
 }
 
 message SetSpeedRequest {
-  double speed = 1;  // sim seconds per real second, more than 0. 1 is real time.
+  double speed = 1; // sim seconds per real second, more than 0. 1 is real time.
 }
 
 message SetSpeedResponse {}
 
 message GetSensorRequest {
-  string sensor = 1;  // for example "fridge/slot_3"
+  string sensor = 1; // for example "fridge/slot_3"
 }
 
 message GetSensorResponse {
-  repeated double values = 1;  // a touch sensor has one value: the normal force in N, 0 when nothing touches
+  repeated double values = 1; // a touch sensor has one value: the normal force in N, 0 when nothing touches
 }
+
+message AddModelRequest {
+  string mjcf_path = 1;
+}
+
+message AddModelResponse {}
+
+message Body {
+  string name = 1;
+  repeated double pos = 2;
+  repeated double quat = 3;
+  double gravcomp = 4;
+}
+
+message GetBodiesRequest {
+  string contains = 1; // every body whose name contains this text
+}
+
+message GetBodiesResponse {
+  repeated Body bodies = 1;
+}
+
+message SetBodyPoseRequest {
+  string body = 1; // must have a free joint; the velocity is set to 0
+  repeated double pos = 2;
+  repeated double quat = 3;
+}
+
+message SetBodyPoseResponse {}
+
+message SetEqualityRequest {
+  string equality = 1;
+  bool active = 2;
+  string body2 = 3; // empty keeps the current body2
+}
+
+message SetEqualityResponse {}
+
+message SetGravcompRequest {
+  string body = 1;
+  double value = 2;
+}
+
+message SetGravcompResponse {}
 
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
@@ -92,9 +123,13 @@ service SimService {
   rpc StreamState(StreamStateRequest) returns (stream StreamStateResponse);
   rpc GetModel(GetModelRequest) returns (GetModelResponse);
   rpc GetEquality(GetEqualityRequest) returns (GetEqualityResponse);
-  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
   rpc Reset(ResetRequest) returns (ResetResponse);
   rpc GetTime(GetTimeRequest) returns (GetTimeResponse);
   rpc SetSpeed(SetSpeedRequest) returns (SetSpeedResponse);
   rpc GetSensor(GetSensorRequest) returns (GetSensorResponse);
+  rpc AddModel(AddModelRequest) returns (AddModelResponse);
+  rpc GetBodies(GetBodiesRequest) returns (GetBodiesResponse);
+  rpc SetBodyPose(SetBodyPoseRequest) returns (SetBodyPoseResponse);
+  rpc SetEquality(SetEqualityRequest) returns (SetEqualityResponse);
+  rpc SetGravcomp(SetGravcompRequest) returns (SetGravcompResponse);
 }

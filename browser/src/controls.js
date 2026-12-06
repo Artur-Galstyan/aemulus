@@ -1,15 +1,8 @@
 import { createClient } from "@connectrpc/connect";
 import { createConnectTransport, createGrpcWebTransport } from "@connectrpc/connect-web";
-import { Pf400 } from "./gen/sila2/Pf400_pb.js";
-import { Pipetting } from "./gen/sila2/Pipetting_pb.js";
-import { PlateReader } from "./gen/sila2/PlateReader_pb.js";
-import { ShakerController } from "./gen/sila2/ShakerController_pb.js";
-import { Starlet } from "./gen/sila2/Starlet_pb.js";
 import { SiLAService } from "./gen/sila2/SiLAService_pb.js";
-import { TipHandling } from "./gen/sila2/TipHandling_pb.js";
 import { SimService } from "./gen/sim/v1/sim_pb.js";
-
-export const services = [Pf400, Starlet, Pipetting, TipHandling, ShakerController, PlateReader];
+import { featureService } from "./fdl.js";
 
 const SILA = "sila2.org.silastandard.";
 const FINISHED = 2; // ExecutionInfo.CommandStatus: finishedSuccessfully = 2, finishedWithError = 3
@@ -19,19 +12,20 @@ export const TEACH = {
   Pf400: { z: "j1_z", shoulder: "j2_shoulder", elbow: "j3_elbow", wrist: "j4_wrist" },
 };
 
-// Asks the sim server for the devices, then each device for its features and limits.
+// Gets the devices from /api/devices (mDNS, see vite.config.js), then each device's features and limits.
 export async function controls(root, baseUrl, overrides = {}) {
   const sim = createClient(SimService, createConnectTransport({ baseUrl, useBinaryFormat: true }));
   root.append(labBar(sim));
-  const { devices } = await sim.listDevices({});
-  for (const { name, port } of devices) {
-    const transport = createGrpcWebTransport({ baseUrl: `http://127.0.0.1:${port}`, useBinaryFormat: true });
+  const devices = await (await fetch(`${baseUrl}/api/devices`)).json();
+  for (const { name, url } of devices) {
+    const transport = createGrpcWebTransport({ baseUrl: url, useBinaryFormat: true });
     const sila = createClient(SiLAService, transport);
-    const { ImplementedFeatures } = await sila.get_ImplementedFeatures({});
+    // mDNS can still list a server that was killed, so skip a device that doesn't answer.
+    const { ImplementedFeatures } = await sila.get_ImplementedFeatures({}).catch(() => ({ ImplementedFeatures: [] }));
     for (const { value: id } of ImplementedFeatures) {
-      const service = services.find((s) => s.name === id.split("/")[2]);
-      if (!service) continue;
+      if (id.split("/")[2] === "SiLAService") continue;
       const { FeatureDefinition } = await sila.getFeatureDefinition({ FeatureIdentifier: { value: id } });
+      const service = featureService(FeatureDefinition.value);
       const client = createClient(service, transport);
       root.append(panel(service, client, { name, limits: limits(FeatureDefinition.value), overrides }));
       if (TEACH[service.name]) root.append(teach(sim, client, service, name));

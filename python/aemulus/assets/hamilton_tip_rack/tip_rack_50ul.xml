@@ -32,4 +32,8 @@
       </replicate>
     </replicate>
   </worldbody>
+  <!-- Marks this model as labware: the sim allows its contacts with tools, static parts, and other labware. -->
+  <custom>
+    <text name="labware" data="labware"/>
+  </custom>
 </mujoco>

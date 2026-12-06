@@ -13,7 +13,7 @@ from pathlib import Path
 
 from build123d import Align, Axis, Box, Cylinder, Pos, Rot, export_stl, fillet
 
-OUT = Path(__file__).parent.parent / "python/aemulus/assets/cytoflex/meshes"
+OUT = Path(__file__).parent.parent / "python/aemulus/assets/beckman-cytoflex/meshes"
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
 
 SIZE = 425
@@ -21,7 +21,7 @@ HEIGHT = 340
 FEET = 10
 FRONT = SIZE / 2
 
-# Plate loader slot in the front, left of the center. These values are also in cytoflex.xml.
+# Plate loader slot in the front, left of the center. These values are also in beckman-cytoflex.xml.
 SLOT_Y, SLOT_W = -60, 170
 SLOT_Z0, SLOT_Z1 = 20, 90
 SLOT_BACK = -100

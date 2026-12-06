@@ -6,4 +6,8 @@
       <geom name="riser" type="box" size="0.2125 0.2125 0.03" pos="0 0 0.03" rgba="0.55 0.57 0.6 1"/>
     </body>
   </worldbody>
+  <!-- Marks this model as labware: the sim allows its contacts with tools, static parts, and other labware. -->
+  <custom>
+    <text name="labware" data="labware"/>
+  </custom>
 </mujoco>

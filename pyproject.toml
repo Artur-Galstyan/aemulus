@@ -10,23 +10,26 @@ authors = [
 requires-python = ">=3.15"
 dependencies = [
     "connectrpc>=0.13.0",
+    "fire>=0.7.1",
     "hypercorn>=0.18.0",
     "jaxtyping>=0.3.11",
     "loguru>=0.8.0",
+    "ortools>=10.0.0rc1",
     "protobuf-py>=0.7.0",
-    "pyyaml>=6.0.4",
+    "pydantic>=2.14.4",
     "typed-mujoco",
 ]
 
 
 [build-system]
-requires = ["maturin>=1.0,<2.0"]
+requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [tool.maturin]
-manifest-path = "crates/aemulus/Cargo.toml"
+bindings = "bin"
+manifest-path = "crates/aemulus-servers/Cargo.toml"
 python-source = "python"
-module-name = "aemulus._rust._native"
+module-name = "aemulus"
 
 
 [dependency-groups]

@@ -25,7 +25,10 @@ from build123d import (
     make_hull,
 )
 
-OUT = Path(__file__).parent.parent / "python/aemulus/assets/bioshake/meshes"
+OUT = (
+    Path(__file__).parent.parent
+    / "python/aemulus/assets/q-instruments-bioshake3000-elm/meshes"
+)
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
 
 FEET = 1.4

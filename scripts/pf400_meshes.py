@@ -27,7 +27,7 @@ from build123d import (
     make_hull,
 )
 
-OUT = Path(__file__).parent.parent / "python/aemulus/assets/pf400/meshes"
+OUT = Path(__file__).parent.parent / "python/aemulus/assets/precise-pf400/meshes"
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
