@@ -20,7 +20,8 @@ export async function controls(root, baseUrl, overrides = {}) {
   for (const { name, url } of devices) {
     const transport = createGrpcWebTransport({ baseUrl: url, useBinaryFormat: true });
     const sila = createClient(SiLAService, transport);
-    const { ImplementedFeatures } = await sila.get_ImplementedFeatures({});
+    // mDNS can still list a server that was killed, so skip a device that doesn't answer.
+    const { ImplementedFeatures } = await sila.get_ImplementedFeatures({}).catch(() => ({ ImplementedFeatures: [] }));
     for (const { value: id } of ImplementedFeatures) {
       if (id.split("/")[2] === "SiLAService") continue;
       const { FeatureDefinition } = await sila.getFeatureDefinition({ FeatureIdentifier: { value: id } });
