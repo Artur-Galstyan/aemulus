@@ -145,7 +145,7 @@ impl ShakerController for ShakerSim {
 
         let set_actuator_request = SetActuatorRequest {
             actuator: format!("{}/elm", self.device_name),
-            value: 0.002,
+            value: 0.0047,
         };
         sim.set_actuator(set_actuator_request).await?;
 
@@ -229,7 +229,7 @@ impl ShakerController for ShakerSim {
                 };
                 let joint_response = response.into_inner();
 
-                let locked = joint_response.position > 0.0014;
+                let locked = joint_response.position > 0.004;
 
                 let message = SubscribePlateLockedResponses {
                     plate_locked: Some(Boolean { value: locked }),

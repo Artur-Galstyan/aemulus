@@ -26,7 +26,7 @@
       <geom type="cylinder" size="0.0011 0.0036" contype="1" conaffinity="1" group="3" mass="0.002" priority="1" solref="0.004 1"/>
     </default>
     <default class="bioshake_elm">
-      <joint type="slide" range="0 0.002" armature="2" damping="630"/>
+      <joint type="slide" range="0 0.0047" armature="2" damping="630"/>
     </default>
   </default>
 
@@ -56,15 +56,16 @@
           <!-- The center of a locked microplate, on the top of the plate. -->
           <site name="nest" pos="-0.001 0 0.0135" size="0.002" rgba="1 0 0 1"/>
 
-          <!-- elm = 0 is open. At elm = 0.0015 the pins touch a microplate of 127.76 x 85.48 mm. -->
-          <body name="elm_a" pos="0.00106 0.00106 0.0135">
+          <!-- elm = 0 is open, with about 3 mm between each pin and a centered microplate of 127.76 x 85.48 mm.
+               At elm = 0.0042 the pins touch the plate; locked is 0.0047. -->
+          <body name="elm_a" pos="0.00316 0.00316 0.0135">
             <joint name="elm" class="bioshake_elm" axis="-1 -1 0"/>
             <geom name="pin_a1" class="bioshake_pin" pos="0.04515 0.0437 0"/>
             <geom name="pin_a2" class="bioshake_pin" pos="0.06384 0.025 0" euler="0 0 90"/>
             <geom name="pin_a1_collision" class="bioshake_pin_collision" pos="0.04515 0.0437 0.0036"/>
             <geom name="pin_a2_collision" class="bioshake_pin_collision" pos="0.06384 0.025 0.0036"/>
           </body>
-          <body name="elm_b" pos="-0.00106 -0.00106 0.0135">
+          <body name="elm_b" pos="-0.00316 -0.00316 0.0135">
             <joint name="elm_b" class="bioshake_elm" axis="1 1 0"/>
             <geom name="pin_b1" class="bioshake_pin" pos="-0.04715 -0.0437 0" euler="0 0 180"/>
             <geom name="pin_b2" class="bioshake_pin" pos="-0.06584 -0.025 0" euler="0 0 -90"/>
@@ -82,9 +83,9 @@
     <joint joint1="elm_b" joint2="elm" solref="0.004 1"/>
   </equality>
 
-  <!-- shake: ctrl is the speed in rad/s (3000 rpm = 314.16). elm: ctrl is the travel in m, 0 = open, 0.002 = locked. -->
+  <!-- shake: ctrl is the speed in rad/s (3000 rpm = 314.16). elm: ctrl is the travel in m, 0 = open, 0.0047 = locked. -->
   <actuator>
     <velocity name="shake" joint="shake" kv="0.1" ctrlrange="0 314.16"/>
-    <position name="elm" joint="elm" kp="50000" ctrlrange="0 0.002"/>
+    <position name="elm" joint="elm" kp="50000" ctrlrange="0 0.0047"/>
   </actuator>
 </mujoco>
