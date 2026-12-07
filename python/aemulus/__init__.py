@@ -4,8 +4,10 @@ from aemulus.simulation import (
     WorkflowProtocol,
     WorkflowStep,
     WorkflowTask,
+    load,
     run_cmd,
     run_workflow,
+    sim_server,
 )
 
 __all__ = [
@@ -14,6 +16,8 @@ __all__ = [
     "WorkflowStep",
     "WorkflowTask",
     "feature_service",
+    "load",
     "run_cmd",
     "run_workflow",
+    "sim_server",
 ]

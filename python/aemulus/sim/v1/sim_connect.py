@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, MoveJointsAndWaitRequest, MoveJointsAndWaitResponse, MoveJointsRequest, MoveJointsResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -32,6 +32,12 @@ if TYPE_CHECKING:
 
 class SimService(Protocol):
     async def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def move_joints(self, request: MoveJointsRequest, ctx: RequestContext[MoveJointsRequest, MoveJointsResponse], /) -> MoveJointsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def move_joints_and_wait(self, request: MoveJointsAndWaitRequest, ctx: RequestContext[MoveJointsAndWaitRequest, MoveJointsAndWaitResponse], /) -> AsyncIterator[MoveJointsAndWaitResponse]:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def set_actuator(self, request: SetActuatorRequest, ctx: RequestContext[SetActuatorRequest, SetActuatorResponse], /) -> SetActuatorResponse:
@@ -101,6 +107,28 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.get_joint,
+                ),
+                "/aemulus.sim.v1.SimService/MoveJoints": Endpoint.unary(
+                    method=MethodInfo(
+                        name="MoveJoints",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=MoveJointsRequest,
+                        output=MoveJointsResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.move_joints,
+                ),
+                "/aemulus.sim.v1.SimService/MoveJointsAndWait": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="MoveJointsAndWait",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=MoveJointsAndWaitRequest,
+                        output=MoveJointsAndWaitResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.move_joints_and_wait,
                 ),
                 "/aemulus.sim.v1.SimService/SetActuator": Endpoint.unary(
                     method=MethodInfo(
@@ -275,6 +303,46 @@ class SimServiceClient(ConnectClient):
                 output=GetJointResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    async def move_joints(
+        self,
+        request: MoveJointsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> MoveJointsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="MoveJoints",
+                service_name="aemulus.sim.v1.SimService",
+                input=MoveJointsRequest,
+                output=MoveJointsResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def move_joints_and_wait(
+        self,
+        request: MoveJointsAndWaitRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[MoveJointsAndWaitResponse]:
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="MoveJointsAndWait",
+                service_name="aemulus.sim.v1.SimService",
+                input=MoveJointsAndWaitRequest,
+                output=MoveJointsAndWaitResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
             ),
             headers=headers,
             timeout_ms=timeout_ms,
@@ -544,6 +612,12 @@ class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
+    def move_joints(self, request: MoveJointsRequest, ctx: RequestContext[MoveJointsRequest, MoveJointsResponse], /) -> MoveJointsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def move_joints_and_wait(self, request: MoveJointsAndWaitRequest, ctx: RequestContext[MoveJointsAndWaitRequest, MoveJointsAndWaitResponse], /) -> Iterator[MoveJointsAndWaitResponse]:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
     def set_actuator(self, request: SetActuatorRequest, ctx: RequestContext[SetActuatorRequest, SetActuatorResponse], /) -> SetActuatorResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
@@ -609,6 +683,28 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.get_joint,
+                ),
+                "/aemulus.sim.v1.SimService/MoveJoints": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="MoveJoints",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=MoveJointsRequest,
+                        output=MoveJointsResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.move_joints,
+                ),
+                "/aemulus.sim.v1.SimService/MoveJointsAndWait": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="MoveJointsAndWait",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=MoveJointsAndWaitRequest,
+                        output=MoveJointsAndWaitResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.move_joints_and_wait,
                 ),
                 "/aemulus.sim.v1.SimService/SetActuator": EndpointSync.unary(
                     method=MethodInfo(
@@ -783,6 +879,46 @@ class SimServiceClientSync(ConnectClientSync):
                 output=GetJointResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def move_joints(
+        self,
+        request: MoveJointsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> MoveJointsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="MoveJoints",
+                service_name="aemulus.sim.v1.SimService",
+                input=MoveJointsRequest,
+                output=MoveJointsResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def move_joints_and_wait(
+        self,
+        request: MoveJointsAndWaitRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[MoveJointsAndWaitResponse]:
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="MoveJointsAndWait",
+                service_name="aemulus.sim.v1.SimService",
+                input=MoveJointsAndWaitRequest,
+                output=MoveJointsAndWaitResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
             ),
             headers=headers,
             timeout_ms=timeout_ms,

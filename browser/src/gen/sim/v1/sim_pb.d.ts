@@ -543,6 +543,66 @@ export declare type SetGravcompResponse = Message<"aemulus.sim.v1.SetGravcompRes
 export declare const SetGravcompResponseSchema: GenMessage<SetGravcompResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.MoveJointsRequest
+ */
+export declare type MoveJointsRequest = Message<"aemulus.sim.v1.MoveJointsRequest"> & {
+  /**
+   * @generated from field: map<string, double> actuators = 1;
+   */
+  actuators: { [key: string]: number };
+};
+
+/**
+ * Describes the message aemulus.sim.v1.MoveJointsRequest.
+ * Use `create(MoveJointsRequestSchema)` to create a new message.
+ */
+export declare const MoveJointsRequestSchema: GenMessage<MoveJointsRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.MoveJointsResponse
+ */
+export declare type MoveJointsResponse = Message<"aemulus.sim.v1.MoveJointsResponse"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.MoveJointsResponse.
+ * Use `create(MoveJointsResponseSchema)` to create a new message.
+ */
+export declare const MoveJointsResponseSchema: GenMessage<MoveJointsResponse>;
+
+/**
+ * @generated from message aemulus.sim.v1.MoveJointsAndWaitRequest
+ */
+export declare type MoveJointsAndWaitRequest = Message<"aemulus.sim.v1.MoveJointsAndWaitRequest"> & {
+  /**
+   * @generated from field: map<string, double> actuators = 1;
+   */
+  actuators: { [key: string]: number };
+};
+
+/**
+ * Describes the message aemulus.sim.v1.MoveJointsAndWaitRequest.
+ * Use `create(MoveJointsAndWaitRequestSchema)` to create a new message.
+ */
+export declare const MoveJointsAndWaitRequestSchema: GenMessage<MoveJointsAndWaitRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.MoveJointsAndWaitResponse
+ */
+export declare type MoveJointsAndWaitResponse = Message<"aemulus.sim.v1.MoveJointsAndWaitResponse"> & {
+  /**
+   * @generated from field: repeated double qpos = 1;
+   */
+  qpos: number[];
+};
+
+/**
+ * Describes the message aemulus.sim.v1.MoveJointsAndWaitResponse.
+ * Use `create(MoveJointsAndWaitResponseSchema)` to create a new message.
+ */
+export declare const MoveJointsAndWaitResponseSchema: GenMessage<MoveJointsAndWaitResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -553,6 +613,22 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof GetJointRequestSchema;
     output: typeof GetJointResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.MoveJoints
+   */
+  moveJoints: {
+    methodKind: "unary";
+    input: typeof MoveJointsRequestSchema;
+    output: typeof MoveJointsResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.MoveJointsAndWait
+   */
+  moveJointsAndWait: {
+    methodKind: "server_streaming";
+    input: typeof MoveJointsAndWaitRequestSchema;
+    output: typeof MoveJointsAndWaitResponseSchema;
   },
   /**
    * @generated from rpc aemulus.sim.v1.SimService.SetActuator

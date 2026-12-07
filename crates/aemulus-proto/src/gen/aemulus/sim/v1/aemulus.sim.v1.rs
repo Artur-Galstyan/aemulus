@@ -169,5 +169,23 @@ pub struct SetGravcompRequest {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetGravcompResponse {
 }
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MoveJointsRequest {
+    #[prost(map="string, double", tag="1")]
+    pub actuators: ::std::collections::HashMap<::prost::alloc::string::String, f64>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MoveJointsResponse {
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MoveJointsAndWaitRequest {
+    #[prost(map="string, double", tag="1")]
+    pub actuators: ::std::collections::HashMap<::prost::alloc::string::String, f64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MoveJointsAndWaitResponse {
+    #[prost(double, repeated, tag="1")]
+    pub qpos: ::prost::alloc::vec::Vec<f64>,
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

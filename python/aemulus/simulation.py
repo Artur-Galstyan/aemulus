@@ -1,12 +1,8 @@
 import asyncio
-import socket
-import sys
 import threading
 import time
 from collections.abc import AsyncIterator
-from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import urlsplit
 
 import mujoco
 import numpy as np
@@ -14,8 +10,6 @@ from connectrpc.code import Code
 from connectrpc.errors import ConnectError
 from connectrpc.method import IdempotencyLevel, MethodInfo, StreamType
 from connectrpc.protocol import ProtocolType
-from hypercorn import Config
-from hypercorn.asyncio import serve
 from jaxtyping import Float
 from loguru import logger
 from mujoco import (
@@ -34,6 +28,7 @@ from ortools.sat.python import cp_model
 from protobuf import DescService, message_from_json_value
 from pydantic import BaseModel
 from pyqwest import Client, HTTPTransport, HTTPVersion
+from pyvoy import PyvoyServer
 
 from aemulus.fdl import feature_service
 from aemulus.sila2.SiLAFramework_pb import String
@@ -42,7 +37,10 @@ from aemulus.sila2.SiLAService_pb import (
     Get_ImplementedFeatures_Parameters,
     GetFeatureDefinition_Parameters,
 )
-from aemulus.sim.v1.sim_connect import SimService, SimServiceASGIApplication
+from aemulus.sim.v1.sim_connect import (
+    SimService,
+    SimServiceClient,
+)
 from aemulus.sim.v1.sim_pb import (
     AddModelRequest,
     AddModelResponse,
@@ -60,6 +58,10 @@ from aemulus.sim.v1.sim_pb import (
     GetSensorResponse,
     GetTimeRequest,
     GetTimeResponse,
+    MoveJointsAndWaitRequest,
+    MoveJointsAndWaitResponse,
+    MoveJointsRequest,
+    MoveJointsResponse,
     ResetRequest,
     ResetResponse,
     SetActuatorRequest,
@@ -79,17 +81,6 @@ from aemulus.sim.v1.sim_pb import (
 AEMULUS = "AEMULUS/"
 
 _SERVICES_CACHE: dict[tuple[str, str], DescService] = {}
-
-
-def _wait_for_port(url: str, port: int, timeout: float = 10.0) -> None:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        try:
-            socket.create_connection((url, port), timeout=0.2).close()
-            return
-        except OSError:
-            time.sleep(0.05)
-    raise TimeoutError(f"port {port} did not open")
 
 
 def _check_contact(
@@ -232,16 +223,14 @@ class SimServer(SimService):
     speed: float
     tools_by_owner: dict[str, frozenset[str]]
     labware_bodies: dict[str, str]
-    sim_url: str
 
-    def __init__(self, sim_url: str):
+    def __init__(self):
         self.xml = _get_lab_xml()
         self.spec = mujoco.MjSpec.from_string(self.xml)
         self.collision = None
         self.speed = 1.0
         self.labware_bodies = {}
         self.lock = threading.Lock()
-        self.sim_url = sim_url
 
         self.recompile()
 
@@ -249,34 +238,13 @@ class SimServer(SimService):
         self.run_sim()
 
     def run_sim(self) -> None:
-        url = urlsplit(self.sim_url)
-        if url.port is None:
-            raise ValueError("sim_url must include a port")
-        if not url.hostname:
-            raise ValueError("sim_url must include a hostname")
-
-        def _run_server():
-            config = Config()
-            config.bind = [f"{url.hostname}:{url.port}"]
-            config.keep_alive_max_requests = sys.maxsize
-
-            async def main():
-                app = SimServiceASGIApplication(self)
-                await serve(app, config, shutdown_trigger=asyncio.Event().wait)
-
-            asyncio.run(main())
-
         def _loop():
             next_step = time.monotonic()
             while True:
                 self.step()
                 next_step += self.model.opt.timestep / self.speed
-                remaining = next_step - time.monotonic()
-                if remaining > 0:
-                    time.sleep(remaining)
+                time.sleep(max(0, next_step - time.monotonic()))
 
-        threading.Thread(target=_run_server, daemon=True).start()
-        _wait_for_port(url.hostname, url.port)
         threading.Thread(target=_loop, daemon=True).start()
 
     def recompile(self):
@@ -328,9 +296,6 @@ class SimServer(SimService):
             )
 
             self.state = next_state
-
-    async def load(self, mjcf_path: str):
-        await self.add_model(AddModelRequest(mjcf_path=mjcf_path), None)
 
     async def get_joint(self, request: GetJointRequest, ctx, /) -> GetJointResponse:
         self._raise_on_collision()
@@ -461,6 +426,55 @@ class SimServer(SimService):
             body = self.model.body(f"{AEMULUS}{request.body}")
             self.model.body_gravcomp[body.id] = request.value
         return SetGravcompResponse()
+
+    async def move_joints(
+        self, request: MoveJointsRequest, ctx, /
+    ) -> MoveJointsResponse:
+        for joint, pos in request.actuators.items():
+            await self.set_actuator(SetActuatorRequest(actuator=joint, value=pos), ctx)
+        return MoveJointsResponse()
+
+    def _actuator_qpos(self, actuator: str) -> float:
+        joint = self.model.actuator_trnid[
+            self.model.actuator(f"{AEMULUS}{actuator}").id, 0
+        ]
+        return self.state[1 + self.model.jnt_qposadr[joint]]
+
+    def _actuator_vels(self, actuator: str) -> float:
+        joint = self.model.actuator_trnid[
+            self.model.actuator(f"{AEMULUS}{actuator}").id, 0
+        ]
+        return self.state[1 + self.model.nq + self.model.jnt_dofadr[joint]]
+
+    async def move_joints_and_wait(
+        self, request: MoveJointsAndWaitRequest, ctx, /
+    ) -> AsyncIterator[MoveJointsAndWaitResponse]:
+        for actuator, pos in request.actuators.items():
+            await self.set_actuator(
+                SetActuatorRequest(actuator=actuator, value=pos), ctx
+            )
+        while True:
+            self._raise_on_collision()
+            yield MoveJointsAndWaitResponse(
+                qpos=self.state[1 : 1 + self.model.nq].tolist()
+            )
+            await asyncio.sleep(1 / 60)
+            if all(
+                abs(self._actuator_qpos(a) - pos) < 1e-3
+                or abs(self._actuator_vels(a)) < 1e-3
+                for a, pos in request.actuators.items()
+            ):
+                return
+
+
+async def load(sim_url: str, mjcf_path: str):
+    http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
+    sim = SimServiceClient(sim_url, protocol=ProtocolType.GRPC, http_client=http)
+    await sim.add_model(AddModelRequest(mjcf_path=mjcf_path))
+
+
+def sim_server(host: str = "127.0.0.1", port: int = 50051) -> PyvoyServer:
+    return PyvoyServer("aemulus.sim_app:app", address=host, port=port)
 
 
 class WorkflowProtocol(BaseModel):

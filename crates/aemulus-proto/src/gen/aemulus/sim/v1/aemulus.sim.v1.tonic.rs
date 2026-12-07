@@ -117,6 +117,58 @@ pub mod sim_service_client {
             self.inner.unary(req, path, codec).await
         }
         ///
+        pub async fn move_joints(
+            &mut self,
+            request: impl tonic::IntoRequest<super::MoveJointsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::MoveJointsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/aemulus.sim.v1.SimService/MoveJoints",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("aemulus.sim.v1.SimService", "MoveJoints"));
+            self.inner.unary(req, path, codec).await
+        }
+        ///
+        pub async fn move_joints_and_wait(
+            &mut self,
+            request: impl tonic::IntoRequest<super::MoveJointsAndWaitRequest>,
+        ) -> std::result::Result<
+            tonic::Response<tonic::codec::Streaming<super::MoveJointsAndWaitResponse>>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/aemulus.sim.v1.SimService/MoveJointsAndWait",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("aemulus.sim.v1.SimService", "MoveJointsAndWait"),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        ///
         pub async fn set_actuator(
             &mut self,
             request: impl tonic::IntoRequest<super::SetActuatorRequest>,
@@ -462,6 +514,31 @@ pub mod sim_service_server {
             tonic::Status,
         >;
         ///
+        async fn move_joints(
+            &self,
+            request: tonic::Request<super::MoveJointsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::MoveJointsResponse>,
+            tonic::Status,
+        >;
+        /// Server streaming response type for the MoveJointsAndWait method.
+        type MoveJointsAndWaitStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<
+                    super::MoveJointsAndWaitResponse,
+                    tonic::Status,
+                >,
+            >
+            + std::marker::Send
+            + 'static;
+        ///
+        async fn move_joints_and_wait(
+            &self,
+            request: tonic::Request<super::MoveJointsAndWaitRequest>,
+        ) -> std::result::Result<
+            tonic::Response<Self::MoveJointsAndWaitStream>,
+            tonic::Status,
+        >;
+        ///
         async fn set_actuator(
             &self,
             request: tonic::Request<super::SetActuatorRequest>,
@@ -684,6 +761,99 @@ pub mod sim_service_server {
                                 max_encoding_message_size,
                             );
                         let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/aemulus.sim.v1.SimService/MoveJoints" => {
+                    #[allow(non_camel_case_types)]
+                    struct MoveJointsSvc<T: SimService>(pub Arc<T>);
+                    impl<
+                        T: SimService,
+                    > tonic::server::UnaryService<super::MoveJointsRequest>
+                    for MoveJointsSvc<T> {
+                        type Response = super::MoveJointsResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::MoveJointsRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SimService>::move_joints(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = MoveJointsSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/aemulus.sim.v1.SimService/MoveJointsAndWait" => {
+                    #[allow(non_camel_case_types)]
+                    struct MoveJointsAndWaitSvc<T: SimService>(pub Arc<T>);
+                    impl<
+                        T: SimService,
+                    > tonic::server::ServerStreamingService<
+                        super::MoveJointsAndWaitRequest,
+                    > for MoveJointsAndWaitSvc<T> {
+                        type Response = super::MoveJointsAndWaitResponse;
+                        type ResponseStream = T::MoveJointsAndWaitStream;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::ResponseStream>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::MoveJointsAndWaitRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SimService>::move_joints_and_wait(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = MoveJointsAndWaitSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
                         Ok(res)
                     };
                     Box::pin(fut)

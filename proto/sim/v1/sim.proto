@@ -117,8 +117,25 @@ message SetGravcompRequest {
 
 message SetGravcompResponse {}
 
+message MoveJointsRequest {
+  map<string, double> actuators = 1;
+}
+
+message MoveJointsResponse {}
+
+message MoveJointsAndWaitRequest {
+  map<string, double> actuators = 1;
+}
+
+message MoveJointsAndWaitResponse {
+  repeated double qpos = 1;
+}
+
+
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
+  rpc MoveJoints(MoveJointsRequest) returns (MoveJointsResponse);
+  rpc MoveJointsAndWait(MoveJointsAndWaitRequest) returns (stream MoveJointsAndWaitResponse);
   rpc SetActuator(SetActuatorRequest) returns (SetActuatorResponse);
   rpc StreamState(StreamStateRequest) returns (stream StreamStateResponse);
   rpc GetModel(GetModelRequest) returns (GetModelResponse);

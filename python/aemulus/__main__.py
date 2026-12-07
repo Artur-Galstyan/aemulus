@@ -3,27 +3,32 @@ from pathlib import Path
 
 import fire
 
-from aemulus import SimServer, WorkflowProtocol, run_workflow
+from aemulus import WorkflowProtocol, load, run_workflow, sim_server
 
 
-def sim(mjcf_path: str, sim_url: str = "http://localhost:50051"):
+def sim(mjcf_path: str, host: str = "127.0.0.1", port: int = 50051):
     """Starts the sim server with a lab and runs until Ctrl+C."""
 
     async def go():
-        await SimServer(sim_url).load(mjcf_path)
-        await asyncio.Event().wait()
+        async with sim_server(host, port) as server:
+            await load(f"http://127.0.0.1:{server.listener_port}", mjcf_path)
+            await server.wait()
 
     asyncio.run(go())
 
 
-def run(protocol: str, sim_url: str = "http://localhost:50051"):
+def run(protocol: str, port: int = 50051):
     """Starts the sim server with the protocol's lab, then runs the protocol."""
     path = Path(protocol)
     workflow = WorkflowProtocol.model_validate_json(path.read_text())
 
     async def go():
-        await SimServer(sim_url).load(str(path.parent / workflow.mjcf_path))
-        await run_workflow(workflow)
+        async with sim_server("127.0.0.1", port) as server:
+            await load(
+                f"http://127.0.0.1:{server.listener_port}",
+                str(path.parent / workflow.mjcf_path),
+            )
+            await run_workflow(workflow)
 
     asyncio.run(go())
 
