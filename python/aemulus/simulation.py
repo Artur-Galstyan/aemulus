@@ -458,7 +458,7 @@ class SimServer(SimService):
             yield MoveJointsAndWaitResponse(
                 qpos=self.state[1 : 1 + self.model.nq].tolist()
             )
-            await asyncio.sleep(1 / 60)
+            await asyncio.sleep(1 / 60 / self.speed)
             if all(
                 abs(self._actuator_qpos(a) - pos) < 1e-3
                 or abs(self._actuator_vels(a)) < 1e-3
