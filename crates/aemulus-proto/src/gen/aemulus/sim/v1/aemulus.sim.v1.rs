@@ -187,5 +187,19 @@ pub struct MoveJointsAndWaitResponse {
     #[prost(double, repeated, tag="1")]
     pub qpos: ::prost::alloc::vec::Vec<f64>,
 }
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SweepRequest {
+    #[prost(map="string, double", tag="1")]
+    pub actuators: ::std::collections::HashMap<::prost::alloc::string::String, f64>,
+    #[prost(double, tag="2")]
+    pub duration: f64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SweepResponse {
+    #[prost(message, optional, tag="1")]
+    pub collision: ::core::option::Option<Collision>,
+    #[prost(double, tag="2")]
+    pub time: f64,
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

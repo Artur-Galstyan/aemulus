@@ -76,6 +76,8 @@ from aemulus.sim.v1.sim_pb import (
     SetSpeedResponse,
     StreamStateRequest,
     StreamStateResponse,
+    SweepRequest,
+    SweepResponse,
 )
 
 AEMULUS = "AEMULUS/"
@@ -433,6 +435,45 @@ class SimServer(SimService):
         for joint, pos in request.actuators.items():
             await self.set_actuator(SetActuatorRequest(actuator=joint, value=pos), ctx)
         return MoveJointsResponse()
+
+    async def sweep(self, request: SweepRequest, ctx, /) -> SweepResponse:
+        if request.duration <= 0:
+            raise ConnectError(Code.INVALID_ARGUMENT, "duration must be positive")
+
+        with self.lock:
+            data = MjData(self.model)
+            mj_setState(self.model, data, self.state, mjtState.mjSTATE_INTEGRATION)
+            data.ctrl[:] = self.ctrl
+
+        return await asyncio.to_thread(
+            self._sweep, data, request.actuators, request.duration
+        )
+
+    def _sweep(
+        self, data: MjData, actuators: dict[str, float], duration: float
+    ) -> SweepResponse:
+        joints = {}
+        for a, pos in actuators.items():
+            act = self.model.actuator(f"{AEMULUS}{a}").id
+            data.ctrl[act] = pos
+            joints[self.model.actuator_trnid[act, 0]] = pos
+        start = data.time
+        while data.time - start < duration:
+            mj_step(self.model, data)
+            if c := _check_contact(
+                self.model, data, self.labware_bodies, self.tools_by_owner
+            ):
+                return SweepResponse(collision=c, time=data.time - start)
+            if (
+                all(
+                    abs(data.qpos[self.model.jnt_qposadr[j]] - pos) < 1e-3
+                    or abs(data.qvel[self.model.jnt_dofadr[j]]) < 1e-3
+                    for j, pos in joints.items()
+                )
+                and data.time - start > 0.02
+            ):
+                return SweepResponse(time=data.time - start)
+        return SweepResponse(time=data.time - start)
 
     def _actuator_qpos(self, actuator: str) -> float:
         joint = self.model.actuator_trnid[

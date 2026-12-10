@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, MoveJointsAndWaitRequest, MoveJointsAndWaitResponse, MoveJointsRequest, MoveJointsResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse
+from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, MoveJointsAndWaitRequest, MoveJointsAndWaitResponse, MoveJointsRequest, MoveJointsResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse, SweepRequest, SweepResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -77,6 +77,9 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def set_gravcomp(self, request: SetGravcompRequest, ctx: RequestContext[SetGravcompRequest, SetGravcompResponse], /) -> SetGravcompResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    async def sweep(self, request: SweepRequest, ctx: RequestContext[SweepRequest, SweepResponse], /) -> SweepResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -272,6 +275,17 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.UNARY,
                     ),
                     function=svc.set_gravcomp,
+                ),
+                "/aemulus.sim.v1.SimService/Sweep": Endpoint.unary(
+                    method=MethodInfo(
+                        name="Sweep",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SweepRequest,
+                        output=SweepResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=svc.sweep,
                 ),
             },
             interceptors=interceptors,
@@ -607,6 +621,26 @@ class SimServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
         )
+    async def sweep(
+        self,
+        request: SweepRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SweepResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="Sweep",
+                service_name="aemulus.sim.v1.SimService",
+                input=SweepRequest,
+                output=SweepResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class SimServiceSync(Protocol):
     def get_joint(self, request: GetJointRequest, ctx: RequestContext[GetJointRequest, GetJointResponse], /) -> GetJointResponse:
@@ -655,6 +689,9 @@ class SimServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def set_gravcomp(self, request: SetGravcompRequest, ctx: RequestContext[SetGravcompRequest, SetGravcompResponse], /) -> SetGravcompResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def sweep(self, request: SweepRequest, ctx: RequestContext[SweepRequest, SweepResponse], /) -> SweepResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     @classmethod
@@ -848,6 +885,17 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.UNARY,
                     ),
                     function=service.set_gravcomp,
+                ),
+                "/aemulus.sim.v1.SimService/Sweep": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="Sweep",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=SweepRequest,
+                        output=SweepResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.UNARY,
+                    ),
+                    function=service.sweep,
                 ),
             },
             interceptors=interceptors,
@@ -1177,6 +1225,26 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=SetGravcompRequest,
                 output=SetGravcompResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.UNARY,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def sweep(
+        self,
+        request: SweepRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> SweepResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="Sweep",
+                service_name="aemulus.sim.v1.SimService",
+                input=SweepRequest,
+                output=SweepResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.UNARY,
             ),

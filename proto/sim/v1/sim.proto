@@ -131,6 +131,16 @@ message MoveJointsAndWaitResponse {
   repeated double qpos = 1;
 }
 
+message SweepRequest {
+    map<string, double> actuators = 1;
+    double duration = 2;
+}
+
+message SweepResponse {
+    Collision collision = 1;
+    double time = 2;
+}
+
 
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
@@ -149,4 +159,5 @@ service SimService {
   rpc SetBodyPose(SetBodyPoseRequest) returns (SetBodyPoseResponse);
   rpc SetEquality(SetEqualityRequest) returns (SetEqualityResponse);
   rpc SetGravcomp(SetGravcompRequest) returns (SetGravcompResponse);
+  rpc Sweep(SweepRequest) returns (SweepResponse);
 }

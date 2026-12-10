@@ -603,6 +603,48 @@ export declare type MoveJointsAndWaitResponse = Message<"aemulus.sim.v1.MoveJoin
 export declare const MoveJointsAndWaitResponseSchema: GenMessage<MoveJointsAndWaitResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.SweepRequest
+ */
+export declare type SweepRequest = Message<"aemulus.sim.v1.SweepRequest"> & {
+  /**
+   * @generated from field: map<string, double> actuators = 1;
+   */
+  actuators: { [key: string]: number };
+
+  /**
+   * @generated from field: double duration = 2;
+   */
+  duration: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SweepRequest.
+ * Use `create(SweepRequestSchema)` to create a new message.
+ */
+export declare const SweepRequestSchema: GenMessage<SweepRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.SweepResponse
+ */
+export declare type SweepResponse = Message<"aemulus.sim.v1.SweepResponse"> & {
+  /**
+   * @generated from field: aemulus.sim.v1.Collision collision = 1;
+   */
+  collision?: Collision | undefined;
+
+  /**
+   * @generated from field: double time = 2;
+   */
+  time: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SweepResponse.
+ * Use `create(SweepResponseSchema)` to create a new message.
+ */
+export declare const SweepResponseSchema: GenMessage<SweepResponse>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -733,6 +775,14 @@ export declare const SimService: GenService<{
     methodKind: "unary";
     input: typeof SetGravcompRequestSchema;
     output: typeof SetGravcompResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.Sweep
+   */
+  sweep: {
+    methodKind: "unary";
+    input: typeof SweepRequestSchema;
+    output: typeof SweepResponseSchema;
   },
 }>;
 
