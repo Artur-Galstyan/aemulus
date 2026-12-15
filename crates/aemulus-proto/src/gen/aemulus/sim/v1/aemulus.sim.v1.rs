@@ -200,6 +200,8 @@ pub struct SweepResponse {
     pub collision: ::core::option::Option<Collision>,
     #[prost(double, tag="2")]
     pub time: f64,
+    #[prost(bool, tag="3")]
+    pub arrived: bool,
 }
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

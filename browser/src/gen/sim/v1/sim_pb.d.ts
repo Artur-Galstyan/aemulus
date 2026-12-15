@@ -636,6 +636,11 @@ export declare type SweepResponse = Message<"aemulus.sim.v1.SweepResponse"> & {
    * @generated from field: double time = 2;
    */
   time: number;
+
+  /**
+   * @generated from field: bool arrived = 3;
+   */
+  arrived: boolean;
 };
 
 /**

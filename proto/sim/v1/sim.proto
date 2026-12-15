@@ -139,6 +139,7 @@ message SweepRequest {
 message SweepResponse {
     Collision collision = 1;
     double time = 2;
+    bool arrived = 3;
 }
 
 

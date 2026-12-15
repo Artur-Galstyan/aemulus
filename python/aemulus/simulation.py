@@ -463,7 +463,7 @@ class SimServer(SimService):
             if c := _check_contact(
                 self.model, data, self.labware_bodies, self.tools_by_owner
             ):
-                return SweepResponse(collision=c, time=data.time - start)
+                return SweepResponse(collision=c, time=data.time - start, arrived=False)
             if (
                 all(
                     abs(data.qpos[self.model.jnt_qposadr[j]] - pos) < 1e-3
@@ -472,8 +472,8 @@ class SimServer(SimService):
                 )
                 and data.time - start > 0.02
             ):
-                return SweepResponse(time=data.time - start)
-        return SweepResponse(time=data.time - start)
+                return SweepResponse(time=data.time - start, arrived=True)
+        return SweepResponse(time=data.time - start, arrived=False)
 
     def _actuator_qpos(self, actuator: str) -> float:
         joint = self.model.actuator_trnid[
