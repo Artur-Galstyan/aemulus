@@ -37,6 +37,7 @@ dev = [
     "buf-bin>=1.75.0",
     "protoc-gen-connectrpc>=0.13.0",
     "protoc-gen-py>=0.7.0",
+    "pytest>=9.2.0",
 ]
 
 [tool.ty.rules]

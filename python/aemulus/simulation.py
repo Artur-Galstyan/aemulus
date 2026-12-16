@@ -2,6 +2,7 @@ import asyncio
 import threading
 import time
 from collections.abc import AsyncIterator
+from copy import deepcopy
 from typing import Any, Literal
 
 import mujoco
@@ -441,33 +442,46 @@ class SimServer(SimService):
             raise ConnectError(Code.INVALID_ARGUMENT, "duration must be positive")
 
         with self.lock:
-            data = MjData(self.model)
-            mj_setState(self.model, data, self.state, mjtState.mjSTATE_INTEGRATION)
+            model = deepcopy(self.model)
+            data = MjData(model)
+            labware_bodies = deepcopy(self.labware_bodies)
+            tools_by_owner = deepcopy(self.tools_by_owner)
+            mj_setState(model, data, self.state, mjtState.mjSTATE_INTEGRATION)
             data.ctrl[:] = self.ctrl
 
         return await asyncio.to_thread(
-            self._sweep, data, request.actuators, request.duration
+            self._sweep,
+            data,
+            model,
+            labware_bodies,
+            tools_by_owner,
+            request.actuators,
+            request.duration,
         )
 
     def _sweep(
-        self, data: MjData, actuators: dict[str, float], duration: float
+        self,
+        data: MjData,
+        model: MjModel,
+        labware_bodies: dict[str, str],
+        tools_by_owner: dict[str, frozenset[str]],
+        actuators: dict[str, float],
+        duration: float,
     ) -> SweepResponse:
         joints = {}
         for a, pos in actuators.items():
-            act = self.model.actuator(f"{AEMULUS}{a}").id
+            act = model.actuator(f"{AEMULUS}{a}").id
             data.ctrl[act] = pos
-            joints[self.model.actuator_trnid[act, 0]] = pos
+            joints[model.actuator_trnid[act, 0]] = pos
         start = data.time
         while data.time - start < duration:
-            mj_step(self.model, data)
-            if c := _check_contact(
-                self.model, data, self.labware_bodies, self.tools_by_owner
-            ):
+            mj_step(model, data)
+            if c := _check_contact(model, data, labware_bodies, tools_by_owner):
                 return SweepResponse(collision=c, time=data.time - start, arrived=False)
             if (
                 all(
-                    abs(data.qpos[self.model.jnt_qposadr[j]] - pos) < 1e-3
-                    or abs(data.qvel[self.model.jnt_dofadr[j]]) < 1e-3
+                    abs(data.qpos[model.jnt_qposadr[j]] - pos) < 1e-3
+                    or abs(data.qvel[model.jnt_dofadr[j]]) < 1e-3
                     for j, pos in joints.items()
                 )
                 and data.time - start > 0.02
