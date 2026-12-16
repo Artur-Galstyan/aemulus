@@ -36,7 +36,7 @@ def _text(node: ET.Element, tag: str) -> str:
 def feature_service(fdl: str) -> DescService:
     """Builds the gRPC service of a SiLA feature from its FDL, with the rules of xslt/fdl2proto.xsl.
 
-    ponytail: Metadata is skipped, no feature uses it yet.
+    This is some XML AI generated BS, no idea how this works
     """
     feature = ET.fromstring(fdl)
     id = _text(feature, "Identifier")
