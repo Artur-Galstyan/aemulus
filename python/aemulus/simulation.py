@@ -107,7 +107,7 @@ def _check_contact(
         else:
             kind = "moving"
 
-        return (owner, kind, model.geom(g).name)
+        return (owner, kind, model.geom(g).name.removeprefix(AEMULUS))
 
     def find_collision(contacts: list[Contact]) -> Contact | None:
         for a, b, pos in contacts:
