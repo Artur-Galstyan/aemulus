@@ -142,6 +142,57 @@ message SweepResponse {
     bool arrived = 3;
 }
 
+enum EventType {
+    EVENT_TYPE_UNSPECIFIED = 0;
+    EVENT_TYPE_WELD_CHANGED = 1; // labware moved between bodies
+    EVENT_TYPE_COLLISION = 2; // both bodies and the position
+    EVENT_TYPE_INTERLOCK_OPENED = 3;
+    EVENT_TYPE_INTERLOCK_CLOSED = 4;
+    EVENT_TYPE_FAULT_SET = 5;
+    EVENT_TYPE_FAULT_CLEARED = 6;
+    EVENT_TYPE_PAUSED = 7;
+    EVENT_TYPE_RESUMED = 8;
+    EVENT_TYPE_RESET = 9;
+    EVENT_TYPE_MODEL_ADDED = 10;
+    EVENT_TYPE_SENSOR_THRESHOLD_CROSSED = 11; // thresholds are set in the filter
+}
+
+
+message StreamEventRequest {
+    repeated EventType event_types = 1;
+    map<string, float> thresholds = 2;
+}
+
+message WeldChanged {
+  string equality = 1;
+  string body2 = 2;
+  bool active = 3;
+}
+
+message SensorCrossed {
+  string sensor = 1;
+  double value = 2;
+  double threshold = 3;
+}
+
+message Reset {}
+
+message ModelAdded {
+  string mjcf_path = 1;
+}
+
+message StreamEventsResponse {
+  double time = 1;
+  oneof event {
+    WeldChanged weld_changed = 2;
+    Collision collision = 3;
+    SensorCrossed sensor_crossed = 4;
+    Reset reset = 5;
+    ModelAdded model_added = 6;
+  }
+}
+
+
 
 service SimService {
   rpc GetJoint(GetJointRequest) returns (GetJointResponse);
@@ -149,6 +200,7 @@ service SimService {
   rpc MoveJointsAndWait(MoveJointsAndWaitRequest) returns (stream MoveJointsAndWaitResponse);
   rpc SetActuator(SetActuatorRequest) returns (SetActuatorResponse);
   rpc StreamState(StreamStateRequest) returns (stream StreamStateResponse);
+  rpc StreamEvent(StreamEventRequest) returns (stream StreamEventResponse);
   rpc GetModel(GetModelRequest) returns (GetModelResponse);
   rpc GetEquality(GetEqualityRequest) returns (GetEqualityResponse);
   rpc Reset(ResetRequest) returns (ResetResponse);
