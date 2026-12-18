@@ -6,6 +6,7 @@ tasks:
     desc: Install the code generator plugins
     cmds:
       - uv sync
+      - pnpm --dir browser install
       - cargo install protoc-gen-prost protoc-gen-tonic
 
   sila-base:
@@ -23,8 +24,10 @@ tasks:
     desc: Generate Python and Rust code from the proto directory
     cmds:
       - find proto/sila2 -name '*.proto' ! -name SiLAFramework.proto -delete
-      - rm -rf crates/aemulus-proto/src/gen python/aemulus/sila2 python/aemulus/sim browser/src/gen
       - for f in features/*.sila.xml; do n=$(basename "$f"); xsltproc xslt/fdl2proto.xsl "$f" | sed 's|import "SiLAFramework.proto"|import "sila2/SiLAFramework.proto"|' > "proto/sila2/${n%%-*}.proto"; done
+      # Compile the protos before deleting the old code, so a broken proto keeps the old code working.
+      - uv run --no-sync buf build
+      - rm -rf crates/aemulus-proto/src/gen python/aemulus/sila2 python/aemulus/sim browser/src/gen
       - uv run --no-sync buf generate
       - uv run --no-sync buf generate --template buf.gen.clients.yaml
       - mkdir -p crates/aemulus-proto/src/gen/features && cp features/*.sila.xml crates/aemulus-proto/src/gen/features/

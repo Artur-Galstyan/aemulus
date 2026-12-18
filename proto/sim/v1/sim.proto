@@ -181,7 +181,7 @@ message ModelAdded {
   string mjcf_path = 1;
 }
 
-message StreamEventsResponse {
+message StreamEventResponse {
   double time = 1;
   oneof event {
     WeldChanged weld_changed = 2;

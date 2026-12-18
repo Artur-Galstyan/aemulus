@@ -2,7 +2,7 @@
 // @generated from file sim/v1/sim.proto (package aemulus.sim.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
@@ -650,6 +650,234 @@ export declare type SweepResponse = Message<"aemulus.sim.v1.SweepResponse"> & {
 export declare const SweepResponseSchema: GenMessage<SweepResponse>;
 
 /**
+ * @generated from message aemulus.sim.v1.StreamEventRequest
+ */
+export declare type StreamEventRequest = Message<"aemulus.sim.v1.StreamEventRequest"> & {
+  /**
+   * @generated from field: repeated aemulus.sim.v1.EventType event_types = 1;
+   */
+  eventTypes: EventType[];
+
+  /**
+   * @generated from field: map<string, float> thresholds = 2;
+   */
+  thresholds: { [key: string]: number };
+};
+
+/**
+ * Describes the message aemulus.sim.v1.StreamEventRequest.
+ * Use `create(StreamEventRequestSchema)` to create a new message.
+ */
+export declare const StreamEventRequestSchema: GenMessage<StreamEventRequest>;
+
+/**
+ * @generated from message aemulus.sim.v1.WeldChanged
+ */
+export declare type WeldChanged = Message<"aemulus.sim.v1.WeldChanged"> & {
+  /**
+   * @generated from field: string equality = 1;
+   */
+  equality: string;
+
+  /**
+   * @generated from field: string body2 = 2;
+   */
+  body2: string;
+
+  /**
+   * @generated from field: bool active = 3;
+   */
+  active: boolean;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.WeldChanged.
+ * Use `create(WeldChangedSchema)` to create a new message.
+ */
+export declare const WeldChangedSchema: GenMessage<WeldChanged>;
+
+/**
+ * @generated from message aemulus.sim.v1.SensorCrossed
+ */
+export declare type SensorCrossed = Message<"aemulus.sim.v1.SensorCrossed"> & {
+  /**
+   * @generated from field: string sensor = 1;
+   */
+  sensor: string;
+
+  /**
+   * @generated from field: double value = 2;
+   */
+  value: number;
+
+  /**
+   * @generated from field: double threshold = 3;
+   */
+  threshold: number;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.SensorCrossed.
+ * Use `create(SensorCrossedSchema)` to create a new message.
+ */
+export declare const SensorCrossedSchema: GenMessage<SensorCrossed>;
+
+/**
+ * @generated from message aemulus.sim.v1.Reset
+ */
+export declare type Reset = Message<"aemulus.sim.v1.Reset"> & {
+};
+
+/**
+ * Describes the message aemulus.sim.v1.Reset.
+ * Use `create(ResetSchema)` to create a new message.
+ */
+export declare const ResetSchema: GenMessage<Reset>;
+
+/**
+ * @generated from message aemulus.sim.v1.ModelAdded
+ */
+export declare type ModelAdded = Message<"aemulus.sim.v1.ModelAdded"> & {
+  /**
+   * @generated from field: string mjcf_path = 1;
+   */
+  mjcfPath: string;
+};
+
+/**
+ * Describes the message aemulus.sim.v1.ModelAdded.
+ * Use `create(ModelAddedSchema)` to create a new message.
+ */
+export declare const ModelAddedSchema: GenMessage<ModelAdded>;
+
+/**
+ * @generated from message aemulus.sim.v1.StreamEventResponse
+ */
+export declare type StreamEventResponse = Message<"aemulus.sim.v1.StreamEventResponse"> & {
+  /**
+   * @generated from field: double time = 1;
+   */
+  time: number;
+
+  /**
+   * @generated from oneof aemulus.sim.v1.StreamEventResponse.event
+   */
+  event: {
+    /**
+     * @generated from field: aemulus.sim.v1.WeldChanged weld_changed = 2;
+     */
+    value: WeldChanged;
+    case: "weldChanged";
+  } | {
+    /**
+     * @generated from field: aemulus.sim.v1.Collision collision = 3;
+     */
+    value: Collision;
+    case: "collision";
+  } | {
+    /**
+     * @generated from field: aemulus.sim.v1.SensorCrossed sensor_crossed = 4;
+     */
+    value: SensorCrossed;
+    case: "sensorCrossed";
+  } | {
+    /**
+     * @generated from field: aemulus.sim.v1.Reset reset = 5;
+     */
+    value: Reset;
+    case: "reset";
+  } | {
+    /**
+     * @generated from field: aemulus.sim.v1.ModelAdded model_added = 6;
+     */
+    value: ModelAdded;
+    case: "modelAdded";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message aemulus.sim.v1.StreamEventResponse.
+ * Use `create(StreamEventResponseSchema)` to create a new message.
+ */
+export declare const StreamEventResponseSchema: GenMessage<StreamEventResponse>;
+
+/**
+ * @generated from enum aemulus.sim.v1.EventType
+ */
+export enum EventType {
+  /**
+   * @generated from enum value: EVENT_TYPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * labware moved between bodies
+   *
+   * @generated from enum value: EVENT_TYPE_WELD_CHANGED = 1;
+   */
+  WELD_CHANGED = 1,
+
+  /**
+   * both bodies and the position
+   *
+   * @generated from enum value: EVENT_TYPE_COLLISION = 2;
+   */
+  COLLISION = 2,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_INTERLOCK_OPENED = 3;
+   */
+  INTERLOCK_OPENED = 3,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_INTERLOCK_CLOSED = 4;
+   */
+  INTERLOCK_CLOSED = 4,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_FAULT_SET = 5;
+   */
+  FAULT_SET = 5,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_FAULT_CLEARED = 6;
+   */
+  FAULT_CLEARED = 6,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_PAUSED = 7;
+   */
+  PAUSED = 7,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_RESUMED = 8;
+   */
+  RESUMED = 8,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_RESET = 9;
+   */
+  RESET = 9,
+
+  /**
+   * @generated from enum value: EVENT_TYPE_MODEL_ADDED = 10;
+   */
+  MODEL_ADDED = 10,
+
+  /**
+   * thresholds are set in the filter
+   *
+   * @generated from enum value: EVENT_TYPE_SENSOR_THRESHOLD_CROSSED = 11;
+   */
+  SENSOR_THRESHOLD_CROSSED = 11,
+}
+
+/**
+ * Describes the enum aemulus.sim.v1.EventType.
+ */
+export declare const EventTypeSchema: GenEnum<EventType>;
+
+/**
  * @generated from service aemulus.sim.v1.SimService
  */
 export declare const SimService: GenService<{
@@ -692,6 +920,14 @@ export declare const SimService: GenService<{
     methodKind: "server_streaming";
     input: typeof StreamStateRequestSchema;
     output: typeof StreamStateResponseSchema;
+  },
+  /**
+   * @generated from rpc aemulus.sim.v1.SimService.StreamEvent
+   */
+  streamEvent: {
+    methodKind: "server_streaming";
+    input: typeof StreamEventRequestSchema;
+    output: typeof StreamEventResponseSchema;
   },
   /**
    * @generated from rpc aemulus.sim.v1.SimService.GetModel

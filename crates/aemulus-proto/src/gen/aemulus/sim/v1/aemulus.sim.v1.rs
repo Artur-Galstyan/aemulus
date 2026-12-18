@@ -203,5 +203,120 @@ pub struct SweepResponse {
     #[prost(bool, tag="3")]
     pub arrived: bool,
 }
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StreamEventRequest {
+    #[prost(enumeration="EventType", repeated, tag="1")]
+    pub event_types: ::prost::alloc::vec::Vec<i32>,
+    #[prost(map="string, float", tag="2")]
+    pub thresholds: ::std::collections::HashMap<::prost::alloc::string::String, f32>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WeldChanged {
+    #[prost(string, tag="1")]
+    pub equality: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub body2: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub active: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SensorCrossed {
+    #[prost(string, tag="1")]
+    pub sensor: ::prost::alloc::string::String,
+    #[prost(double, tag="2")]
+    pub value: f64,
+    #[prost(double, tag="3")]
+    pub threshold: f64,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Reset {
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ModelAdded {
+    #[prost(string, tag="1")]
+    pub mjcf_path: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StreamEventResponse {
+    #[prost(double, tag="1")]
+    pub time: f64,
+    #[prost(oneof="stream_event_response::Event", tags="2, 3, 4, 5, 6")]
+    pub event: ::core::option::Option<stream_event_response::Event>,
+}
+/// Nested message and enum types in `StreamEventResponse`.
+pub mod stream_event_response {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Event {
+        #[prost(message, tag="2")]
+        WeldChanged(super::WeldChanged),
+        #[prost(message, tag="3")]
+        Collision(super::Collision),
+        #[prost(message, tag="4")]
+        SensorCrossed(super::SensorCrossed),
+        #[prost(message, tag="5")]
+        Reset(super::Reset),
+        #[prost(message, tag="6")]
+        ModelAdded(super::ModelAdded),
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EventType {
+    Unspecified = 0,
+    /// labware moved between bodies
+    WeldChanged = 1,
+    /// both bodies and the position
+    Collision = 2,
+    InterlockOpened = 3,
+    InterlockClosed = 4,
+    FaultSet = 5,
+    FaultCleared = 6,
+    Paused = 7,
+    Resumed = 8,
+    Reset = 9,
+    ModelAdded = 10,
+    /// thresholds are set in the filter
+    SensorThresholdCrossed = 11,
+}
+impl EventType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EVENT_TYPE_UNSPECIFIED",
+            Self::WeldChanged => "EVENT_TYPE_WELD_CHANGED",
+            Self::Collision => "EVENT_TYPE_COLLISION",
+            Self::InterlockOpened => "EVENT_TYPE_INTERLOCK_OPENED",
+            Self::InterlockClosed => "EVENT_TYPE_INTERLOCK_CLOSED",
+            Self::FaultSet => "EVENT_TYPE_FAULT_SET",
+            Self::FaultCleared => "EVENT_TYPE_FAULT_CLEARED",
+            Self::Paused => "EVENT_TYPE_PAUSED",
+            Self::Resumed => "EVENT_TYPE_RESUMED",
+            Self::Reset => "EVENT_TYPE_RESET",
+            Self::ModelAdded => "EVENT_TYPE_MODEL_ADDED",
+            Self::SensorThresholdCrossed => "EVENT_TYPE_SENSOR_THRESHOLD_CROSSED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EVENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EVENT_TYPE_WELD_CHANGED" => Some(Self::WeldChanged),
+            "EVENT_TYPE_COLLISION" => Some(Self::Collision),
+            "EVENT_TYPE_INTERLOCK_OPENED" => Some(Self::InterlockOpened),
+            "EVENT_TYPE_INTERLOCK_CLOSED" => Some(Self::InterlockClosed),
+            "EVENT_TYPE_FAULT_SET" => Some(Self::FaultSet),
+            "EVENT_TYPE_FAULT_CLEARED" => Some(Self::FaultCleared),
+            "EVENT_TYPE_PAUSED" => Some(Self::Paused),
+            "EVENT_TYPE_RESUMED" => Some(Self::Resumed),
+            "EVENT_TYPE_RESET" => Some(Self::Reset),
+            "EVENT_TYPE_MODEL_ADDED" => Some(Self::ModelAdded),
+            "EVENT_TYPE_SENSOR_THRESHOLD_CROSSED" => Some(Self::SensorThresholdCrossed),
+            _ => None,
+        }
+    }
+}
 include!("aemulus.sim.v1.tonic.rs");
 // @@protoc_insertion_point(module)

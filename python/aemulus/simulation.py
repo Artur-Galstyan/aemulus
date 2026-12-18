@@ -23,6 +23,7 @@ from mujoco import (
     mj_step,
     mjtState,
 )
+from protobuf import Oneof
 from pyqwest import Client, HTTPTransport, HTTPVersion
 from pyvoy import PyvoyServer
 
@@ -35,6 +36,7 @@ from aemulus.sim.v1.sim_pb import (
     AddModelResponse,
     Body,
     Collision,
+    EventType,
     GetBodiesRequest,
     GetBodiesResponse,
     GetEqualityRequest,
@@ -47,12 +49,15 @@ from aemulus.sim.v1.sim_pb import (
     GetSensorResponse,
     GetTimeRequest,
     GetTimeResponse,
+    ModelAdded,
     MoveJointsAndWaitRequest,
     MoveJointsAndWaitResponse,
     MoveJointsRequest,
     MoveJointsResponse,
+    Reset,
     ResetRequest,
     ResetResponse,
+    SensorCrossed,
     SetActuatorRequest,
     SetActuatorResponse,
     SetBodyPoseRequest,
@@ -63,10 +68,13 @@ from aemulus.sim.v1.sim_pb import (
     SetGravcompResponse,
     SetSpeedRequest,
     SetSpeedResponse,
+    StreamEventRequest,
+    StreamEventResponse,
     StreamStateRequest,
     StreamStateResponse,
     SweepRequest,
     SweepResponse,
+    WeldChanged,
 )
 
 AEMULUS = "AEMULUS/"
@@ -213,6 +221,9 @@ class SimServer(SimService):
     tools_by_owner: dict[str, frozenset[str]]
     labware_bodies: dict[str, str]
 
+    subscribers: list[asyncio.Queue[tuple[EventType, StreamEventResponse]]]
+    running_loop: asyncio.AbstractEventLoop | None
+
     def __init__(self):
         self.xml = _get_lab_xml()
         self.spec = mujoco.MjSpec.from_string(self.xml)
@@ -224,6 +235,10 @@ class SimServer(SimService):
         self.recompile()
 
         _assert_no_overlap(self.model, self.data)
+
+        self.subscribers = []
+        self.running_loop = None
+
         self.run_sim()
 
     def run_sim(self) -> None:
@@ -283,6 +298,16 @@ class SimServer(SimService):
             self.collision = _check_contact(
                 self.model, self.data, self.labware_bodies, self.tools_by_owner
             )
+            if self.collision is not None:
+                event = StreamEventResponse(
+                    time=self.data.time,
+                    event=Oneof(field="collision", value=self.collision),
+                )
+                for q in self.subscribers:
+                    if self.running_loop is not None:
+                        self.running_loop.call_soon_threadsafe(
+                            q.put_nowait, (EventType.COLLISION, event)
+                        )
 
             self.state = next_state
 
@@ -313,6 +338,40 @@ class SimServer(SimService):
             yield StreamStateResponse(qpos=qpos.tolist(), collision=self.collision)
             await asyncio.sleep(1 / 60)
 
+    async def stream_event(
+        self, request: StreamEventRequest, ctx, /
+    ) -> AsyncIterator[StreamEventResponse]:
+        self.running_loop = asyncio.get_running_loop()
+
+        q: asyncio.Queue[tuple[EventType, StreamEventResponse]] = asyncio.Queue()
+        self.subscribers.append(q)
+        last = {}
+        try:
+            while True:
+                try:
+                    kind, event = await asyncio.wait_for(q.get(), 1 / 60)
+                    if kind in request.event_types:
+                        yield event
+                except TimeoutError:
+                    pass
+
+                for name, t in request.thresholds.items():
+                    with self.lock:
+                        (v,) = self.data.sensor(f"{AEMULUS}{name}").data
+                        v = float(v)
+                    if name in last and (last[name] < t) != (v < t):
+                        yield StreamEventResponse(
+                            time=self.data.time,
+                            event=Oneof(
+                                field="sensor_crossed",
+                                value=SensorCrossed(sensor=name, value=v, threshold=t),
+                            ),
+                        )
+                    last[name] = v
+
+        finally:
+            self.subscribers.remove(q)
+
     async def get_equality(
         self, request: GetEqualityRequest, ctx, /
     ) -> GetEqualityResponse:
@@ -331,6 +390,16 @@ class SimServer(SimService):
         with self.lock:
             self.recompile()
             self.collision = None
+            event_type, event = (
+                EventType.RESET,
+                StreamEventResponse(
+                    time=self.data.time,
+                    event=Oneof[Literal["reset"], Reset](field="reset", value=Reset()),
+                ),
+            )
+            for q in self.subscribers:
+                q.put_nowait((event_type, event))
+
         return ResetResponse()
 
     async def get_time(self, request: GetTimeRequest, ctx, /) -> GetTimeResponse:
@@ -355,6 +424,20 @@ class SimServer(SimService):
                 child, prefix=AEMULUS, frame=self.spec.worldbody.add_frame()
             )
             self.recompile()
+
+            event_type, event = (
+                EventType.MODEL_ADDED,
+                StreamEventResponse(
+                    time=self.data.time,
+                    event=Oneof[Literal["model_added"], ModelAdded](
+                        field="model_added",
+                        value=ModelAdded(mjcf_path=request.mjcf_path),
+                    ),
+                ),
+            )
+            for q in self.subscribers:
+                q.put_nowait((event_type, event))
+
         return AddModelResponse()
 
     async def get_bodies(self, request: GetBodiesRequest, ctx, /) -> GetBodiesResponse:
@@ -405,6 +488,25 @@ class SimServer(SimService):
             spec = mjtState.mjSTATE_INTEGRATION
             mj_setState(self.model, self.data, self.state, spec)
             self.data.eq_active[eq] = request.active
+
+            for subscriber in self.subscribers:
+                subscriber.put_nowait(
+                    item=(
+                        EventType.WELD_CHANGED,
+                        StreamEventResponse(
+                            time=self.data.time,
+                            event=Oneof(
+                                field="weld_changed",
+                                value=WeldChanged(
+                                    equality=request.equality,
+                                    body2=request.body2,
+                                    active=request.active,
+                                ),
+                            ),
+                        ),
+                    )
+                )
+
             mj_getState(self.model, self.data, self.state, spec)
         return SetEqualityResponse()
 
@@ -509,9 +611,13 @@ class SimServer(SimService):
 
 
 async def load(sim_url: str, mjcf_path: str):
-    http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
-    sim = SimServiceClient(sim_url, protocol=ProtocolType.GRPC, http_client=http)
+    sim = sim_client(sim_url)
     await sim.add_model(AddModelRequest(mjcf_path=mjcf_path))
+
+
+def sim_client(sim_url: str) -> SimServiceClient:
+    http = Client(HTTPTransport(http_version=HTTPVersion.HTTP2))
+    return SimServiceClient(sim_url, protocol=ProtocolType.GRPC, http_client=http)
 
 
 def sim_server(host: str = "127.0.0.1", port: int = 50051) -> PyvoyServer:

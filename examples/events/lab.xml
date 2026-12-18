@@ -1,0 +1,21 @@
+<!-- A box hangs on the weld "hold" above a pad. Turn the weld off: the box falls and the touch sensor "pad" goes from 0 to about 9.81. Both bodies share the owner "rig", so the landing is not a collision. -->
+<mujoco model="events">
+  <worldbody>
+    <light pos="0 0 2"/>
+    <geom name="floor" type="plane" size="1 1 0.1"/>
+    <body name="rig/pad" pos="0 0 0.01">
+      <geom type="box" size="0.1 0.1 0.01" rgba="0.3 0.3 0.8 1"/>
+      <site name="pad" type="box" size="0.1 0.1 0.02"/>
+    </body>
+    <body name="rig/box" pos="0 0 0.3">
+      <freejoint/>
+      <geom type="box" size="0.03 0.03 0.03" mass="1" rgba="0.8 0.3 0.3 1"/>
+    </body>
+  </worldbody>
+  <equality>
+    <weld name="hold" body1="rig/box" active="true"/>
+  </equality>
+  <sensor>
+    <touch name="pad" site="pad"/>
+  </sensor>
+</mujoco>

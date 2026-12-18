@@ -19,7 +19,7 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, DE
 from protobuf import DescService
 
 from . import sim_pb
-from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, MoveJointsAndWaitRequest, MoveJointsAndWaitResponse, MoveJointsRequest, MoveJointsResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamStateRequest, StreamStateResponse, SweepRequest, SweepResponse
+from .sim_pb import AddModelRequest, AddModelResponse, GetBodiesRequest, GetBodiesResponse, GetEqualityRequest, GetEqualityResponse, GetJointRequest, GetJointResponse, GetModelRequest, GetModelResponse, GetSensorRequest, GetSensorResponse, GetTimeRequest, GetTimeResponse, MoveJointsAndWaitRequest, MoveJointsAndWaitResponse, MoveJointsRequest, MoveJointsResponse, ResetRequest, ResetResponse, SetActuatorRequest, SetActuatorResponse, SetBodyPoseRequest, SetBodyPoseResponse, SetEqualityRequest, SetEqualityResponse, SetGravcompRequest, SetGravcompResponse, SetSpeedRequest, SetSpeedResponse, StreamEventRequest, StreamEventResponse, StreamStateRequest, StreamStateResponse, SweepRequest, SweepResponse
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Iterator, Mapping
@@ -44,6 +44,9 @@ class SimService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     def stream_state(self, request: StreamStateRequest, ctx: RequestContext[StreamStateRequest, StreamStateResponse], /) -> AsyncIterator[StreamStateResponse]:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
+    def stream_event(self, request: StreamEventRequest, ctx: RequestContext[StreamEventRequest, StreamEventResponse], /) -> AsyncIterator[StreamEventResponse]:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
     async def get_model(self, request: GetModelRequest, ctx: RequestContext[GetModelRequest, GetModelResponse], /) -> GetModelResponse:
@@ -154,6 +157,17 @@ class SimServiceASGIApplication(ConnectASGIApplication[SimService]):
                         stream_type=StreamType.SERVER_STREAM,
                     ),
                     function=svc.stream_state,
+                ),
+                "/aemulus.sim.v1.SimService/StreamEvent": Endpoint.server_stream(
+                    method=MethodInfo(
+                        name="StreamEvent",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=StreamEventRequest,
+                        output=StreamEventResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=svc.stream_event,
                 ),
                 "/aemulus.sim.v1.SimService/GetModel": Endpoint.unary(
                     method=MethodInfo(
@@ -395,6 +409,26 @@ class SimServiceClient(ConnectClient):
                 service_name="aemulus.sim.v1.SimService",
                 input=StreamStateRequest,
                 output=StreamStateResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def stream_event(
+        self,
+        request: StreamEventRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> AsyncIterator[StreamEventResponse]:
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="StreamEvent",
+                service_name="aemulus.sim.v1.SimService",
+                input=StreamEventRequest,
+                output=StreamEventResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.SERVER_STREAM,
             ),
@@ -658,6 +692,9 @@ class SimServiceSync(Protocol):
     def stream_state(self, request: StreamStateRequest, ctx: RequestContext[StreamStateRequest, StreamStateResponse], /) -> Iterator[StreamStateResponse]:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
+    def stream_event(self, request: StreamEventRequest, ctx: RequestContext[StreamEventRequest, StreamEventResponse], /) -> Iterator[StreamEventResponse]:
+        raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
+
     def get_model(self, request: GetModelRequest, ctx: RequestContext[GetModelRequest, GetModelResponse], /) -> GetModelResponse:
         raise ConnectError(Code.UNIMPLEMENTED, 'Not implemented')
 
@@ -764,6 +801,17 @@ class SimServiceWSGIApplication(ConnectWSGIApplication):
                         stream_type=StreamType.SERVER_STREAM,
                     ),
                     function=service.stream_state,
+                ),
+                "/aemulus.sim.v1.SimService/StreamEvent": EndpointSync.server_stream(
+                    method=MethodInfo(
+                        name="StreamEvent",
+                        service_name="aemulus.sim.v1.SimService",
+                        input=StreamEventRequest,
+                        output=StreamEventResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                        stream_type=StreamType.SERVER_STREAM,
+                    ),
+                    function=service.stream_event,
                 ),
                 "/aemulus.sim.v1.SimService/GetModel": EndpointSync.unary(
                     method=MethodInfo(
@@ -1005,6 +1053,26 @@ class SimServiceClientSync(ConnectClientSync):
                 service_name="aemulus.sim.v1.SimService",
                 input=StreamStateRequest,
                 output=StreamStateResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+                stream_type=StreamType.SERVER_STREAM,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+    def stream_event(
+        self,
+        request: StreamEventRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None, 
+        timeout_ms: int | None = None,
+    ) -> Iterator[StreamEventResponse]:
+        return self.execute_server_stream(
+            request=request,
+            method=MethodInfo(
+                name="StreamEvent",
+                service_name="aemulus.sim.v1.SimService",
+                input=StreamEventRequest,
+                output=StreamEventResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
                 stream_type=StreamType.SERVER_STREAM,
             ),
