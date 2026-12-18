@@ -146,15 +146,9 @@ enum EventType {
     EVENT_TYPE_UNSPECIFIED = 0;
     EVENT_TYPE_WELD_CHANGED = 1; // labware moved between bodies
     EVENT_TYPE_COLLISION = 2; // both bodies and the position
-    EVENT_TYPE_INTERLOCK_OPENED = 3;
-    EVENT_TYPE_INTERLOCK_CLOSED = 4;
-    EVENT_TYPE_FAULT_SET = 5;
-    EVENT_TYPE_FAULT_CLEARED = 6;
-    EVENT_TYPE_PAUSED = 7;
-    EVENT_TYPE_RESUMED = 8;
-    EVENT_TYPE_RESET = 9;
-    EVENT_TYPE_MODEL_ADDED = 10;
-    EVENT_TYPE_SENSOR_THRESHOLD_CROSSED = 11; // thresholds are set in the filter
+    EVENT_TYPE_RESET = 3;
+    EVENT_TYPE_MODEL_ADDED = 4;
+    EVENT_TYPE_SENSOR_THRESHOLD_CROSSED = 5; // thresholds are set in the filter
 }
 
 

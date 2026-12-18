@@ -825,51 +825,21 @@ export enum EventType {
   COLLISION = 2,
 
   /**
-   * @generated from enum value: EVENT_TYPE_INTERLOCK_OPENED = 3;
+   * @generated from enum value: EVENT_TYPE_RESET = 3;
    */
-  INTERLOCK_OPENED = 3,
+  RESET = 3,
 
   /**
-   * @generated from enum value: EVENT_TYPE_INTERLOCK_CLOSED = 4;
+   * @generated from enum value: EVENT_TYPE_MODEL_ADDED = 4;
    */
-  INTERLOCK_CLOSED = 4,
-
-  /**
-   * @generated from enum value: EVENT_TYPE_FAULT_SET = 5;
-   */
-  FAULT_SET = 5,
-
-  /**
-   * @generated from enum value: EVENT_TYPE_FAULT_CLEARED = 6;
-   */
-  FAULT_CLEARED = 6,
-
-  /**
-   * @generated from enum value: EVENT_TYPE_PAUSED = 7;
-   */
-  PAUSED = 7,
-
-  /**
-   * @generated from enum value: EVENT_TYPE_RESUMED = 8;
-   */
-  RESUMED = 8,
-
-  /**
-   * @generated from enum value: EVENT_TYPE_RESET = 9;
-   */
-  RESET = 9,
-
-  /**
-   * @generated from enum value: EVENT_TYPE_MODEL_ADDED = 10;
-   */
-  MODEL_ADDED = 10,
+  MODEL_ADDED = 4,
 
   /**
    * thresholds are set in the filter
    *
-   * @generated from enum value: EVENT_TYPE_SENSOR_THRESHOLD_CROSSED = 11;
+   * @generated from enum value: EVENT_TYPE_SENSOR_THRESHOLD_CROSSED = 5;
    */
-  SENSOR_THRESHOLD_CROSSED = 11,
+  SENSOR_THRESHOLD_CROSSED = 5,
 }
 
 /**
